@@ -1,0 +1,16 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  docs/ is the architecture reference (multi-tenancy, schema, security, API). Read the relevant doc instead of restating it, and update it in the same change when behaviour it describes changes.
+  Multi-tenancy is schema-per-tenant: shared tables live in db/migration/shared, per-tenant tables in db/migration/tenants. Never edit an applied Flyway migration; add a new version.
+  APIs return raw numeric values only; currency symbols, icons and percentages are formatted in the Angular layer.
+  Minimal code: reuse existing code first, extend it second, write new code last (SOLID, KISS, YAGNI). Delete dead or stale code you find in the touched area.
+
+rules:
+  proposal:
+    - State what is out of scope.
+  design:
+    - Name what is reused or extended before proposing any new class, service or component.
+  tasks:
+    - Include tasks for tests, docs/ updates and removal of code the change makes obsolete.

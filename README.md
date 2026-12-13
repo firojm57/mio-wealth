@@ -70,6 +70,12 @@ graph TD
 
 ---
 
+## 📐 Spec-Driven Changes (OpenSpec)
+
+Changes are planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): specs live in [`openspec/specs`](openspec/specs/), proposals in [`openspec/changes`](openspec/changes/), and project rules in [`openspec/config.yaml`](openspec/config.yaml). In Claude Code, start with `/openspec-propose "your idea"`, then apply and archive the change.
+
+---
+
 ## ⚡ Deployment & Running Modes
 
 ### 1. Production Mode (Docker Compose — Zero Host Dependencies)
