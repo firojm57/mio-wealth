@@ -25,6 +25,20 @@ The repository SHALL run, on every pull request to `main` and every push to `mai
 - **WHEN** a pull request passes all three
 - **THEN** all three checks show as passed on the pull request
 
+### Requirement: Server tests include database integration tests
+The server check SHALL run every server test, including integration tests that start the application against a PostgreSQL test database created for that run and discarded afterwards. No check SHALL connect to a shared or production database.
+
+#### Scenario: Integration test needs a database
+- **WHEN** a server test boots the application and runs the database migrations
+- **THEN** it runs in CI against the run's own PostgreSQL test database and its result decides the server check
+
+### Requirement: Docker images are never published
+The Docker image check SHALL build the image only. CI SHALL NOT push images to any registry, public or private, and SHALL hold no registry credentials.
+
+#### Scenario: Image built on a pull request or on main
+- **WHEN** the Docker image check builds the image
+- **THEN** no image is pushed to Docker Hub or any other registry
+
 ### Requirement: CI needs no secrets
 The checks SHALL run without repository secrets and with read-only repository permissions, so pull requests from forks run the same checks safely.
 
