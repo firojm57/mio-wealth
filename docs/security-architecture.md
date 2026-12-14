@@ -39,6 +39,7 @@ graph TD
 
 * **Implementation**: [`JwtTokenProvider.java`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/security/JwtTokenProvider.java)
 * **Cryptographic Algorithm**: **HMAC-SHA256** using an externalized 256-bit secret key.
+* **Secret**: mandatory, supplied only by the environment (`JWT_SECRET`), at least 32 bytes. There is no built-in default: without it the server refuses to start, and a shorter key fails startup with `WeakKeyException`. Generate one with `openssl rand -base64 48`. The `local` profile carries a development-only secret for running on a laptop. Changing the secret signs every user out once.
 * **Token Structure**:
   * **Header**: `{"alg": "HS256", "typ": "JWT"}`
   * **Payload Claims**:

@@ -12,4 +12,5 @@ echo "[1/2] Building the Angular UI and embedding it in the server..."
 
 echo "[2/2] Starting Spring Boot on http://localhost:8080 (needs PostgreSQL on 5432, e.g. 'docker compose up -d postgres')"
 cd server
-exec ./mvnw clean spring-boot:run
+# Local development defaults (DB login, dev-only JWT secret) live in application-local.yml
+SPRING_PROFILES_ACTIVE=local exec ./mvnw clean spring-boot:run

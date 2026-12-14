@@ -8,7 +8,7 @@
 
 ## 2. Run scripts
 
-- [x] 2.1 Add `run.sh` (prerequisite checks, `npm ci` when `node_modules` is missing, `npm run build:static`, `./mvnw clean spring-boot:run`); verified from a fresh worktree on Linux: packages installed, UI embedded, `/login` answers 200
+- [x] 2.1 Add `run.sh` (prerequisite checks, `npm ci` when `node_modules` is missing, `npm run build:static`, `./mvnw clean spring-boot:run` with the `local` profile); verified from a fresh worktree on Linux: packages installed, UI embedded, `/login` answers 200
 - [x] 2.2 Make `run.bat` install packages when missing and call `npm run build:static`; delete its `xcopy` step and the unused `:err_copy` label; verified by review (no Windows host available)
 
 ## 3. Docs
