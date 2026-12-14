@@ -6,7 +6,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "build:static": "ng build && powershell -Command \"New-Item -ItemType Directory -Force -Path '../server/src/main/resources/static'; Copy-Item -Path 'dist/imui/browser/*' -Destination '../server/src/main/resources/static/' -Recurse -Force\"",
+    "build:static": "ng build && node -e \"const fs=require('fs'),d='../server/src/main/resources/static';fs.rmSync(d,{recursive:true,force:true});fs.cpSync('dist/imui/browser',d,{recursive:true})\"",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "predeploy": "ng build --base-href=/mio-wealth/",

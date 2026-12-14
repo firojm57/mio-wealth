@@ -89,8 +89,8 @@ docker compose up -d --build
 
 ### 2. Standalone Fat JAR Execution
 ```bash
-# Compile Angular static files into Spring Boot static resources
-cd imui && npm run build:static
+# Compile Angular static files into Spring Boot static resources (works on Windows, macOS and Linux)
+cd imui && npm ci && npm run build:static
 
 # Package and run executable JAR
 cd ../server
@@ -102,12 +102,13 @@ java -jar target/investman-0.0.1-SNAPSHOT.jar
 * **Backend API**: Run Spring Boot server on port `8080` (`./mvnw spring-boot:run` from `server/`).
 * **Frontend Dev Server**: Run Angular live-reload server on port `4200` (`npm start` from `imui/`). Requests to `/api/**` are seamlessly proxied to `http://localhost:8080` with zero CORS hurdles.
 
-### 4. One-Click Windows Build & Run (`run.bat`)
-Run the all-in-one script directly from the project root on Windows:
-```cmd
-run.bat
+### 4. One-Command Build & Run (`run.sh` / `run.bat`)
+From the project root, with PostgreSQL running on port `5432` (for example `docker compose up -d postgres`):
+```bash
+./run.sh      # Linux / macOS
+run.bat       # Windows
 ```
-This automatically compiles the Angular UI, embeds static assets into `server/src/main/resources/static/`, and boots the Spring Boot backend server on `http://localhost:8080`.
+Both scripts install UI packages on first run, compile the Angular UI, embed it into `server/src/main/resources/static/`, and start the Spring Boot server on `http://localhost:8080`.
 
 ---
 
