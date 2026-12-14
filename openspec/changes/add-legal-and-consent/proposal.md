@@ -23,7 +23,7 @@ Mio Wealth asks Indian users for their name, e-mail, phone and a full record of 
 ## Impact
 
 - UI: new `privacy` and `terms` page components and routes, `signup` (checkbox), `login` (links), `side-menu` (links and note), i18n file.
-- Server: `UserRegisterVO` (`consent` flag), `User` (`consentedAt`, `consentVersion`), `AuthServiceImpl.register`, a shared migration for the two columns, `app.legal.version` property, `SecurityConfiguration` only if needed for the public routes (covered by `fix-spa-routing`'s permit-all for non-API paths).
+- Server: `UserRegisterVO` (`consent` flag), `User` (`consentedAt`, `consentVersion`), `AuthServiceImpl.register`, the two columns in the shared `V1` script, `app.legal.version` property, `SecurityConfiguration` only if needed for the public routes (covered by `fix-spa-routing`'s permit-all for non-API paths).
 - Docs: `docs/security-architecture.md` (personal data handled), `README.md` (where the legal texts live).
 - **Firoj's steps (outside the code):** have a lawyer review both texts before launch; provide the grievance contact e-mail; confirm the operator's name to show.
 

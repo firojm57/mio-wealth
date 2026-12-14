@@ -13,12 +13,12 @@ The audit (item 6.10, plus 2.7 and 3.5) listed the unused pieces. Each was check
 ## Decisions
 
 1. **Delete, don't deprecate.** The only API client is the bundled UI, which is changed in the same pull request, so removed endpoints need no transition period.
-2. **Drop the unused tables with migrations**, never by editing applied migrations: next tenant migration `DROP TABLE IF EXISTS expense;`, next shared migration `DROP TABLE IF EXISTS financial_category;`. Both are safe because no code reads or writes them; the pre-release backup from `setup-production-deployment` covers the unlikely case that someone needs the rows.
+2. **Delete the unused tables from the `V1` scripts.** Before the first release, schema changes edit the existing `CREATE` statements (Firoj, Dec 14): remove the `expense` `CREATE TABLE` and its index from tenant `V1`, and the `financial_category` `CREATE TABLE` and its seed `INSERT` from shared `V1`. No code reads or writes them. If this lands after the first release, it becomes new versioned `DROP TABLE IF EXISTS` migrations instead.
 3. **Balance page reuses `loadBalanceSummary()`**, the method that already fills `assets`, `liabilities` and `summary` signals from `/balance`. Its three parallel calls become one.
 4. **Licence text:** `OpenApiConfiguration` names "Proprietary" with no URL, matching `LICENSE`; the API docs are only enabled locally after `harden-auth`, so this is for developers.
-5. **One pull request, ordered commits** (dependencies, server code, migrations, API and UI, docs), so each step can be reviewed and reverted on its own.
+5. **One pull request, ordered commits** (dependencies, server code, `V1` scripts, API and UI, docs), so each step can be reviewed and reverted on its own.
 
 ## Risks / Trade-offs
 
 - A hidden reflection or configuration use of a deleted class would fail at start-up, not compile time; the context-load test and the e2e smoke test catch that.
-- Dropping a table is irreversible without the backup; checked empty and unused before writing the migration.
+- Local databases fail Flyway validation after the `V1` edit; developers recreate them.

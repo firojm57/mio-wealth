@@ -4,7 +4,7 @@
 
 - [ ] 1.1 Delete `mysql-connector-j` and `h2` from `pom.xml`; verify `./mvnw dependency:tree` has neither and tests pass
 - [ ] 1.2 Delete `ServletInitializer`, `Expense`, `ExpenseRepository` and the redundant `@JsonDeserialize` annotations (and their imports); verify `./mvnw verify` and a request with each accepted date format still parses
-- [ ] 1.3 Add the tenant migration dropping `expense` and the shared migration dropping `financial_category`; verify on a copy of a populated local database that both tables are gone and other tables are unchanged
+- [ ] 1.3 Remove the `expense` table and index from tenant `V1` and the `financial_category` table and seed from shared `V1`; verify on a freshly created database that both tables are absent and sign-up still works
 
 ## 2. API and UI
 

@@ -8,7 +8,7 @@ The repository still carries pieces from the template it started from and from e
 
 - **Server dependencies:** delete `mysql-connector-j` and `h2` from `pom.xml`.
 - **Server code:** delete `ServletInitializer` (the app is packaged as a JAR), `model/expense/Expense` and `repository/expense/ExpenseRepository`, and the `@JsonDeserialize` annotations that repeat the deserializer `JacksonConfiguration` already registers for every `LocalDateTime`.
-- **Database:** a tenant migration drops the unused `expense` table; a shared migration drops the unused `public.financial_category` table. Neither is read or written by any code.
+- **Database:** the unused `expense` table is removed from the tenant `V1` script and the unused `public.financial_category` table (with its seed rows) from the shared `V1` script. Neither is read or written by any code.
 - **API (BREAKING, internal only):** delete `GET /api/v1/balance/summary` and `GET /api/v1/balance/assets`, which repeat parts of `GET /api/v1/balance`; the Balance page loads the single combined endpoint, as the overview does after `show-real-dashboard-data`. `GET /api/v1/balance/liabilities` stays for the Debt page.
 - **UI:** delete `BalanceService.loadSummary` and `loadAssets`, the `predeploy`/`deploy` scripts and the `gh-pages` dependency, and the `imui/ref-images` folder.
 - **Docs:** the OpenAPI description states the proprietary licence instead of Apache 2.0; `docs/database-schema.md` loses its `file:///d:/` links (relative links instead) and its `Expense` and shared category sections.
@@ -23,7 +23,7 @@ The repository still carries pieces from the template it started from and from e
 
 ## Impact
 
-- Server: `pom.xml`, `ServletInitializer.java`, `Expense.java`, `ExpenseRepository.java`, `InvestmentRequestVO`, `MarkSoldRequestVO`, `BalanceController`, `OpenApiConfiguration`, new tenant and shared migrations.
+- Server: `pom.xml`, `ServletInitializer.java`, `Expense.java`, `ExpenseRepository.java`, `InvestmentRequestVO`, `MarkSoldRequestVO`, `BalanceController`, `OpenApiConfiguration`, tenant and shared `V1` scripts.
 - UI: `package.json`, `package-lock.json`, `balance.service.ts`, `balance.component.ts` and their specs, `imui/ref-images/`.
 - Docs: `docs/database-schema.md`, `docs/low-level-design.md` (balance endpoints).
 - Items already removed by other changes are not repeated here: Goals, Settings, `/expenses` and `/performance` routes (`show-real-dashboard-data`), the old route lists and `/api/v1/savings/**`, `/api/v1/portfolio/**` matchers (`fix-spa-routing`), duplicate investment fields (`fix-investment-summary`), transfer totals (`show-real-dashboard-data`), deprecated translation set-up (`speed-up-page-loads`), `ddl-auto` wording (`harden-secrets-and-config`).

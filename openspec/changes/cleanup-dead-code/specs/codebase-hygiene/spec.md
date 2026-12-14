@@ -16,9 +16,9 @@ The server SHALL NOT depend on database drivers other than PostgreSQL, and SHALL
 ### Requirement: No unused tables
 Tenant schemas SHALL NOT contain an `expense` table, and the shared schema SHALL NOT contain a `financial_category` table.
 
-#### Scenario: Existing user after release
-- **WHEN** the release's migrations run on an existing user's schema
-- **THEN** the `expense` table is gone and all other data is unchanged
+#### Scenario: New user schema
+- **WHEN** a user signs up and their schema is created
+- **THEN** it has no `expense` table, and the shared schema has no `financial_category` table
 
 ### Requirement: One read endpoint per balance view
 The balance API SHALL offer `GET /api/v1/balance` for totals, assets and liabilities together and `GET /api/v1/balance/liabilities` for the Debt page, and SHALL NOT offer `GET /api/v1/balance/summary` or `GET /api/v1/balance/assets`.

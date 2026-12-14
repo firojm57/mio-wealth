@@ -7,7 +7,7 @@
 
 ## 2. Consent
 
-- [ ] 2.1 Add the shared migration for `consented_at` and `consent_version`, the fields on `User`, `app.legal.version`, and `@AssertTrue consent` on `UserRegisterVO`; store both in `AuthServiceImpl.register`; verify MockMvc tests for 400 without consent (no schema created) and stored values with consent
+- [ ] 2.1 Add `consented_at` and `consent_version` (both NOT NULL) to `user_login` in shared `V1`, the fields on `User`, `app.legal.version`, and `@AssertTrue consent` on `UserRegisterVO`; store both in `AuthServiceImpl.register`; verify MockMvc tests for 400 without consent (no schema created) and stored values with consent
 - [ ] 2.2 Add the unticked checkbox with linked label to the sign-up form, required before submit; verify a component test and a manual sign-up
 
 ## 3. Review and docs
