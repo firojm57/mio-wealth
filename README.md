@@ -95,8 +95,8 @@ docker compose up -d --build
 
 ### 2. Standalone Fat JAR Execution
 ```bash
-# Compile Angular static files into Spring Boot static resources
-cd imui && npm run build:static
+# Compile Angular static files into Spring Boot static resources (works on Windows, macOS and Linux)
+cd imui && npm ci && npm run build:static
 
 # Package and run executable JAR
 cd ../server
@@ -109,12 +109,13 @@ JWT_SECRET=... SPRING_DATASOURCE_PASSWORD=... java -jar target/investman-0.0.1-S
 * **After a `V1` migration changes**: before the first release, schema changes edit the `V1` scripts directly (see [database schema](docs/database-schema.md)), so recreate your local database when you pull one (`docker compose down -v`, or drop and recreate `investmanDB`).
 * **Frontend Dev Server**: Run Angular live-reload server on port `4200` (`npm start` from `imui/`). Requests to `/api/**` are seamlessly proxied to `http://localhost:8080` with zero CORS hurdles.
 
-### 4. One-Click Windows Build & Run (`run.bat`)
-Run the all-in-one script directly from the project root on Windows:
-```cmd
-run.bat
+### 4. One-Command Build & Run (`run.sh` / `run.bat`)
+From the project root, with PostgreSQL running on port `5432` (for example `docker compose up -d postgres`):
+```bash
+./run.sh      # Linux / macOS
+run.bat       # Windows
 ```
-This automatically compiles the Angular UI, embeds static assets into `server/src/main/resources/static/`, and boots the Spring Boot backend server with the `local` profile on `http://localhost:8080`.
+Both scripts install UI packages on first run, compile the Angular UI, embed it into `server/src/main/resources/static/`, and start the Spring Boot server with the `local` profile on `http://localhost:8080`.
 
 ---
 
