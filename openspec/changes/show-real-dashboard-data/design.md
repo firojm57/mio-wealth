@@ -1,0 +1,31 @@
+# Design
+
+## Context
+
+`DashboardViewportComponent` already loads the balance summary, holdings, the cash-flow summary and 6-month trends, but its template ignores most of it and draws template content instead. The cash-flow summary is loaded without a month, so it returns all-time totals. Amounts use `currency:'INR'` in some places and `currency:dashboardService.currencyCode()` in others, with Angular's default `en-US` locale.
+
+## Goals / Non-Goals
+
+**Goals:** every number on screen traceable to the user's entries; no control without an action; one money format; a smaller template.
+
+**Non-Goals:** new analytics, charts library, goals, settings, notifications.
+
+## Decisions
+
+- **Reuse existing endpoints and services first.**
+  - Trends: `CashFlowService.loadTrends(6)` (already called).
+  - This month's totals: `CashFlowService.loadSummary(year, month)` with the current month.
+  - Net worth, totals and the asset list: `BalanceService.loadBalanceSummary()` (the existing composite `GET /balance`, which fills the summary, assets and liabilities signals), replacing the separate `loadSummary()` call on this page.
+  - Investment return: `InvestmentService` summary (fixed by `fix-investment-summary`).
+  - Recent activity: the existing `GET /cash-flow/transactions?size=5` (sorted by date, newest first). Extend `CashFlowService` with one method `recent(size)` that returns the page without touching the Cash Flow page's shared signals.
+- **Extend `CashFlowSummaryVO`, don't add an endpoint.** Add `expenseByCategory: List<CategoryAmountVO(code, name, amount)>` filled by one JPQL group-by on `CashTransaction.category` for EXPENSE in the requested period. Replace the two identical transfer fields with `totalTransfer`. `CategoryAmountVO` is a record in the existing `vo/cashflow` package.
+- **Group assets by category in the component** with a `computed()` over the balance assets; no new API.
+- **Bars are plain HTML/CSS.** Heights or widths are a percentage of the largest value, computed in the component. A month with no data shows an empty bar, not a fake one. This replaces ~150 lines of hard-coded SVG.
+- **Money format through Angular's locale, not a new pipe.** `registerLocaleData(localeEnIn)` and `{ provide: LOCALE_ID, useValue: 'en-IN' }` in `app.config.ts`; templates use `currency:'INR':'symbol':'1.0-0'` (whole rupees on cards and tables). Delete `currencyCode`/`currencySymbol` from `environment*.ts`, `DashboardService` and `DataTableComponent`. Input labels use a literal "₹". Alternative considered: a custom `inr` pipe; rejected as new code for what the built-in pipe does with the right locale.
+- **Delete, don't hide.** Dead buttons, the Goals card, placeholder routes, `SectionPlaceholderComponent`, route aliases, unused translation keys and the Settings menu item are removed from the code, not toggled off.
+
+## Risks / Trade-offs
+
+- [Removing `totalTransferInflow`/`totalTransferOutflow` breaks API clients] → the only client is this UI, updated in the same change.
+- [Users bookmarked `/goals`, `/settings`, `/expenses` or `/performance`] → the `**` route sends them to Overview.
+- [Whole-rupee display hides paise] → detail tables that need paise (cash-flow entries) keep `'1.2-2'`; cards use `'1.0-0'`.
