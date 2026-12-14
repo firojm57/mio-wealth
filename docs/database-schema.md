@@ -278,5 +278,10 @@ Database evolution is structured into shared and tenant-scoped migration paths:
    - File: `V1__init_tenant_tables.sql`
    - Executed programmatically by [`TenantProvisioningService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) whenever a new user registers an account.
 3. **Safety & Integrity**:
-   - `spring.jpa.hibernate.ddl-auto: validate` ensures Hibernate never mutates schemas at runtime.
+   - Hibernate's `hbm2ddl.auto` is forced to `none` in `SchemaMultiTenantConnectionProvider`, so no setting or environment variable lets Hibernate change a schema at runtime. Flyway alone owns the schema.
+   - Flyway validates applied migrations on every migrate, for the shared schema and each tenant schema. A changed applied migration stops that schema; nothing repairs it automatically.
    - All migrations execute within transactional boundaries.
+4. **Schema change rule**:
+   - Until the first release, every schema change edits the `CREATE` statements in the existing `V1` scripts. No `V2`, no `ALTER`.
+   - Because `V1`'s checksum then changes, recreate your local database after pulling such a change (`docker compose down -v`, or drop and recreate `investmanDB`).
+   - From the first release on, `V1` is frozen and every schema change is a new versioned migration.

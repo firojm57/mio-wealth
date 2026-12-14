@@ -7,7 +7,7 @@
     <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="mio-wealth-server" />
     <springProperty scope="context" name="logPath" source="logging.file.path" defaultValue="logs" />
     <springProperty scope="context" name="logFile" source="logging.file.name" defaultValue="logs/mio-wealth.log" />
-    <springProperty scope="context" name="logLevelApp" source="logging.level.com.greenboard.investman" defaultValue="DEBUG" />
+    <springProperty scope="context" name="logLevelApp" source="logging.level.com.greenboard.investman" defaultValue="INFO" />
 
     <!-- Custom Colored Console Pattern -->
     <property name="CONSOLE_LOG_PATTERN"
