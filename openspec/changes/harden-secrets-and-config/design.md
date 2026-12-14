@@ -20,7 +20,7 @@ Spring Boot binds environment variables with higher precedence than `application
 ## Decisions
 
 ### 1. Remove the defaults and let existing checks fail startup
-Reused: Spring's placeholder resolution and jjwt's key check. `app.jwt.secret: ${JWT_SECRET}` and `password: ${SPRING_DATASOURCE_PASSWORD}` have no fallback, so a missing value fails context startup with "Could not resolve placeholder 'JWT_SECRET'". `Keys.hmacShaKeyFor` already throws `WeakKeyException` for keys under 256 bits, which also covers an empty value. `JwtTokenProvider` reads `${app.jwt.secret}` with no default of its own.
+Reused: Spring's placeholder resolution and jjwt's key check. `app.jwt.secret: ${JWT_SECRET}` and `password: ${SPRING_DATASOURCE_PASSWORD}` have no fallback, so a missing value fails context startup with "Could not resolve placeholder 'JWT_SECRET'". `Keys.hmacShaKeyFor` already throws `WeakKeyException` for keys under 256 bits, which also covers an empty value. `JwtTokenProvider` reads `${app.jwt.secret}` with no default of its own. Boot's property binder, unlike `@Value`, passes an unresolved placeholder on as a literal, so the database password would only fail later as a Postgres login error. `main` therefore reads `spring.datasource.password` as a required property when the environment is ready (one listener, no new class), which fails with the same "Could not resolve placeholder 'SPRING_DATASOURCE_PASSWORD'" message.
 *Alternative:* a startup validator bean with custom messages. Rejected: two existing checks already give clear errors.
 
 ### 2. Developer defaults live in an opt-in `local` profile

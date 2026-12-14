@@ -38,6 +38,8 @@ echo [TIP] Ensure PostgreSQL is running on port 5432 - e.g. via 'docker compose 
 echo.
 
 cd /d "%ROOT_DIR%server"
+:: Local development defaults (DB login, dev-only JWT secret) live in application-local.yml
+set "SPRING_PROFILES_ACTIVE=local"
 if exist "mvnw.cmd" (
     call mvnw.cmd clean spring-boot:run
 ) else (
