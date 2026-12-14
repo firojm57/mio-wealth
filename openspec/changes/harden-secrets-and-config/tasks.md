@@ -25,6 +25,7 @@
 - [ ] 4.2 Remove the `validate-on-migrate` override from `application.yml` so Flyway validates the shared schema by default; verify that editing an applied shared migration locally makes startup fail
 - [ ] 4.3 Delete `flyway.repair()` from `TenantProvisioningService.migrateTenant`; verify with a test (or locally) that a changed applied tenant migration fails validation and leaves `flyway_schema_history` untouched
 - [ ] 4.4 Fix `docs/database-schema.md` "Safety & Integrity" (it says `ddl-auto: validate`) to describe `none` plus Flyway validation; verify the doc matches the config
+- [ ] 4.5 Write the schema change rule in `docs/database-schema.md` (edit `V1` until the first release, new versioned migrations after) and the "recreate your local database after a `V1` change" step in `README.md`; verify both describe the same rule
 
 ## 5. Logging
 

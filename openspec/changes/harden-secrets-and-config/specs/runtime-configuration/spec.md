@@ -69,6 +69,17 @@ Before applying migrations to the shared schema or to any tenant schema, the ser
 - **THEN** that tenant's migration fails with a validation error
 - **AND** the tenant's migration history is left unchanged
 
+### Requirement: Schema changes before and after the first release
+Until the first release, schema changes SHALL be made by editing the existing `V1` shared and tenant migration scripts. After the first release, `V1` and every applied migration SHALL stay unchanged and each schema change SHALL be a new versioned migration.
+
+#### Scenario: Change before launch
+- **WHEN** a change before the first release adds a column to a tenant table
+- **THEN** the column is added to that table's `CREATE TABLE` statement in the tenant `V1` script and no new migration file is added
+
+#### Scenario: Change after launch
+- **WHEN** a change after the first release adds a column
+- **THEN** it is added by a new versioned migration and `V1` is not edited
+
 ### Requirement: Production log level is INFO by default
 The server's application log level SHALL default to INFO and SHALL be raised to DEBUG only when an operator sets it explicitly.
 

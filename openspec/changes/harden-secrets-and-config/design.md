@@ -37,13 +37,19 @@ Extended: `SchemaMultiTenantConnectionProvider` already implements `HibernatePro
 ### 5. Validate migrations, stop auto-repair
 Shared schema: delete the `validate-on-migrate` override so Flyway's default (`true`) applies. Tenant schemas: delete `flyway.repair()`; `FluentConfiguration` validates on migrate by default.
 
-### 6. Logging defaults to INFO
+### 6. Until the first release, schema changes edit `V1`
+Decided by Firoj on Dec 14: nothing is released yet, so every change that alters the schema before launch edits the `CREATE` statements in `db/migration/shared/V1__init_shared_schema.sql` or `db/migration/tenants/V1__init_tenant_tables.sql` directly, instead of adding `V2`, `V3` with `ALTER` statements. After the first release, `V1` is frozen and every schema change is a new versioned migration. Validation (decision 5) is what enforces the freeze.
+
+Consequence: editing `V1` changes its checksum, so a developer database created from the old `V1` fails validation on the next start. The fix is to recreate the local database (`docker compose down -v`, or drop and recreate it for `run.sh`); no tooling is added for it.
+
+### 7. Logging defaults to INFO
 `com.greenboard.investman: ${LOG_LEVEL:INFO}` in `application.yml`, and the matching `defaultValue` in `logback-spring.xml` changes from `DEBUG` to `INFO`.
 
 ## Risks / Trade-offs
 
 - [Existing environments have no `JWT_SECRET` or DB password set] → They fail to start after upgrading. That is intended; the release notes and README say what to set.
 - [A tenant or shared migration was edited after being applied, which `repair()` was hiding] → Validation now fails that schema. Mitigation: run the new build against a copy of production first; review any mismatch and repair deliberately, once, by hand.
+- [A developer pulls a change that edited `V1`] → Their local database fails validation at start-up. Expected before launch (decision 6); the README says to recreate the local database.
 - [Someone activates the `local` profile in production] → The development secret is public. Mitigation: the profile name and file header say local only; deployment files never set it.
 - [All users are signed out when the secret changes] → Acceptable before launch; no real customers yet.
 

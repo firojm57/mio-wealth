@@ -13,6 +13,7 @@ The same config lets Hibernate alter the schema (`ddl-auto: update` in compose) 
 - Add an opt-in `local` Spring profile that holds the developer defaults, so local runs stay one command and production never picks them up by accident.
 - Flyway alone owns the schema: Hibernate `ddl-auto` is fixed to `none` and no longer overridable from the environment; compose stops setting it to `update`.
 - Flyway validates applied migrations on every run (shared and tenant), and the automatic `flyway.repair()` before tenant migrations is removed.
+- Until the first release, schema changes edit the existing `V1` shared and tenant scripts directly; after it, each change is a new versioned migration. Developers recreate their local database after pulling a `V1` change.
 - Application log level defaults to `INFO`; `DEBUG` becomes opt-in through `LOG_LEVEL`.
 - Remove the unused single-argument `JwtTokenProvider.generateToken(String)`.
 
