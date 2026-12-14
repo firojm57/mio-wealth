@@ -7,7 +7,7 @@ Defines which settings the server must receive from its environment at startup, 
 ## ADDED Requirements
 
 ### Requirement: Token signing secret is mandatory
-The server SHALL obtain its token signing secret only from its environment and SHALL refuse to start when no secret is provided. No signing secret SHALL be stored in the repository.
+The server SHALL obtain its token signing secret only from its environment and SHALL refuse to start when no secret is provided. No signing secret SHALL be stored in the repository outside the opt-in local development profile.
 
 #### Scenario: Secret not provided
 - **WHEN** the server starts without a token signing secret in its environment
