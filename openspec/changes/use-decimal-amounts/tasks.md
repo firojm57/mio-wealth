@@ -2,7 +2,7 @@
 
 ## 1. Schema
 
-- [ ] 1.1 Add the next tenant migration converting `investment` (`buying_price`, `selling_price` → `NUMERIC(15,2)`; `unit_price` → `NUMERIC(19,4)`; `quantity` → `NUMERIC(20,8)`; `percent_change` → `NUMERIC(7,2)`), `saving.amount` → `NUMERIC(15,2)`, `liability` (`amount` → `NUMERIC(15,2)`, `interest_rate` → `NUMERIC(7,2)`) with `USING round(col::numeric, scale)`; verify on a tenant seeded with the old types that values survive
+- [ ] 1.1 In the tenant `V1` script, declare `investment` (`buying_price`, `selling_price` as `NUMERIC(15,2)`; `unit_price` as `NUMERIC(19,4)`; `quantity` as `NUMERIC(20,8)`; `percent_change` as `NUMERIC(7,2)`), `saving.amount` as `NUMERIC(15,2)` and `liability` (`amount` as `NUMERIC(15,2)`, `interest_rate` as `NUMERIC(7,2)`); verify on a recreated local database that a new user's tables have these types
 
 ## 2. Server code
 
@@ -17,4 +17,4 @@
 ## 4. Tests and docs
 
 - [ ] 4.1 Add service tests: fractional quantity round-trip; large total without overflow; verify `./mvnw test` passes
-- [ ] 4.2 Update column types for `investment`, `saving`, `liability` in `docs/database-schema.md`; verify they match the migration
+- [ ] 4.2 Update column types for `investment`, `saving`, `liability` in `docs/database-schema.md`; verify they match `V1`

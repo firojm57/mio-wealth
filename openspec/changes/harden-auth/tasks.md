@@ -3,7 +3,7 @@
 ## 1. Rules
 
 - [ ] 1.1 Add `@Size`/`@Pattern` rules to `UserRegisterVO` and the password ≠ user ID check in `register`; verify tests for "1", "a", same-as-ID and a valid sign-up
-- [ ] 1.2 Add `findByUserIdIgnoreCase`/`existsByUserIdIgnoreCase` to `UserRepository` and use them in login and register; add a shared migration with a unique index on `lower(user_id)` (stops with a clear error if case-only duplicates exist); map `DataIntegrityViolationException` on user insert to 409; verify case tests
+- [ ] 1.2 Add `findByUserIdIgnoreCase`/`existsByUserIdIgnoreCase` to `UserRepository` and use them in login and register; add a unique index on `lower(user_id)` to the shared `V1` script; map `DataIntegrityViolationException` on user insert to 409; verify case tests
 - [ ] 1.3 Update the sign-up form: 8–72 character password, user ID pattern, matching messages; verify the form blocks "1234567" and allows "abc12345"
 
 ## 2. Limits

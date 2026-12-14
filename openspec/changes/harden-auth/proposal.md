@@ -28,7 +28,7 @@ Sign-up and sign-in protect every user's financial data, and today they are weak
 
 ## Impact
 
-- Server: `UserRegisterVO`, `AuthServiceImpl`, `UserRepository` (case-insensitive lookups), `TenantProvisioningService` (drop schema on failure), new `LoginAttemptLimiter`, `AuthController` (429), `application.yml` and `application-local.yml` (`springdoc` switches).
+- Server: shared `V1` script (unique index on `lower(user_id)`), `UserRegisterVO`, `AuthServiceImpl`, `UserRepository` (case-insensitive lookups), `TenantProvisioningService` (drop schema on failure), new `LoginAttemptLimiter`, `AuthController` (429), `application.yml` and `application-local.yml` (`springdoc` switches).
 - UI: sign-up form rules and messages; login shows the 429 message.
 - Docs: `docs/security-architecture.md` (password policy, rate limits, Swagger access).
 - Depends on `harden-secrets-and-config` (PR #66) for the `local` profile.

@@ -6,7 +6,7 @@ Investments, savings and debts store money as `DOUBLE PRECISION` / `double`, whi
 
 ## What Changes
 
-- **BREAKING (schema)**: a new tenant migration converts money columns of `investment`, `saving` and `liability` to `NUMERIC(15,2)`, `investment.unit_price` to `NUMERIC(19,4)`, `investment.quantity` to `NUMERIC(20,8)`, and percentage/rate columns to `NUMERIC(7,2)`. Existing values are converted in place (`USING round(col::numeric, n)`).
+- **BREAKING (schema)**: the tenant `V1` script declares money columns of `investment`, `saving` and `liability` as `NUMERIC(15,2)`, `investment.unit_price` as `NUMERIC(19,4)`, `investment.quantity` as `NUMERIC(20,8)`, and percentage/rate columns as `NUMERIC(7,2)`. Before the first release `V1` is edited directly (rule from `harden-secrets-and-config`), so local databases are recreated rather than converted.
 - Entities, request and response VOs and service arithmetic for investments, savings, debts and balance use `BigDecimal`; rounding uses `RoundingMode.HALF_UP` at the scale of the column. `Math.round`-based `round2` is deleted.
 - The API keeps returning plain JSON numbers (no strings, no currency symbols); fractional quantities are accepted and returned.
 - The UI quantity input accepts decimals (step `any`).
@@ -21,7 +21,7 @@ Investments, savings and debts store money as `DOUBLE PRECISION` / `double`, whi
 
 ## Impact
 
-- New tenant migration (next version after the current tenant `V1`), applied to every existing tenant schema on startup.
+- Tenant `V1` script (`CREATE TABLE` column types); local databases are recreated after this change.
 - Server: `Investment`, `Saving`, `Liability` entities; `vo/investment/*`, `vo/balance/*`; `InvestmentServiceImpl`, `AssetServiceImpl`, `LiabilityServiceImpl`, `PortfolioServiceImpl`.
 - UI: quantity input in the investment form; models keep `number`.
 - Docs: `docs/database-schema.md` column types.

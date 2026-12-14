@@ -16,7 +16,7 @@ Firoj's product rule: savings are shown from the user's own data, either entered
   - remarks and tags.
 - The page shows the total of all saving accounts and, from the user's income and spending, how much they saved this month.
 - **API:** `GET/POST /api/v1/savings`, `GET/PUT/DELETE /api/v1/savings/{id}`. The category must be a SAVING category.
-- **BREAKING (schema)**: a new tenant migration renames `institution_name` to `name`, adds `interest_rate` and `maturity_date`, and drops `account_number` and `action`. Full account numbers are not needed for tracking and should not be stored; `action` was never used.
+- **BREAKING (schema)**: the `saving` table in the tenant `V1` script gets `name` in place of `institution_name`, new `interest_rate` and `maturity_date` columns, and loses `account_number` and `action` (edited directly before the first release; local databases are recreated). Full account numbers are not needed for tracking and should not be stored; `action` was never used.
 - Savings appear in Balance and Overview exactly as today (they already count in total assets), now with real entries.
 
 ## Capabilities
@@ -30,7 +30,7 @@ Firoj's product rule: savings are shown from the user's own data, either entered
 ## Impact
 
 - Server: `Saving` entity, new `SavingController` and `SavingService`, request/response records in a new `vo/saving` package; `AssetServiceImpl` reads the renamed field.
-- New tenant migration (after `use-decimal-amounts`).
+- Tenant `V1` script, `saving` table (after `use-decimal-amounts` edits the same table).
 - UI: new `savings` component and `saving.service.ts`, route `/savings`, nav item, `en.json` keys.
 - Docs: `docs/api-reference.md` (savings endpoints), `docs/database-schema.md` (`saving` table).
 

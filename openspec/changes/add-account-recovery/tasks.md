@@ -2,12 +2,12 @@
 
 ## 1. Schema and entities
 
-- [ ] 1.1 Add a shared migration: `user_login.email` with unique index on `lower(email)` (nullable), `user_login.password_changed_at`, table `password_reset_token`; verify on an existing database
+- [ ] 1.1 Edit the shared `V1` script: `user_login.email NOT NULL` with unique index on `lower(email)`, `user_login.password_changed_at`, table `password_reset_token`; verify on a freshly created database
 - [ ] 1.2 Map the new columns on `User`; add `PasswordResetToken` entity and repository; verify repository tests
 
 ## 2. Server
 
-- [ ] 2.1 Store the e-mail in `user_login` at sign-up (409 on a duplicate, case-insensitive); copy it from the profile at sign-in when missing; verify tests
+- [ ] 2.1 Store the e-mail in `user_login` at sign-up (409 on a duplicate, case-insensitive); verify tests
 - [ ] 2.2 Add `PasswordResetService` (`requestReset`, `reset`) as designed, using `LoginAttemptLimiter` and the sign-up password rule; verify tests for known/unknown e-mail, expiry, reuse, other tokens removed
 - [ ] 2.3 Add `spring-boot-starter-mail`, mail and `APP_BASE_URL` settings (environment variables, empty by default) and the "not configured" log path; log the link only in the `local` profile; add the variables to `.env.example`; verify with a mocked `JavaMailSender`
 - [ ] 2.4 Add `POST /api/v1/auth/forgot-password` (202, same body always) and `POST /api/v1/auth/reset-password` (204 or 400) to `AuthController`; verify with MockMvc

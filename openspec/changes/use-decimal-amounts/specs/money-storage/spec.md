@@ -24,9 +24,9 @@ An investment quantity SHALL accept up to 8 decimal places and be stored and ret
 - **WHEN** a user adds 12.345 units of a mutual fund
 - **THEN** the investment is saved and returned with quantity 12.345
 
-### Requirement: Existing data is converted, not lost
-Upgrading SHALL convert every existing investment, saving and debt in every tenant to the decimal types, keeping each value rounded to the column's decimal places.
+### Requirement: Decimal column types
+Every money, unit price, quantity and rate column of `investment`, `saving` and `liability` SHALL be a fixed-point `NUMERIC` type with the scale of its meaning: money 2, unit price 4, quantity 8, percentages and rates 2.
 
-#### Scenario: Upgrade an existing tenant
-- **WHEN** a tenant with existing investments starts on the new version
-- **THEN** the migration succeeds and each investment shows the same amount rounded to the paisa
+#### Scenario: Fresh schema
+- **WHEN** a new user signs up
+- **THEN** their `investment.buying_price` column is `NUMERIC(15,2)` and `investment.quantity` is `NUMERIC(20,8)`

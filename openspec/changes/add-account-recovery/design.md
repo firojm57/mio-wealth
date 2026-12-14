@@ -12,8 +12,7 @@
 
 ## Decisions
 
-- **Reuse the shared schema and existing entities.** One shared migration adds `email VARCHAR(150)`, a unique index on `lower(email)` where not null, `password_changed_at TIMESTAMP`, and table `password_reset_token(id, user_login_id, token_hash CHAR(64), expires_at, used_at)`.
-- **Backfill lazily, no data job.** On a successful sign-in, if `user.email` is null, copy it from the profile that `login` already reads. A conflict (another account already holds that e-mail) is logged and skipped; that account can still reset by user ID through support. Pre-launch there are only test accounts, so a batch job is not worth its code.
+- **Edit the shared `V1` script, no new migration.** Before the first release, schema changes edit the existing `CREATE` statements (Firoj, Dec 14). The `user_login` definition gains `email VARCHAR(150) NOT NULL` (sign-up already requires it), a unique index on `lower(email)` and `password_changed_at TIMESTAMP`; `V1` also creates `password_reset_token(id, user_login_id, token_hash CHAR(64), expires_at, used_at)`. There are no old rows to backfill, so no copy-at-sign-in code. If this lands after the first release, it becomes a new versioned migration instead.
 - **`PasswordResetService`, one new class** (nothing existing issues tokens or sends mail):
   - `requestReset(email, ip)` checks the limiter (3 per e-mail and 10 per IP per hour) and finds the user case-insensitively. If found, it creates 32 random bytes (`SecureRandom`), stores their SHA-256 hex and e-mails `APP_BASE_URL/reset-password?token=<raw>`.
   - `reset(rawToken, newPassword)` hashes the token, finds an unused, unexpired row and validates the password with the same rule as sign-up. It then updates the hash, sets `password_changed_at = now`, marks the token used and deletes the user's other tokens, all in one transaction.
@@ -25,5 +24,5 @@
 ## Risks / Trade-offs
 
 - [The reset link travels by e-mail] → single use, 30 minutes, only a hash is stored, and the user is told by e-mail that the password changed.
-- [Users who never sign in again keep a null e-mail and cannot reset] → acceptable before launch; any account that signs in once is covered.
+- [Local databases fail Flyway validation after the `V1` edit] → recreate them; only test accounts exist before launch.
 - [Mail provider outage] → the request still answers 202; the failure is logged at error level for the operator.

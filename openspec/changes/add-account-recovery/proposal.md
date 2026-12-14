@@ -8,7 +8,7 @@ There is no way back into an account after a forgotten password (audit 3.4). For
 
 - **E-mail in the shared login table:**
   - sign-up stores the e-mail in `user_login`, unique regardless of letter case;
-  - existing accounts get their e-mail copied from their profile the next time they sign in.
+  - the columns go into the shared `V1` script directly, since nothing is released yet.
 - **Forgot password:**
   - a "Forgot password?" link on the login page opens a page that asks for the e-mail;
   - the server always answers the same way, whether or not the e-mail is known;
@@ -29,8 +29,8 @@ There is no way back into an account after a forgotten password (audit 3.4). For
 
 ## Impact
 
-- New shared migration: `user_login.email` (unique on `lower(email)`, nullable for old rows), `user_login.password_changed_at`, new table `password_reset_token`.
-- Server: `User` entity, `AuthServiceImpl` (store e-mail, lazy copy at sign-in), `AuthController` (two endpoints), new `PasswordResetService`, `JwtAuthenticationFilter` (refuse tokens issued before `password_changed_at`), `JwtTokenProvider` (read issued-at), `pom.xml` (`spring-boot-starter-mail`), `application.yml` (mail and `APP_BASE_URL`), `.env.example`.
+- Shared `V1` script edited: `user_login.email` (NOT NULL, unique on `lower(email)`), `user_login.password_changed_at`, new table `password_reset_token`. Local databases are recreated.
+- Server: `User` entity, `AuthServiceImpl` (store e-mail at sign-up), `AuthController` (two endpoints), new `PasswordResetService`, `JwtAuthenticationFilter` (refuse tokens issued before `password_changed_at`), `JwtTokenProvider` (read issued-at), `pom.xml` (`spring-boot-starter-mail`), `application.yml` (mail and `APP_BASE_URL`), `.env.example`.
 - UI: login link, `forgot-password` and `reset-password` pages (public routes).
 - Docs: `docs/security-architecture.md`, `docs/sequence-diagrams.md` (reset flow), `docs/api-reference.md`.
 - Depends on `harden-auth` (password rule, `LoginAttemptLimiter`).

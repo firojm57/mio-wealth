@@ -2,7 +2,7 @@
 
 ## 1. Schema
 
-- [ ] 1.1 Add the next tenant migration: rename `saving.institution_name` to `name`, add `interest_rate NUMERIC(7,2)` and `maturity_date DATE`, drop `account_number` and `action`; verify it applies to an existing tenant and a new one
+- [ ] 1.1 In the tenant `V1` script's `saving` table, rename `institution_name` to `name`, add `interest_rate NUMERIC(7,2)` and `maturity_date DATE`, and remove `account_number` and `action`; verify on a recreated local database that a new user's `saving` table has these columns
 
 ## 2. Server
 
