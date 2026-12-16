@@ -8,7 +8,7 @@
 ## 2. Summary
 
 - [ ] 2.1 Rewrite the totals in `getInvestmentSummary` to the definitions in the spec; add `totalReturn` and `totalReturnPercentage`; delete `profitLossPercentage` and `assetClassesCount`; verify the "held and sold mix" scenario in a unit test
-- [ ] 2.2 Delete `allocationPercentage` from `InvestmentVO` and its calculation in `getInvestments`; verify no UI reference remains
+- [ ] 2.2 Add record `HoldingVO` (fields in design) and one mapper in `InvestmentServiceImpl`; return it from every `InvestmentController` endpoint and its OpenAPI schema; mark `InvestmentVO` `@Deprecated` with a note that a later cleanup deletes it; delete the `allocationPercentage` calculation; verify MockMvc tests that a held holding at +20% returns `currentValue`, `gain` and `gainPercentage`, a sold one returns its realized `gain`, and the JSON has no `isSold`, `amount`, `symbol` or `domain`
 
 ## 3. Selling
 
@@ -19,7 +19,7 @@
 ## 4. UI
 
 - [ ] 4.1 Remove the sold toggle, sale price and sale date from the investment edit form and their handling in `investment.component.ts`; verify selling still works from the row's Sell action
-- [ ] 4.2 Update `investment.model.ts` and the default summary in `investment.service.ts` to the new fields; show total return on the Investments page; verify the cards match the spec scenario
+- [ ] 4.2 Update `investment.model.ts` (holding model matches `HoldingVO`; delete the `isSold || sold` fallback) and the default summary in `investment.service.ts` to the new fields; show each row's `gain`/`gainPercentage` in the holdings table; show total return on the Investments page; verify the cards match the spec scenario
 - [ ] 4.3 Update `investment.component.spec.ts`; verify `npm test` passes
 
 ## 5. Docs

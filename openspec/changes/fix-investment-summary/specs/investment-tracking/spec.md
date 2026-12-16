@@ -53,3 +53,14 @@ Only the sell action SHALL change a holding to sold. Selling a holding that is a
 #### Scenario: Edit a holding
 - **WHEN** a user edits a held investment's name and cost
 - **THEN** it stays held and no income entry is added
+
+### Requirement: Holdings response is lean
+Each holding returned by the investments API SHALL carry one sold flag, its cost, its current value while held, and one gain with its percentage (unrealized while held, realized once sold), with no duplicate, alias or constant fields.
+
+#### Scenario: Held holding
+- **WHEN** a client lists holdings and one cost ₹10,000 with a +20% change
+- **THEN** that holding shows sold false, current value ₹12,000, gain ₹2,000 and gain 20%
+
+#### Scenario: Sold holding
+- **WHEN** a holding that cost ₹10,000 was sold for ₹9,000
+- **THEN** it shows sold true, selling price ₹9,000, gain −₹1,000 and gain −10%

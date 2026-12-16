@@ -19,7 +19,7 @@ The investment numbers a user sees are wrong in ways they will notice (audit 1.6
   - **Unrealized gain** = current value − invested.
   - **Realized gain** = sale proceeds − cost of sold holdings.
   - **Total return** = unrealized + realized, and **total return %** = total return ÷ cost of all holdings, held and sold.
-- **BREAKING (API)**: `InvestmentSummaryVO` drops `profitLossPercentage` (a copy of the realized %) and the never-set `assetClassesCount`; adds `totalReturn` and `totalReturnPercentage`. `InvestmentVO` drops `allocationPercentage` (only the template donut used it, removed by `show-real-dashboard-data`).
+- **BREAKING (API)**: `InvestmentSummaryVO` drops `profitLossPercentage` (a copy of the realized %) and the never-set `assetClassesCount`; adds `totalReturn` and `totalReturnPercentage`. The holdings endpoints return a new lean `HoldingVO` (one sold flag, one gain and one gain %, no aliases or constant fields) in place of `InvestmentVO`, which is marked deprecated for a later cleanup.
 - Balance and Overview count held investments at current value.
 - Selling has one path, the Sell action (`POST /investments/{id}/sold`):
   - a gain records one Capital Gains income entry; a loss records no income;
@@ -38,8 +38,8 @@ The investment numbers a user sees are wrong in ways they will notice (audit 1.6
 
 ## Impact
 
-- Server: `InvestmentServiceImpl`, `AssetServiceImpl`, `InvestmentSummaryVO`, `InvestmentVO`, `InvestmentRequestVO`, `UpdatePercentageRequestVO`.
-- UI: Investments page summary cards and edit form (sold toggle removed); `investment.model.ts`, `investment.service.ts`.
+- Server: `InvestmentServiceImpl`, `AssetServiceImpl`, `InvestmentSummaryVO`, new `HoldingVO`, `InvestmentVO` (deprecated), `InvestmentController` return types, `InvestmentRequestVO`, `UpdatePercentageRequestVO`.
+- UI: Investments page summary cards, holdings table (reads `gain`/`gainPercentage`/`sold`) and edit form (sold toggle removed); `investment.model.ts`, `investment.service.ts`.
 - Docs: `docs/api-reference.md` (summary and request fields), `docs/low-level-design.md` (investment service example).
 - Depends on `use-decimal-amounts` (all arithmetic in `BigDecimal`).
 
