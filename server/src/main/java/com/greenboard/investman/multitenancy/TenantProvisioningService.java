@@ -115,7 +115,7 @@ public class TenantProvisioningService {
             ps.setString(5, email);
             ps.setString(6, mobile);
             ps.executeUpdate();
-            log.info("Initialized default profile in schema '{}' for email '{}'", schemaName, email);
+            log.info("Initialized default profile in schema '{}'", schemaName);
         } catch (SQLException e) {
             log.error("Failed to insert initial profile in schema '{}': {}", schemaName, e.getMessage(), e);
             throw new IllegalStateException("Failed to initialize profile in tenant schema: " + schemaName, e);

@@ -196,6 +196,12 @@ graph TB
 * **Container Hardening**: The application runs under a dedicated, unprivileged POSIX user (`appuser`, group `appgroup`).
 * **Service Dependency Healthcheck**: The application container (`mio-wealth-app`) uses `depends_on: postgres: condition: service_healthy` ensuring Spring Boot only attempts database initialization after PostgreSQL is verified ready via `pg_isready`.
 * **Data Durability**: Relational state is stored in the external volume `postgres_data`, surviving container teardown, rebuilds, and upgrades.
+* **App Healthcheck**: the image's `HEALTHCHECK` calls `/actuator/health/readiness` every 30 s (60 s start period), so `docker compose ps` shows the app as unhealthy when it cannot serve, for example when the database is gone.
+
+### Operations: health, request IDs and logs
+* **Health:** Spring Boot Actuator exposes only `GET /actuator/health`, `/actuator/health/liveness` and `/actuator/health/readiness`, without a sign-in and with status only (`show-details: never`). Readiness includes the database, so it answers 503 DOWN when PostgreSQL is unreachable; liveness stays UP. Mail is left out of health so a mail outage cannot take the app out of service. Every other Actuator endpoint answers 404.
+* **Request IDs:** `RequestIdFilter` runs first on every request. It keeps an incoming `X-Request-Id` that matches `^[A-Za-z0-9-]{8,64}$` or makes a UUID, puts it in the logging context (`requestId`), returns it in the `X-Request-Id` response header and in every error body. Both log patterns print it in square brackets, so `grep <id>` finds every line of one request.
+* **What logs may hold:** at INFO and above, log lines name the action, record IDs, user IDs and tenant schema names only. They never hold amounts, asset, saving, debt, category or tag names, e-mail addresses, phone numbers or people's names. Password reset links are logged only in the `local` profile.
 
 ---
 

@@ -31,6 +31,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         if (!errorMessage) {
           errorMessage = STATUS_MESSAGES[error.status] ?? STATUS_MESSAGES[500];
         }
+        if (error.status >= 500 && error.error?.requestId) {
+          errorMessage += ` Reference: ${error.error.requestId}`;
+        }
         toastService.showToast(errorMessage, 'danger');
       }
 

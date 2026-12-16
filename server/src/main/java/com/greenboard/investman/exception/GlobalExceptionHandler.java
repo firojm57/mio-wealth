@@ -1,11 +1,13 @@
 package com.greenboard.investman.exception;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.greenboard.investman.config.RequestIdFilter;
 import com.greenboard.investman.vo.common.ErrorResponseVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -105,6 +107,7 @@ public class GlobalExceptionHandler {
                 .error(status.getReasonPhrase())
                 .message(message)
                 .path(request.getRequestURI())
+                .requestId(MDC.get(RequestIdFilter.MDC_KEY))
                 .build());
     }
 

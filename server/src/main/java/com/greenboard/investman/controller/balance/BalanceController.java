@@ -88,7 +88,7 @@ public class BalanceController {
             @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     public ResponseEntity<LiabilityItemVO> createLiability(@Valid @RequestBody LiabilityRequestVO request) {
-        log.info("Creating liability (name: {}, amount: {})", request.getName(), request.getAmount());
+        log.info("Creating liability (category: {})", request.getCategoryCode());
         return ResponseEntity.status(HttpStatus.CREATED).body(liabilityService.createLiability(request));
     }
 

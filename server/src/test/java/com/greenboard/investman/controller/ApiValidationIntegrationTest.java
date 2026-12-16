@@ -4,6 +4,9 @@ import com.greenboard.investman.service.category.CategoryService;
 import com.greenboard.investman.support.ApiIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.ResultActions;
@@ -19,10 +22,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** One request per rule: every bad input gets a 400/404/409 with a plain message naming the field. */
+@ExtendWith(OutputCaptureExtension.class)
 class ApiValidationIntegrationTest extends ApiIntegrationTest {
 
     private static final String INVESTMENTS = "/api/v1/investments";
@@ -50,13 +55,17 @@ class ApiValidationIntegrationTest extends ApiIntegrationTest {
     }
 
     @Test
-    void unexpectedErrorsHideTheirDetails() throws Exception {
+    void unexpectedErrorsHideTheirDetailsAndCarryTheRequestId(CapturedOutput log) throws Exception {
         doThrow(new IllegalStateException("db password is hunter2")).when(categoryService).getCategoriesByDomain(any());
-        mockMvc.perform(get("/api/v1/categories").header("Authorization", token))
+        mockMvc.perform(get("/api/v1/categories").header("Authorization", token).header("X-Request-Id", "support-case-0042"))
                 .andExpect(status().isInternalServerError())
+                .andExpect(header().string("X-Request-Id", "support-case-0042"))
+                .andExpect(jsonPath("$.requestId").value("support-case-0042"))
                 .andExpect(jsonPath("$.message").value("Something went wrong. Please try again."))
                 .andExpect(content().string(not(containsString("IllegalState"))))
                 .andExpect(content().string(not(containsString("hunter2"))));
+        org.assertj.core.api.Assertions.assertThat(log.getOut())
+                .containsPattern("\\[support-case-0042\\] : Unexpected error on GET /api/v1/categories");
     }
 
     @Test

@@ -65,7 +65,7 @@ public class CategoryServiceImpl implements CategoryService {
                 .build();
 
         FinancialCategory saved = categoryRepository.save(category);
-        log.info("Created custom category {} ({}) for domain {}", saved.getCode(), saved.getName(), saved.getDomain());
+        log.info("Created custom category {} for domain {}", saved.getCode(), saved.getDomain());
 
         return toVO(saved);
     }

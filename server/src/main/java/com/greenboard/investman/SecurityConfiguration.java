@@ -1,7 +1,9 @@
 package com.greenboard.investman;
 
+import com.greenboard.investman.config.RequestIdFilter;
 import com.greenboard.investman.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -49,7 +51,8 @@ public class SecurityConfiguration {
                 .authenticationEntryPoint((request, response, authException) -> {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     response.setContentType("application/json;charset=UTF-8");
-                    response.getWriter().write("{\"status\":401,\"message\":\"Authentication required. Please sign in to access this resource.\"}");
+                    response.getWriter().write("{\"status\":401,\"message\":\"Authentication required. Please sign in to access this resource.\",\"requestId\":\""
+                            + MDC.get(RequestIdFilter.MDC_KEY) + "\"}");
                     response.getWriter().flush();
                 })
             )

@@ -35,6 +35,11 @@ describe('errorInterceptor', () => {
     expect(toast.showToast).toHaveBeenCalledWith('Something went wrong. Please try again.', 'danger');
   });
 
+  it('adds the request ID as a reference to a 500', () => {
+    fail(500, { message: 'Something went wrong. Please try again.', requestId: 'abc-123-def' });
+    expect(toast.showToast).toHaveBeenCalledWith('Something went wrong. Please try again. Reference: abc-123-def', 'danger');
+  });
+
   it('never talks about offline mode', () => {
     fail(0);
     expect(toast.showToast.mock.calls[0][0]).not.toContain('offline');

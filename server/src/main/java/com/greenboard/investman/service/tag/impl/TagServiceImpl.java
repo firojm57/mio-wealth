@@ -62,7 +62,7 @@ public class TagServiceImpl implements TagService {
                             .isSystem(false)
                             .build();
                     Tag saved = tagRepository.save(tag);
-                    log.info("Created custom tag '{}' for domain {}", saved.getName(), saved.getDomain());
+                    log.info("Created custom tag #{} for domain {}", saved.getId(), saved.getDomain());
                     return toVO(saved);
                 });
     }
@@ -89,7 +89,7 @@ public class TagServiceImpl implements TagService {
                                 .isSystem(false)
                                 .build();
                         tagRepository.save(newTag);
-                        log.info("Auto-registered tag '{}' for domain {}", tagName, targetDomain);
+                        log.info("Auto-registered a tag for domain {}", targetDomain);
                     }
                 });
     }

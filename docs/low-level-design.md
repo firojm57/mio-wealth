@@ -247,7 +247,10 @@ Field problems come from `ValidationMessages.properties`, which words each const
   "status": 400,
   "error": "Bad Request",
   "message": "amount: must be more than 0, title: is required",
-  "path": "/api/v1/cash-flow/transactions"
+  "path": "/api/v1/cash-flow/transactions",
+  "requestId": "6f1c2d0e-8a4b-4f7e-9c1a-3b5d7e9f0a12"
 }
 ```
-The client-side Angular [`errorInterceptor`](../imui/src/app/interceptors/error.interceptor.ts) shows the server's `message` as a toast. When there is none it uses a plain fallback for "can't reach the server", 403, 404 and 5xx.
+`requestId` is the request's ID from `RequestIdFilter`, the same as the `X-Request-Id` response header and the ID on that request's log lines. The 401 bodies written by `JwtAuthenticationFilter` and the security entry point carry it too.
+
+The client-side Angular [`errorInterceptor`](../imui/src/app/interceptors/error.interceptor.ts) shows the server's `message` as a toast. When there is none it uses a plain fallback for "can't reach the server", 403, 404 and 5xx. For a 5xx it adds "Reference: <requestId>", so a user can quote it.

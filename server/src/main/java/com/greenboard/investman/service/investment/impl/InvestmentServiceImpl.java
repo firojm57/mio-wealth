@@ -86,7 +86,7 @@ public class InvestmentServiceImpl implements InvestmentService {
                 .build();
 
         Investment saved = investmentRepository.save(investment);
-        log.info("Saved investment #{} ({}, buyingPrice: {})", saved.getId(), saved.getAssetName(), saved.getBuyingPrice());
+        log.info("Saved investment #{}", saved.getId());
 
         if (StringUtils.isNotBlank(request.getTags())) {
             tagService.ensureTagsExist(request.getTags(), "INVESTMENT");
@@ -121,7 +121,7 @@ public class InvestmentServiceImpl implements InvestmentService {
         investment.setTags(request.getTags());
 
         Investment updated = investmentRepository.save(investment);
-        log.info("Updated investment #{} ({})", updated.getId(), updated.getAssetName());
+        log.info("Updated investment #{}", updated.getId());
 
         if (StringUtils.isNotBlank(request.getTags())) {
             tagService.ensureTagsExist(request.getTags(), "INVESTMENT");
@@ -157,7 +157,7 @@ public class InvestmentServiceImpl implements InvestmentService {
         investment.setSellingPrice(request.getSellingPrice());
         investment.setSoldDate(soldDate);
         Investment updated = investmentRepository.save(investment);
-        log.info("Marked investment #{} as sold (sellingPrice: {})", updated.getId(), updated.getSellingPrice());
+        log.info("Marked investment #{} as sold", updated.getId());
 
         BigDecimal gain = request.getSellingPrice().subtract(investment.getBuyingPrice());
         if (gain.signum() > 0) {
@@ -190,7 +190,7 @@ public class InvestmentServiceImpl implements InvestmentService {
         investment.setPercentChange(pct);
 
         Investment updated = investmentRepository.save(investment);
-        log.info("Updated % change for investment #{} ({}) to {}%", updated.getId(), updated.getAssetName(), pct);
+        log.info("Updated % change for investment #{}", updated.getId());
 
         return toHolding(updated);
     }

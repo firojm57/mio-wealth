@@ -40,6 +40,24 @@ spring:
     baseline-on-migrate: true
     locations: classpath:db/migration/shared
 
+# Only /actuator/health (+ /liveness, /readiness) over HTTP, status only; readiness is DOWN without the database
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+  health:
+    mail:
+      enabled: false # a mail outage must not take the app out of service
+
 springdoc:
   api-docs:
     enabled: ${API_DOCS_ENABLED:false}

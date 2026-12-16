@@ -19,4 +19,6 @@ public class ErrorResponseVO {
     private String error;
     private String message;
     private String path;
+    /** Same as the X-Request-Id response header; a user can quote it so the operator finds the log lines. */
+    private String requestId;
 }

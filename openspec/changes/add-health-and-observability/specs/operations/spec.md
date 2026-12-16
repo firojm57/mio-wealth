@@ -11,7 +11,7 @@ The server SHALL answer `GET /actuator/health`, `/actuator/health/liveness` and 
 
 #### Scenario: Healthy app
 - **WHEN** the app is running with its database
-- **THEN** `GET /actuator/health` answers 200 with `{"status":"UP"}` and nothing else
+- **THEN** `GET /actuator/health` answers 200 with status UP and no component details (only the names of the `liveness` and `readiness` groups, which Spring always lists)
 
 #### Scenario: Database down
 - **WHEN** the database stops

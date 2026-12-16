@@ -82,7 +82,7 @@ public class InvestmentController {
             @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     public ResponseEntity<HoldingVO> createInvestment(@Valid @RequestBody InvestmentRequestVO request) {
-        log.info("Creating investment '{}' (category: {}, buyingPrice: {})", request.getAssetName(), request.getCategoryCode(), request.getBuyingPrice());
+        log.info("Creating investment (category: {})", request.getCategoryCode());
         return ResponseEntity.status(HttpStatus.CREATED).body(investmentService.createInvestment(request));
     }
 
@@ -95,7 +95,7 @@ public class InvestmentController {
     })
     public ResponseEntity<HoldingVO> updateInvestment(@PathVariable String id,
                                                          @Valid @RequestBody InvestmentRequestVO request) {
-        log.info("Updating investment #{} ('{}', buyingPrice: {})", id, request.getAssetName(), request.getBuyingPrice());
+        log.info("Updating investment #{}", id);
         return ResponseEntity.ok(investmentService.updateInvestment(id, request));
     }
 
@@ -122,7 +122,7 @@ public class InvestmentController {
     })
     public ResponseEntity<HoldingVO> markAsSold(@PathVariable String id,
                                                    @Valid @RequestBody MarkSoldRequestVO request) {
-        log.info("Marking investment #{} as sold for price {}", id, request.getSellingPrice());
+        log.info("Marking investment #{} as sold", id);
         return ResponseEntity.ok(investmentService.markAsSold(id, request));
     }
 
@@ -135,7 +135,7 @@ public class InvestmentController {
     })
     public ResponseEntity<HoldingVO> updateCurrentPercentage(@PathVariable String id,
                                                                 @Valid @RequestBody UpdatePercentageRequestVO request) {
-        log.info("Updating % change for investment #{} to {}%", id, request.getPercentChange());
+        log.info("Updating % change for investment #{}", id);
         return ResponseEntity.ok(investmentService.updateCurrentPercentage(id, request));
     }
 }
