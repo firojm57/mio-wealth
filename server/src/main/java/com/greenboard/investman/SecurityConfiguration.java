@@ -54,16 +54,10 @@ public class SecurityConfiguration {
                 })
             )
             .authorizeHttpRequests(auth -> auth
-                // Public authentication (Registration & Login)
+                // User data lives only under /api; everything else is the public app shell and static files.
                 .requestMatchers("/api/v1/auth/**").permitAll()
-                // Interactive Swagger UI & OpenAPI Specification discovery
-                .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
-                // Static assets & SPA routes (for single-artifact / fat JAR deployment)
-                .requestMatchers("/", "/index.html", "/favicon.ico", "/*.js", "/*.css", "/assets/**", "/static/**", "/error").permitAll()
-                .requestMatchers("/overview", "/investments", "/balance", "/cash-flow", "/expenses", "/performance", "/goals", "/settings", "/login", "/signup").permitAll()
-                // Financial and user profile endpoints require authenticated session
-                .requestMatchers("/api/v1/investments/**", "/api/v1/savings/**", "/api/v1/balance/**", "/api/v1/portfolio/**", "/api/v1/users/**").authenticated()
-                .anyRequest().authenticated()
+                .requestMatchers("/api/**").authenticated()
+                .anyRequest().permitAll()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

@@ -240,6 +240,8 @@ graph TD
 
 Because Angular utilizes HTML5 PushState routing (clean URLs like `/overview`, `/investments`, `/balance` without hash fragments), direct navigation or browser page reloads must not result in HTTP 404 Not Found from the embedded server.
 
+`SpaController` maps `"/"`, `"/{path:[^.]*}"` and `"/{path:^(?!api$)[^.]*}/**"` to `forward:/index.html`, so a new Angular route needs no server change. Paths with a dot (`main-x.js`, `robots.txt`) fall through to the static resource handler, and `/api/...` is excluded so an unknown API call answers 404 JSON, not HTML.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -250,7 +252,7 @@ sequenceDiagram
     participant Angular as Angular Router (Client)
 
     User->>Tomcat: GET /investments (Page Refresh)
-    Tomcat->>SpaCtrl: Matches @GetMapping("/investments")
+    Tomcat->>SpaCtrl: Matches pattern "/{path:[^.]*}" (any path outside /api without a file extension)
     SpaCtrl-->>Tomcat: Returns "forward:/index.html"
     Tomcat->>StaticHandler: Resolves /static/index.html
     StaticHandler-->>User: HTTP 200 OK (index.html + JS scripts)
@@ -259,15 +261,11 @@ sequenceDiagram
     Angular-->>User: Renders InvestmentComponent view
 ```
 
-### Controller Implementation ([`SpaController.java`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/controller/spa/SpaController.java)):
+### Controller Implementation ([`SpaController.java`](../server/src/main/java/com/greenboard/investman/controller/spa/SpaController.java)):
 ```java
 @Controller
 public class SpaController {
-    @GetMapping(value = {
-        "/", "/overview", "/investments", "/balance", 
-        "/cash-flow", "/expenses", "/performance", 
-        "/goals", "/settings", "/login", "/signup"
-    })
+    @GetMapping({"/", "/{path:[^.]*}", "/{path:^(?!api$)[^.]*}/**"})
     public String forwardToSpa() {
         return "forward:/index.html";
     }

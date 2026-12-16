@@ -86,20 +86,13 @@ sequenceDiagram
 
 ## 3. Endpoint Access Control Matrix
 
-Declared inside [`SecurityConfiguration.java`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/SecurityConfiguration.java):
+Declared inside [`SecurityConfiguration.java`](../server/src/main/java/com/greenboard/investman/SecurityConfiguration.java):
 
 | Route / URI Pattern | HTTP Methods | Access Level | Description |
 | :--- | :--- | :--- | :--- |
 | `/api/v1/auth/**` | `POST` | `permitAll()` | Public self-registration (`/register`) and sign in (`/login`). |
-| `/swagger-ui/**`, `/v3/api-docs/**` | `GET` | `permitAll()` | Interactive OpenAPI 3 / Swagger documentation discovery. |
-| `/`, `/index.html`, `/favicon.ico` | `GET` | `permitAll()` | Static frontend bootstrapping assets. |
-| `/*.js`, `/*.css`, `/assets/**`, `/static/**` | `GET` | `permitAll()` | Angular compiled JavaScript, styles, fonts, and SVG icons. |
-| `/overview`, `/investments`, `/balance`, `/cash-flow`, `/expenses`, `/performance`, `/goals`, `/settings`, `/login`, `/signup` | `GET` | `permitAll()` | Client-side SPA routes forwarded server-side to `index.html`. |
-| `/api/v1/categories/**` | `GET` | `authenticated()` | Database-backed canonical category catalog. |
-| `/api/v1/users/**` | `GET` | `authenticated()` | Protected tenant user profile (`/profile`). |
-| `/api/v1/investments/**` | `GET`, `POST`, `PUT`, `DELETE` | `authenticated()` | Protected tenant portfolio holdings full CRUD. |
-| `/api/v1/balance/**` | `GET`, `POST`, `DELETE` | `authenticated()` | Protected tenant portfolio summary, assets, liabilities CRUD. |
-| Any other request | Any | `authenticated()` | Zero-trust default: all unlisted routes require authentication. |
+| `/api/**` | Any | `authenticated()` | Every other API call needs a valid token. User data lives only under `/api`. |
+| Any other request | `GET` | `permitAll()` | The app shell (`index.html` for any path without a file extension), static files and `robots.txt`. None of these carry user data. |
 
 ---
 
