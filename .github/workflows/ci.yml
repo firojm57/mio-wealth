@@ -70,9 +70,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       # Build only: no registry login, nothing is pushed anywhere
-      - uses: docker/build-push-action@v6
+      - id: build
+        uses: docker/build-push-action@v6
+        continue-on-error: true
         with:
           context: .
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Maven Central sometimes answers GitHub's runners with 429 Too Many Requests; one retry reuses the cached layers.
+      # A real build error fails both attempts, so the check still goes red.
+      - if: steps.build.outcome == 'failure'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
