@@ -12,7 +12,7 @@ Angular 21 standalone components with Tailwind. The side menu keeps its own list
 
 ## Decisions
 
-1. **Reuse the router instead of tracking tabs.** Menu items become `<a [routerLink]="item.route" routerLinkActive="…active classes…" ariaCurrentWhenActive="page">`. This deletes `syncActiveRoute`, `selectItem`, `selectTab`, `isActive`, `getDesktopIconClass`, the router event subscription, the `tab` and `name` fields of `NavItem`, and `activeTab`/`setActiveTab` in `DashboardService` (after `show-real-dashboard-data` removes their last other users). The phone drawer's links also call `closeMobileMenu()` on click.
+1. **Side menu links are done in `fix-mobile-layout`** (router links with `aria-current`), which rewrites that component before launch; nothing left here.
 2. **Page titles with the router's `title` route property.** Titles are English strings in `app.routes.ts`, and a one-line `TitleStrategy` is not needed while English is the only language.
 3. **Labels:** `for`/`id` on each existing label (no new wrapper component). IDs are unique per form (`investment-name`, `saving-amount`, ...). Error messages are tied with `aria-describedby`.
 4. **Dialogs:** extend the shared `modal-dialog` once: `role="dialog"`, `aria-modal="true"`, `aria-labelledby` its title, focus the first field on open, Escape closes, focus returns to the element that opened it. `@angular/cdk` is not a dependency and one dialog component does not justify adding it, so the focus trap is a small keydown handler for Tab inside `modal-dialog`.

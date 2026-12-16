@@ -25,17 +25,6 @@ Every button and link SHALL have an accessible name; icons that only decorate SH
 - **WHEN** a screen reader reaches the phone menu button or a row's delete button
 - **THEN** it announces what the button does, for example "Open menu" or "Delete Axis Bluechip Fund"
 
-### Requirement: Navigation uses links
-Main navigation entries SHALL be links to their routes, and the current page's entry SHALL be marked with `aria-current="page"`.
-
-#### Scenario: Open in new tab
-- **WHEN** a user middle-clicks "Investments" in the side menu
-- **THEN** the investments page opens in a new tab
-
-#### Scenario: Current page
-- **WHEN** the user is on the Cash Flow page
-- **THEN** only the Cash Flow menu entry has `aria-current="page"` and the active style
-
 ### Requirement: Page titles
 Each page SHALL set a distinct browser title naming the page and the app.
 

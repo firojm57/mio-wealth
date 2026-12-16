@@ -1,9 +1,8 @@
 # Tasks
 
-## 1. Navigation and titles
+## 1. Page titles
 
-- [ ] 1.1 Rewrite the side menu with `routerLink`, `routerLinkActive` and `ariaCurrentWhenActive`; delete the active-tab methods, the router subscription, `NavItem.tab`/`name` and `DashboardService.activeTab`/`setActiveTab`; verify a component test for `aria-current` and that middle-click opens a new tab
-- [ ] 1.2 Add `title` to every route in `app.routes.ts`; verify each page's browser title
+- [ ] 1.1 Add `title` to every route in `app.routes.ts`; verify each page's browser title
 
 ## 2. Forms and controls
 
