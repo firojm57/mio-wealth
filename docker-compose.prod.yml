@@ -20,7 +20,7 @@ services:
 
   caddy:
     <<: *logging
-    image: caddy:2-alpine
+    image: public.ecr.aws/docker/library/caddy:2-alpine
     container_name: mio-wealth-caddy
     restart: unless-stopped
     depends_on:

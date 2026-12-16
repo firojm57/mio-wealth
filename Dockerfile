@@ -3,12 +3,14 @@
 # Stage 1: Build Angular Frontend (imui)
 # Stage 2: Build Spring Boot Backend (server) with embedded Angular assets
 # Stage 3: Minimal, Hardened Production JRE Runtime
+# Base images are the official Docker images, pulled from their ECR Public mirror
+# (public.ecr.aws/docker/library), which does not rate-limit or refuse anonymous pulls like Docker Hub can.
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
 # Stage 1: Build Angular Frontend
 # ------------------------------------------------------------------------------
-FROM node:22-alpine AS frontend-builder
+FROM public.ecr.aws/docker/library/node:22-alpine AS frontend-builder
 WORKDIR /app/imui
 
 # Cache and install dependencies
@@ -22,7 +24,7 @@ RUN npm run build
 # ------------------------------------------------------------------------------
 # Stage 2: Build Spring Boot Backend
 # ------------------------------------------------------------------------------
-FROM maven:3.9-eclipse-temurin-21-alpine AS backend-builder
+FROM public.ecr.aws/docker/library/maven:3.9-eclipse-temurin-21-alpine AS backend-builder
 WORKDIR /app/server
 
 # Cache Maven dependencies
@@ -41,7 +43,7 @@ RUN mvn clean package -DskipTests
 # ------------------------------------------------------------------------------
 # Stage 3: Minimal, Hardened Production JRE Runtime
 # ------------------------------------------------------------------------------
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM public.ecr.aws/docker/library/eclipse-temurin:21-jre-alpine AS runtime
 
 # Security: Run as dedicated non-root user
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup

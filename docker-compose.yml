@@ -3,7 +3,7 @@ services:
   # PostgreSQL Database Service
   # ==========================================================================
   postgres:
-    image: postgres:16-alpine
+    image: public.ecr.aws/docker/library/postgres:16-alpine
     container_name: mio-wealth-postgres
     restart: unless-stopped
     environment:

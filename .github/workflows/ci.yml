@@ -18,9 +18,10 @@ jobs:
     name: Server tests
     runs-on: ubuntu-latest
     services:
-      # Throwaway test database for this run only, with the local profile's login
+      # Throwaway test database for this run only, with the local profile's login.
+      # Official images come from their ECR Public mirror: Docker Hub refuses or rate-limits GitHub's runners at times.
       postgres:
-        image: postgres:16-alpine
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_DB: investmanDB
           POSTGRES_USER: postgres
@@ -68,21 +69,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      # Build only: no registry login, nothing is pushed anywhere
+      # Build only, on the runner's own Docker (no BuildKit image to pull): no registry login, nothing is pushed anywhere
       - id: build
         uses: docker/build-push-action@v6
         continue-on-error: true
         with:
           context: .
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-      # Maven Central sometimes answers GitHub's runners with 429 Too Many Requests; one retry reuses the cached layers.
+      # Maven Central sometimes answers GitHub's runners with 429 Too Many Requests; one retry reuses the layers already built.
       # A real build error fails both attempts, so the check still goes red.
       - if: steps.build.outcome == 'failure'
         uses: docker/build-push-action@v6
         with:
           context: .
           push: false
-          cache-from: type=gha
