@@ -1,5 +1,6 @@
 package com.greenboard.investman.vo.balance;
 
+import java.math.BigDecimal;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -25,11 +26,11 @@ public class LiabilityRequestVO {
 
     @NotNull(message = "amount is required")
     @Positive(message = "amount must be positive")
-    private Double amount;
+    private BigDecimal amount;
 
     @NotNull(message = "interestRate is required")
     @PositiveOrZero(message = "interestRate must be zero or positive")
-    private Double interestRate;
+    private BigDecimal interestRate;
 
     private String remarks;
     private String tags;

@@ -9,6 +9,7 @@ import com.greenboard.investman.vo.balance.AssetItemVO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,7 +41,7 @@ public class AssetServiceImpl implements AssetService {
                     .categoryCode(saving.getCategory() != null ? saving.getCategory().getCode() : "SAVINGS_ACCOUNT")
                     .categoryName(saving.getCategory() != null ? saving.getCategory().getName() : "Savings")
                     .amount(saving.getAmount())
-                    .quantity(1)
+                    .quantity(BigDecimal.ONE)
                     .unitPrice(saving.getAmount())
                     .tags(saving.getTags())
                     .date(saving.getSavingDate())

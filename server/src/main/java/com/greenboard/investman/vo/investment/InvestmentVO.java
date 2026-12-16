@@ -1,5 +1,6 @@
 package com.greenboard.investman.vo.investment;
 
+import java.math.BigDecimal;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,9 +21,9 @@ public class InvestmentVO {
     private String domain; // "INVESTMENT"
     private String categoryCode;
     private String categoryName;
-    private double buyingPrice;
-    private int quantity;
-    private double unitPrice;
+    private BigDecimal buyingPrice;
+    private BigDecimal quantity;
+    private BigDecimal unitPrice;
     private LocalDateTime investmentDate;
 
     @JsonProperty("isSold")
@@ -38,19 +39,19 @@ public class InvestmentVO {
         return this.isSold;
     }
 
-    private Double sellingPrice;
+    private BigDecimal sellingPrice;
     private LocalDateTime soldDate;
-    private Double profitLoss;
-    private Double returnPercentage;
-    private Double percentChange;
-    private Double currentPercentageChange;
-    private Double currentValue;
-    private Double unrealizedProfitLoss;
-    private Double allocationPercentage;
+    private BigDecimal profitLoss;
+    private BigDecimal returnPercentage;
+    private BigDecimal percentChange;
+    private BigDecimal currentPercentageChange;
+    private BigDecimal currentValue;
+    private BigDecimal unrealizedProfitLoss;
+    private BigDecimal allocationPercentage;
     private String remarks;
     private String tags;
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return this.buyingPrice;
     }
 

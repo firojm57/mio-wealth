@@ -50,6 +50,20 @@ describe('InvestmentComponent', () => {
     expect(compiled.querySelectorAll('tbody tr').length).toBe(2);
   });
 
+  it('accepts and shows fractional units', async () => {
+    TestBed.inject(InvestmentService).holdings.set([
+      { id: '1', name: 'Fund', domain: 'INVESTMENT', categoryCode: 'MUTUAL_FUNDS', categoryName: 'Mutual Funds', buyingPrice: 1234.5, quantity: 12.345, unitPrice: 100, investmentDate: '2026-09-01', isSold: false, currentValue: 1234.5, unrealizedProfitLoss: 0, currentPercentageChange: 0 }
+    ]);
+    component.isFormOpen.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('12.345 units');
+    const quantity = Array.from(compiled.querySelectorAll<HTMLInputElement>('input[type=number]'))
+      .find(input => input.step === 'any');
+    expect(quantity?.min).toBe('0.00000001');
+  });
+
   it('should render Unrealized and Realized Profit / Loss cards with positive values', async () => {
     const service = TestBed.inject(InvestmentService);
     service.summary.set({

@@ -1,5 +1,6 @@
 package com.greenboard.investman.vo.investment;
 
+import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -12,13 +13,13 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class InvestmentSummaryVO {
-    private double totalInvested;
-    private double currentPortfolioValue;
-    private double unrealizedProfitLoss;
-    private double unrealizedProfitLossPercentage;
-    private double realizedProfitLoss;
-    private double realizedProfitLossPercentage;
-    private double profitLossPercentage;
+    private BigDecimal totalInvested;
+    private BigDecimal currentPortfolioValue;
+    private BigDecimal unrealizedProfitLoss;
+    private BigDecimal unrealizedProfitLossPercentage;
+    private BigDecimal realizedProfitLoss;
+    private BigDecimal realizedProfitLossPercentage;
+    private BigDecimal profitLossPercentage;
     private int assetClassesCount;
     private int totalHoldingsCount;
     private int activeHoldingsCount;

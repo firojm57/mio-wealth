@@ -1,5 +1,6 @@
 package com.greenboard.investman.vo.balance;
 
+import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -19,8 +20,8 @@ public class LiabilityItemVO {
     private String domain; // "LIABILITY"
     private String categoryCode;
     private String categoryName;
-    private double amount;
-    private double interestRate;
+    private BigDecimal amount;
+    private BigDecimal interestRate;
     private String tags;
     private LocalDateTime createdAt;
 }

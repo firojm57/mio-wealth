@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -41,9 +42,8 @@ public class LiabilityServiceImpl implements LiabilityService {
 
     @Override
     @Transactional(readOnly = true)
-    public double calculateTotalLiabilities() {
-        List<Liability> liabilities = liabilityRepository.findAll();
-        return liabilities.stream().mapToDouble(Liability::getAmount).sum();
+    public BigDecimal calculateTotalLiabilities() {
+        return liabilityRepository.findAll().stream().map(Liability::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Override

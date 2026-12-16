@@ -1,5 +1,6 @@
 package com.greenboard.investman.model.liability;
 
+import java.math.BigDecimal;
 import com.greenboard.investman.model.category.FinancialCategory;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -32,10 +33,10 @@ public class Liability {
     private String name;
 
     @Column(name = "amount", nullable = false)
-    private double amount;
+    private BigDecimal amount;
 
     @Column(name = "interest_rate", nullable = false)
-    private double interestRate;
+    private BigDecimal interestRate;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

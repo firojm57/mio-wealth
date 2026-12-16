@@ -69,15 +69,14 @@ public class InvestmentServiceImpl implements InvestmentService {
             return Collections.emptyList();
         }
 
-        double totalInvested = investments.stream()
-                .mapToDouble(Investment::getBuyingPrice)
-                .sum();
+        BigDecimal totalInvested = investments.stream()
+                .map(Investment::getBuyingPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return investments.stream()
                 .map(inv -> {
                     InvestmentVO vo = toVO(inv);
-                    double alloc = totalInvested > 0 ? (inv.getBuyingPrice() / totalInvested) * 100.0 : 0.0;
-                    vo.setAllocationPercentage(Math.round(alloc * 10.0) / 10.0);
+                    vo.setAllocationPercentage(percent(inv.getBuyingPrice(), totalInvested).setScale(1, RoundingMode.HALF_UP));
                     return vo;
                 })
                 .collect(Collectors.toList());
@@ -97,18 +96,16 @@ public class InvestmentServiceImpl implements InvestmentService {
         FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid category code: " + request.getCategoryCode()));
 
-        int quantity = request.getQuantity() != null && request.getQuantity() > 0 ? request.getQuantity() : 1;
-        double unitPrice = request.getUnitPrice() != null && request.getUnitPrice() > 0
-                ? request.getUnitPrice()
-                : (request.getBuyingPrice() / quantity);
+        BigDecimal quantity = quantityOf(request);
+        BigDecimal unitPrice = unitPriceOf(request, quantity);
 
         boolean isSold = Boolean.TRUE.equals(request.getIsSold());
-        Double sellingPrice = isSold ? request.getSellingPrice() : null;
+        BigDecimal sellingPrice = isSold ? request.getSellingPrice() : null;
         LocalDateTime soldDate = isSold
                 ? (request.getSoldDate() != null ? request.getSoldDate() : LocalDateTime.now())
                 : null;
 
-        Double percentageChange = request.getEffectivePercentChange();
+        BigDecimal percentageChange = request.getEffectivePercentChange();
 
         Investment investment = Investment.builder()
                 .assetName(request.getAssetName().trim())
@@ -144,13 +141,11 @@ public class InvestmentServiceImpl implements InvestmentService {
         FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid category code: " + request.getCategoryCode()));
 
-        int quantity = request.getQuantity() != null && request.getQuantity() > 0 ? request.getQuantity() : 1;
-        double unitPrice = request.getUnitPrice() != null && request.getUnitPrice() > 0
-                ? request.getUnitPrice()
-                : (request.getBuyingPrice() / quantity);
+        BigDecimal quantity = quantityOf(request);
+        BigDecimal unitPrice = unitPriceOf(request, quantity);
 
         boolean isSold = Boolean.TRUE.equals(request.getIsSold());
-        Double sellingPrice = isSold ? request.getSellingPrice() : null;
+        BigDecimal sellingPrice = isSold ? request.getSellingPrice() : null;
         LocalDateTime soldDate = isSold
                 ? (request.getSoldDate() != null ? request.getSoldDate() : (investment.getSoldDate() != null ? investment.getSoldDate() : LocalDateTime.now()))
                 : null;
@@ -210,9 +205,7 @@ public class InvestmentServiceImpl implements InvestmentService {
 
         if (cashTransactionService != null && request.getSellingPrice() != null) {
             try {
-                double buyingCost = investment.getBuyingPrice();
-                double sellingPrice = request.getSellingPrice();
-                double profitOrLoss = sellingPrice - buyingCost;
+                BigDecimal profitOrLoss = request.getSellingPrice().subtract(investment.getBuyingPrice());
 
                 long daysHeld = investment.getInvestmentDate() != null
                         ? ChronoUnit.DAYS.between(investment.getInvestmentDate(), soldDateTime)
@@ -224,11 +217,11 @@ public class InvestmentServiceImpl implements InvestmentService {
                         : null;
                 LocalDate periodEnd = soldDateTime.toLocalDate();
 
-                if (profitOrLoss > 0) {
+                if (profitOrLoss.signum() > 0) {
                     CashTransactionRequestVO cashTxn = CashTransactionRequestVO.builder()
                             .transactionType(TransactionType.INCOME)
                             .title("Realized Profit: " + investment.getAssetName())
-                            .amount(BigDecimal.valueOf(profitOrLoss).setScale(2, RoundingMode.HALF_UP))
+                            .amount(profitOrLoss)
                             .transactionDate(soldDateTime.toLocalDate())
                             .categoryCode("CAPITAL_GAINS")
                             .periodStart(periodStart)
@@ -240,11 +233,11 @@ public class InvestmentServiceImpl implements InvestmentService {
                             .remarks("Automated liquidation entry on sale of " + investment.getAssetName())
                             .build();
                     cashTransactionService.createTransaction(cashTxn);
-                } else if (profitOrLoss < 0) {
+                } else if (profitOrLoss.signum() < 0) {
                     CashTransactionRequestVO cashTxn = CashTransactionRequestVO.builder()
                             .transactionType(TransactionType.INCOME)
                             .title("Realized Capital Loss: " + investment.getAssetName())
-                            .amount(BigDecimal.valueOf(Math.abs(profitOrLoss)).setScale(2, RoundingMode.HALF_UP))
+                            .amount(profitOrLoss.abs())
                             .transactionDate(soldDateTime.toLocalDate())
                             .categoryCode("CAPITAL_GAINS")
                             .periodStart(periodStart)
@@ -271,7 +264,7 @@ public class InvestmentServiceImpl implements InvestmentService {
         Investment investment = investmentRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Investment not found: " + id));
 
-        Double pct = request.getEffectivePercentChange();
+        BigDecimal pct = request.getEffectivePercentChange();
         investment.setPercentChange(pct);
 
         Investment updated = investmentRepository.save(investment);
@@ -284,73 +277,81 @@ public class InvestmentServiceImpl implements InvestmentService {
     @Transactional(readOnly = true)
     public InvestmentSummaryVO getInvestmentSummary() {
         List<Investment> investments = investmentRepository.findAll();
-        if (CollectionUtils.isEmpty(investments)) {
-            return InvestmentSummaryVO.builder().build();
-        }
-
-        double totalInvested = 0.0;
-        double activeCost = 0.0, activeValue = 0.0;
-        double soldCost = 0.0, soldProceeds = 0.0;
+        BigDecimal totalInvested = BigDecimal.ZERO;
+        BigDecimal activeCost = BigDecimal.ZERO, activeValue = BigDecimal.ZERO;
+        BigDecimal soldCost = BigDecimal.ZERO, soldProceeds = BigDecimal.ZERO;
         int activeCount = 0, soldCount = 0;
 
         for (Investment inv : investments) {
-            double cost = inv.getBuyingPrice();
-            totalInvested += cost;
+            BigDecimal cost = inv.getBuyingPrice();
+            totalInvested = totalInvested.add(cost);
 
             if (inv.isSold()) {
                 soldCount++;
-                soldCost += cost;
-                soldProceeds += inv.getSellingPrice() != null ? inv.getSellingPrice() : cost;
+                soldCost = soldCost.add(cost);
+                soldProceeds = soldProceeds.add(inv.getSellingPrice() != null ? inv.getSellingPrice() : cost);
             } else {
                 activeCount++;
-                activeCost += cost;
-                double pct = inv.getPercentChange() != null ? inv.getPercentChange() : 0.0;
-                activeValue += cost * (1.0 + (pct / 100.0));
+                activeCost = activeCost.add(cost);
+                activeValue = activeValue.add(valueOf(inv));
             }
         }
 
-        double unrealizedPL = activeValue - activeCost;
-        double unrealizedPct = activeCost > 0 ? (unrealizedPL / activeCost) * 100.0 : 0.0;
-        double realizedPL = soldProceeds - soldCost;
-        double realizedPct = soldCost > 0 ? (realizedPL / soldCost) * 100.0 : 0.0;
+        BigDecimal unrealizedPL = activeValue.subtract(activeCost);
+        BigDecimal realizedPL = soldProceeds.subtract(soldCost);
 
         return InvestmentSummaryVO.builder()
-                .totalInvested(round2(totalInvested))
-                .currentPortfolioValue(round2(activeValue + soldProceeds))
-                .unrealizedProfitLoss(round2(unrealizedPL))
-                .unrealizedProfitLossPercentage(round2(unrealizedPct))
-                .realizedProfitLoss(round2(realizedPL))
-                .realizedProfitLossPercentage(round2(realizedPct))
-                .profitLossPercentage(round2(realizedPct))
+                .totalInvested(totalInvested)
+                .currentPortfolioValue(activeValue.add(soldProceeds))
+                .unrealizedProfitLoss(unrealizedPL)
+                .unrealizedProfitLossPercentage(percent(unrealizedPL, activeCost))
+                .realizedProfitLoss(realizedPL)
+                .realizedProfitLossPercentage(percent(realizedPL, soldCost))
+                .profitLossPercentage(percent(realizedPL, soldCost))
                 .totalHoldingsCount(investments.size())
                 .activeHoldingsCount(activeCount)
                 .soldHoldingsCount(soldCount)
                 .build();
     }
 
-    private static double round2(double val) {
-        return Math.round(val * 100.0) / 100.0;
+    /** Cost x (1 + % change / 100), to the paisa. */
+    private static BigDecimal valueOf(Investment inv) {
+        BigDecimal pct = inv.getPercentChange() != null ? inv.getPercentChange() : BigDecimal.ZERO;
+        return inv.getBuyingPrice().multiply(BigDecimal.ONE.add(pct.movePointLeft(2))).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /** part / whole x 100 to 2 places; 0 when whole is 0. */
+    private static BigDecimal percent(BigDecimal part, BigDecimal whole) {
+        return whole.signum() == 0 ? BigDecimal.ZERO
+                : part.multiply(BigDecimal.valueOf(100)).divide(whole, 2, RoundingMode.HALF_UP);
+    }
+
+    private static BigDecimal quantityOf(InvestmentRequestVO request) {
+        return request.getQuantity() != null && request.getQuantity().signum() > 0 ? request.getQuantity() : BigDecimal.ONE;
+    }
+
+    private static BigDecimal unitPriceOf(InvestmentRequestVO request, BigDecimal quantity) {
+        return request.getUnitPrice() != null && request.getUnitPrice().signum() > 0
+                ? request.getUnitPrice()
+                : request.getBuyingPrice().divide(quantity, 4, RoundingMode.HALF_UP);
     }
 
     private InvestmentVO toVO(Investment investment) {
-        double buyingPrice = investment.getBuyingPrice();
-        Double profitLoss = null;
-        Double returnPercentage = null;
-        Double currentValue = null;
-        Double unrealizedProfitLoss = null;
-        Double percentChange = investment.getPercentChange() != null ? investment.getPercentChange() : 0.0;
+        BigDecimal buyingPrice = investment.getBuyingPrice();
+        BigDecimal profitLoss = null;
+        BigDecimal returnPercentage = null;
+        BigDecimal currentValue = null;
+        BigDecimal unrealizedProfitLoss = null;
+        BigDecimal percentChange = investment.getPercentChange() != null ? investment.getPercentChange() : BigDecimal.ZERO;
 
         if (investment.isSold() && investment.getSellingPrice() != null) {
-            double pl = investment.getSellingPrice() - buyingPrice;
-            double ret = buyingPrice > 0 ? (pl / buyingPrice) * 100.0 : 0.0;
-            profitLoss = Math.round(pl * 100.0) / 100.0;
-            returnPercentage = Math.round(ret * 100.0) / 100.0;
+            profitLoss = investment.getSellingPrice().subtract(buyingPrice);
+            returnPercentage = percent(profitLoss, buyingPrice);
             currentValue = investment.getSellingPrice();
-            unrealizedProfitLoss = 0.0;
+            unrealizedProfitLoss = BigDecimal.ZERO;
         } else if (!investment.isSold()) {
-            double val = buyingPrice * (1.0 + (percentChange / 100.0));
-            currentValue = Math.round(val * 100.0) / 100.0;
-            unrealizedProfitLoss = Math.round((val - buyingPrice) * 100.0) / 100.0;
+            currentValue = valueOf(investment);
+            unrealizedProfitLoss = currentValue.subtract(buyingPrice);
         }
 
         return InvestmentVO.builder()

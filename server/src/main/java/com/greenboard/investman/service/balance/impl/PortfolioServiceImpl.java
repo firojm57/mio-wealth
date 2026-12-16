@@ -14,11 +14,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class PortfolioServiceImpl implements PortfolioService {
@@ -37,10 +39,9 @@ public class PortfolioServiceImpl implements PortfolioService {
     @Transactional(readOnly = true)
     public BalanceMetricsVO getSummaryMetrics() {
         List<AssetItemVO> assets = assetService.getAssets();
-        double totalAssets = assets.stream().mapToDouble(AssetItemVO::getAmount).sum();
-        double totalLiabilities = liabilityService.calculateTotalLiabilities();
-        double netWorth = totalAssets - totalLiabilities;
-        double equityRatio = totalAssets > 0 ? (netWorth / totalAssets) * 100.0 : 0.0;
+        BigDecimal totalAssets = sum(assets.stream().map(AssetItemVO::getAmount));
+        BigDecimal totalLiabilities = liabilityService.calculateTotalLiabilities();
+        BigDecimal netWorth = totalAssets.subtract(totalLiabilities);
 
         log.debug("Computed balance metrics: Assets={}, Liabilities={}, NetWorth={}",
                 totalAssets, totalLiabilities, netWorth);
@@ -49,9 +50,19 @@ public class PortfolioServiceImpl implements PortfolioService {
                 .totalAssets(totalAssets)
                 .totalLiabilities(totalLiabilities)
                 .netWorth(netWorth)
-                .equityRatio(equityRatio)
+                .equityRatio(equityRatio(netWorth, totalAssets))
                 .assetsByCategory(groupByCategory(assets))
                 .build();
+    }
+
+    private static BigDecimal sum(Stream<BigDecimal> amounts) {
+        return amounts.reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private static BigDecimal equityRatio(BigDecimal netWorth, BigDecimal totalAssets) {
+        return totalAssets.signum() > 0
+                ? netWorth.multiply(BigDecimal.valueOf(100)).divide(totalAssets, 2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
     }
 
     private static List<CategoryAmountVO> groupByCategory(List<AssetItemVO> assets) {
@@ -59,7 +70,7 @@ public class PortfolioServiceImpl implements PortfolioService {
                 .collect(Collectors.groupingBy(AssetItemVO::getCategoryCode, LinkedHashMap::new, Collectors.toList()));
         return byCode.values().stream()
                 .map(items -> new CategoryAmountVO(items.get(0).getCategoryCode(), items.get(0).getCategoryName(),
-                        BigDecimal.valueOf(items.stream().mapToDouble(AssetItemVO::getAmount).sum())))
+                        sum(items.stream().map(AssetItemVO::getAmount))))
                 .sorted(Comparator.comparing(CategoryAmountVO::amount).reversed())
                 .toList();
     }
@@ -71,13 +82,10 @@ public class PortfolioServiceImpl implements PortfolioService {
         List<AssetItemVO> assets = assetService.getAssets();
         List<LiabilityItemVO> liabilities = liabilityService.getLiabilities();
 
-        double totalAssets = assets.stream().mapToDouble(AssetItemVO::getAmount).sum();
-        double totalLiabilities = liabilities.stream().mapToDouble(LiabilityItemVO::getAmount).sum();
-        double netWorth = totalAssets - totalLiabilities;
-        double equityRatio = totalAssets > 0 ? (netWorth / totalAssets) * 100.0 : 0.0;
-
-        log.debug("Computed full balance summary: Assets count={}, Liabilities count={}",
-                assets.size(), liabilities.size());
+        BigDecimal totalAssets = sum(assets.stream().map(AssetItemVO::getAmount));
+        BigDecimal totalLiabilities = sum(liabilities.stream().map(LiabilityItemVO::getAmount));
+        BigDecimal netWorth = totalAssets.subtract(totalLiabilities);
+        BigDecimal equityRatio = equityRatio(netWorth, totalAssets);
 
         return BalanceSummaryVO.builder()
                 .totalAssets(totalAssets)

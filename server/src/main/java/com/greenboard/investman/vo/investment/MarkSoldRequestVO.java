@@ -1,5 +1,6 @@
 package com.greenboard.investman.vo.investment;
 
+import java.math.BigDecimal;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
@@ -21,7 +22,7 @@ public class MarkSoldRequestVO {
 
     @NotNull(message = "sellingPrice is required")
     @Positive(message = "sellingPrice must be greater than zero")
-    private Double sellingPrice;
+    private BigDecimal sellingPrice;
 
     @JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
     private LocalDateTime soldDate;

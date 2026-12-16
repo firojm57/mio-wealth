@@ -1,5 +1,6 @@
 package com.greenboard.investman.vo.investment;
 
+import java.math.BigDecimal;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -29,10 +30,10 @@ public class InvestmentRequestVO {
 
     @NotNull(message = "buyingPrice is required")
     @Positive(message = "buyingPrice must be positive")
-    private Double buyingPrice;
+    private BigDecimal buyingPrice;
 
-    private Integer quantity;
-    private Double unitPrice;
+    private BigDecimal quantity;
+    private BigDecimal unitPrice;
 
     @JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
     private LocalDateTime investmentDate;
@@ -47,21 +48,21 @@ public class InvestmentRequestVO {
         }
     }
 
-    private Double sellingPrice;
+    private BigDecimal sellingPrice;
 
     @JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
     private LocalDateTime soldDate;
 
     private String remarks;
     private String tags;
-    private Double percentChange;
-    private Double currentPercentageChange;
+    private BigDecimal percentChange;
+    private BigDecimal currentPercentageChange;
 
-    public Double getEffectivePercentChange() {
-        if (this.percentChange != null && this.percentChange != 0.0) {
+    public BigDecimal getEffectivePercentChange() {
+        if (this.percentChange != null && this.percentChange.signum() != 0) {
             return this.percentChange;
         }
-        if (this.currentPercentageChange != null && this.currentPercentageChange != 0.0) {
+        if (this.currentPercentageChange != null && this.currentPercentageChange.signum() != 0) {
             return this.currentPercentageChange;
         }
         if (this.percentChange != null) {
@@ -70,6 +71,6 @@ public class InvestmentRequestVO {
         if (this.currentPercentageChange != null) {
             return this.currentPercentageChange;
         }
-        return 0.0;
+        return BigDecimal.ZERO;
     }
 }

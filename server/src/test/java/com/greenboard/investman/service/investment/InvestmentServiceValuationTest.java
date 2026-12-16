@@ -17,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -41,6 +42,14 @@ class InvestmentServiceValuationTest {
 
     private InvestmentService investmentService;
 
+    private static BigDecimal bd(String value) {
+        return new BigDecimal(value);
+    }
+
+    private static void assertAmount(String expected, BigDecimal actual) {
+        assertEquals(0, new BigDecimal(expected).compareTo(actual), () -> "expected " + expected + " but was " + actual);
+    }
+
     @BeforeEach
     void setUp() {
         investmentService = new InvestmentServiceImpl(investmentRepository, categoryRepository, tagService);
@@ -60,20 +69,20 @@ class InvestmentServiceValuationTest {
         InvestmentRequestVO request = InvestmentRequestVO.builder()
                 .assetName("Nifty Index")
                 .categoryCode("STOCKS")
-                .buyingPrice(100000.0)
-                .quantity(10)
-                .unitPrice(10000.0)
-                .currentPercentageChange(15.0)
+                .buyingPrice(bd("100000.0"))
+                .quantity(bd("10"))
+                .unitPrice(bd("10000.0"))
+                .currentPercentageChange(bd("15.0"))
                 .tags("Index, Long-term")
                 .build();
 
         InvestmentVO result = investmentService.createInvestment(request);
 
         assertNotNull(result);
-        assertEquals(100000.0, result.getBuyingPrice());
-        assertEquals(15.0, result.getCurrentPercentageChange());
-        assertEquals(115000.0, result.getCurrentValue());
-        assertEquals(15000.0, result.getUnrealizedProfitLoss());
+        assertAmount("100000.0", result.getBuyingPrice());
+        assertAmount("15.0", result.getCurrentPercentageChange());
+        assertAmount("115000.0", result.getCurrentValue());
+        assertAmount("15000.0", result.getUnrealizedProfitLoss());
         assertFalse(result.isSold());
 
         verify(tagService, times(1)).ensureTagsExist("Index, Long-term", "INVESTMENT");
@@ -93,16 +102,16 @@ class InvestmentServiceValuationTest {
         InvestmentRequestVO request = InvestmentRequestVO.builder()
                 .assetName("Midcap Fund")
                 .categoryCode("STOCKS")
-                .buyingPrice(50000.0)
-                .currentPercentageChange(-10.0)
+                .buyingPrice(bd("50000.0"))
+                .currentPercentageChange(bd("-10.0"))
                 .build();
 
         InvestmentVO result = investmentService.createInvestment(request);
 
-        assertEquals(50000.0, result.getBuyingPrice());
-        assertEquals(-10.0, result.getCurrentPercentageChange());
-        assertEquals(45000.0, result.getCurrentValue());
-        assertEquals(-5000.0, result.getUnrealizedProfitLoss());
+        assertAmount("50000.0", result.getBuyingPrice());
+        assertAmount("-10.0", result.getCurrentPercentageChange());
+        assertAmount("45000.0", result.getCurrentValue());
+        assertAmount("-5000.0", result.getUnrealizedProfitLoss());
     }
 
     @Test
@@ -110,8 +119,8 @@ class InvestmentServiceValuationTest {
         Investment existing = Investment.builder()
                 .id("inv-123")
                 .assetName("Tech Stock")
-                .buyingPrice(20000.0)
-                .percentChange(0.0)
+                .buyingPrice(bd("20000.0"))
+                .percentChange(bd("0.0"))
                 .isSold(false)
                 .investmentDate(LocalDateTime.now())
                 .build();
@@ -119,12 +128,12 @@ class InvestmentServiceValuationTest {
         when(investmentRepository.findById("inv-123")).thenReturn(Optional.of(existing));
         when(investmentRepository.save(any(Investment.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        UpdatePercentageRequestVO req = UpdatePercentageRequestVO.builder().percentChange(25.0).build();
+        UpdatePercentageRequestVO req = UpdatePercentageRequestVO.builder().percentChange(bd("25.0")).build();
         InvestmentVO updated = investmentService.updateCurrentPercentage("inv-123", req);
 
-        assertEquals(25.0, updated.getPercentChange());
-        assertEquals(25000.0, updated.getCurrentValue());
-        assertEquals(5000.0, updated.getUnrealizedProfitLoss());
+        assertAmount("25.0", updated.getPercentChange());
+        assertAmount("25000.0", updated.getCurrentValue());
+        assertAmount("5000.0", updated.getUnrealizedProfitLoss());
     }
 
     @Test
@@ -136,8 +145,8 @@ class InvestmentServiceValuationTest {
                 .id("inv-1")
                 .assetName("Stock A")
                 .category(stocks)
-                .buyingPrice(100000.0)
-                .percentChange(18.0)
+                .buyingPrice(bd("100000.0"))
+                .percentChange(bd("18.0"))
                 .isSold(false)
                 .build();
 
@@ -145,8 +154,8 @@ class InvestmentServiceValuationTest {
                 .id("inv-2")
                 .assetName("Crypto B")
                 .category(crypto)
-                .buyingPrice(50000.0)
-                .percentChange(10.0)
+                .buyingPrice(bd("50000.0"))
+                .percentChange(bd("10.0"))
                 .isSold(false)
                 .build();
 
@@ -155,12 +164,12 @@ class InvestmentServiceValuationTest {
         InvestmentSummaryVO summary = investmentService.getInvestmentSummary();
 
         assertNotNull(summary);
-        assertEquals(150000.0, summary.getTotalInvested());
-        assertEquals(173000.0, summary.getCurrentPortfolioValue());
-        assertEquals(23000.0, summary.getUnrealizedProfitLoss());
-        assertEquals(15.33, summary.getUnrealizedProfitLossPercentage());
-        assertEquals(0.0, summary.getRealizedProfitLoss());
-        assertEquals(0.0, summary.getRealizedProfitLossPercentage());
+        assertAmount("150000.0", summary.getTotalInvested());
+        assertAmount("173000.0", summary.getCurrentPortfolioValue());
+        assertAmount("23000.0", summary.getUnrealizedProfitLoss());
+        assertAmount("15.33", summary.getUnrealizedProfitLossPercentage());
+        assertAmount("0.0", summary.getRealizedProfitLoss());
+        assertAmount("0.0", summary.getRealizedProfitLossPercentage());
         assertEquals(2, summary.getTotalHoldingsCount());
         assertEquals(2, summary.getActiveHoldingsCount());
         assertEquals(0, summary.getSoldHoldingsCount());
@@ -172,8 +181,8 @@ class InvestmentServiceValuationTest {
         Investment active = Investment.builder()
                 .id("inv-active")
                 .assetName("Active Stock")
-                .buyingPrice(100000.0)
-                .percentChange(10.0)
+                .buyingPrice(bd("100000.0"))
+                .percentChange(bd("10.0"))
                 .isSold(false)
                 .build();
 
@@ -181,8 +190,8 @@ class InvestmentServiceValuationTest {
         Investment sold = Investment.builder()
                 .id("inv-sold")
                 .assetName("Sold Stock")
-                .buyingPrice(50000.0)
-                .sellingPrice(60000.0)
+                .buyingPrice(bd("50000.0"))
+                .sellingPrice(bd("60000.0"))
                 .isSold(true)
                 .build();
 
@@ -191,12 +200,12 @@ class InvestmentServiceValuationTest {
         InvestmentSummaryVO summary = investmentService.getInvestmentSummary();
 
         assertNotNull(summary);
-        assertEquals(150000.0, summary.getTotalInvested());
-        assertEquals(170000.0, summary.getCurrentPortfolioValue());
-        assertEquals(10000.0, summary.getUnrealizedProfitLoss());
-        assertEquals(10.0, summary.getUnrealizedProfitLossPercentage());
-        assertEquals(10000.0, summary.getRealizedProfitLoss());
-        assertEquals(20.0, summary.getRealizedProfitLossPercentage());
+        assertAmount("150000.0", summary.getTotalInvested());
+        assertAmount("170000.0", summary.getCurrentPortfolioValue());
+        assertAmount("10000.0", summary.getUnrealizedProfitLoss());
+        assertAmount("10.0", summary.getUnrealizedProfitLossPercentage());
+        assertAmount("10000.0", summary.getRealizedProfitLoss());
+        assertAmount("20.0", summary.getRealizedProfitLossPercentage());
         assertEquals(2, summary.getTotalHoldingsCount());
         assertEquals(1, summary.getActiveHoldingsCount());
         assertEquals(1, summary.getSoldHoldingsCount());
@@ -208,8 +217,8 @@ class InvestmentServiceValuationTest {
         Investment active = Investment.builder()
                 .id("inv-loss-active")
                 .assetName("Loss Stock")
-                .buyingPrice(100000.0)
-                .percentChange(-20.0)
+                .buyingPrice(bd("100000.0"))
+                .percentChange(bd("-20.0"))
                 .isSold(false)
                 .build();
 
@@ -217,8 +226,8 @@ class InvestmentServiceValuationTest {
         Investment sold = Investment.builder()
                 .id("inv-loss-sold")
                 .assetName("Loss Realized")
-                .buyingPrice(50000.0)
-                .sellingPrice(40000.0)
+                .buyingPrice(bd("50000.0"))
+                .sellingPrice(bd("40000.0"))
                 .isSold(true)
                 .build();
 
@@ -227,12 +236,12 @@ class InvestmentServiceValuationTest {
         InvestmentSummaryVO summary = investmentService.getInvestmentSummary();
 
         assertNotNull(summary);
-        assertEquals(150000.0, summary.getTotalInvested());
-        assertEquals(120000.0, summary.getCurrentPortfolioValue());
-        assertEquals(-20000.0, summary.getUnrealizedProfitLoss());
-        assertEquals(-20.0, summary.getUnrealizedProfitLossPercentage());
-        assertEquals(-10000.0, summary.getRealizedProfitLoss());
-        assertEquals(-20.0, summary.getRealizedProfitLossPercentage());
+        assertAmount("150000.0", summary.getTotalInvested());
+        assertAmount("120000.0", summary.getCurrentPortfolioValue());
+        assertAmount("-20000.0", summary.getUnrealizedProfitLoss());
+        assertAmount("-20.0", summary.getUnrealizedProfitLossPercentage());
+        assertAmount("-10000.0", summary.getRealizedProfitLoss());
+        assertAmount("-20.0", summary.getRealizedProfitLossPercentage());
     }
 
     @Test
@@ -242,12 +251,12 @@ class InvestmentServiceValuationTest {
         InvestmentSummaryVO summary = investmentService.getInvestmentSummary();
 
         assertNotNull(summary);
-        assertEquals(0.0, summary.getTotalInvested());
-        assertEquals(0.0, summary.getCurrentPortfolioValue());
-        assertEquals(0.0, summary.getUnrealizedProfitLoss());
-        assertEquals(0.0, summary.getUnrealizedProfitLossPercentage());
-        assertEquals(0.0, summary.getRealizedProfitLoss());
-        assertEquals(0.0, summary.getRealizedProfitLossPercentage());
+        assertAmount("0.0", summary.getTotalInvested());
+        assertAmount("0.0", summary.getCurrentPortfolioValue());
+        assertAmount("0.0", summary.getUnrealizedProfitLoss());
+        assertAmount("0.0", summary.getUnrealizedProfitLossPercentage());
+        assertAmount("0.0", summary.getRealizedProfitLoss());
+        assertAmount("0.0", summary.getRealizedProfitLossPercentage());
         assertEquals(0, summary.getTotalHoldingsCount());
     }
 
@@ -259,8 +268,8 @@ class InvestmentServiceValuationTest {
                 .id("inv-1")
                 .assetName("Stock A")
                 .category(stocks)
-                .buyingPrice(75000.0)
-                .percentChange(10.0)
+                .buyingPrice(bd("75000.0"))
+                .percentChange(bd("10.0"))
                 .isSold(false)
                 .build();
 
@@ -268,8 +277,8 @@ class InvestmentServiceValuationTest {
                 .id("inv-2")
                 .assetName("Stock B")
                 .category(stocks)
-                .buyingPrice(25000.0)
-                .percentChange(0.0)
+                .buyingPrice(bd("25000.0"))
+                .percentChange(bd("0.0"))
                 .isSold(false)
                 .build();
 
@@ -279,8 +288,8 @@ class InvestmentServiceValuationTest {
 
         assertNotNull(list);
         assertEquals(2, list.size());
-        assertEquals(75.0, list.get(0).getAllocationPercentage());
-        assertEquals(25.0, list.get(1).getAllocationPercentage());
+        assertAmount("75.0", list.get(0).getAllocationPercentage());
+        assertAmount("25.0", list.get(1).getAllocationPercentage());
     }
 
     @Test
@@ -298,15 +307,15 @@ class InvestmentServiceValuationTest {
         InvestmentRequestVO request = InvestmentRequestVO.builder()
                 .assetName("Growth Fund")
                 .categoryCode("STOCKS")
-                .buyingPrice(10000.0)
-                .percentChange(12.5)
-                .currentPercentageChange(0.0)
+                .buyingPrice(bd("10000.0"))
+                .percentChange(bd("12.5"))
+                .currentPercentageChange(bd("0.0"))
                 .build();
 
         InvestmentVO result = investmentService.createInvestment(request);
 
-        assertEquals(12.5, result.getPercentChange());
-        assertEquals(11250.0, result.getCurrentValue());
-        assertEquals(1250.0, result.getUnrealizedProfitLoss());
+        assertAmount("12.5", result.getPercentChange());
+        assertAmount("11250.0", result.getCurrentValue());
+        assertAmount("1250.0", result.getUnrealizedProfitLoss());
     }
 }

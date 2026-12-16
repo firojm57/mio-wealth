@@ -1,5 +1,6 @@
 package com.greenboard.investman.model.saving;
 
+import java.math.BigDecimal;
 import com.greenboard.investman.model.category.FinancialCategory;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,7 +36,7 @@ public class Saving {
     private String accountNumber;
 
     @Column(name = "amount", nullable = false)
-    private double amount;
+    private BigDecimal amount;
 
     @Column(name = "saving_date", nullable = false)
     private LocalDateTime savingDate;

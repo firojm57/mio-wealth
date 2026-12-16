@@ -60,38 +60,41 @@ erDiagram
 
     tenant_investment {
         varchar(36) id PK "UUID v4 Primary Key"
-        varchar(30) symbol "Ticker / Code (e.g. AAPL, VTI, INFY)"
-        varchar(150) asset_name "Descriptive Holding Name"
-        varchar(50) category_code FK "Foreign Key to public.financial_category"
-        double_precision amount "Total Valuation or Invested Principal"
-        int quantity "Units / Shares Count"
-        double_precision unit_price "Purchase / Market Unit Price"
-        timestamp investment_date "Transaction Timestamp"
-        varchar(50) action "Portfolio Action (BUY, SELL, HOLD)"
-        varchar(255) remarks "Notes or Description"
-        varchar(255) tags "Tax & Categorization Tags"
+        varchar(150) asset_name "Holding Name"
+        varchar(50) category_code FK "Category"
+        numeric(15_2) buying_price "Total Cost"
+        numeric(20_8) quantity "Units (fractional allowed)"
+        numeric(19_4) unit_price "Cost per Unit"
+        timestamp investment_date "Bought At"
+        boolean is_sold "Sold Flag"
+        numeric(15_2) selling_price "Sale Proceeds"
+        timestamp sold_date "Sold At"
+        numeric(7_2) percent_change "Value Change %"
+        varchar(255) remarks "Notes"
+        varchar(255) tags "Tags"
     }
 
     tenant_saving {
         varchar(36) id PK "UUID v4 Primary Key"
         varchar(150) institution_name "Bank / Fund Provider Name"
-        varchar(50) category_code FK "Foreign Key to public.financial_category"
-        double_precision amount "Liquid Savings Balance"
+        varchar(100) account_number "Account Reference"
+        numeric(15_2) amount "Balance"
         timestamp saving_date "Date Recorded"
-        varchar(50) account_number "Masked Account Identifier"
-        varchar(255) remarks "Deposit Description"
-        varchar(255) tags "Categorization Tags"
+        varchar(255) remarks "Notes"
+        varchar(255) tags "Tags"
         varchar(50) action "DEPOSIT / WITHDRAW"
+        varchar(50) category_code FK "Category"
     }
 
     tenant_liability {
         varchar(36) id PK "UUID v4 Primary Key"
         varchar(150) name "Debt / Loan Label"
-        varchar(50) category_code FK "Foreign Key to public.financial_category"
-        double_precision amount "Outstanding Balance"
-        double_precision interest_rate "Annual Percentage Rate (APR %)"
+        numeric(15_2) amount "Outstanding Balance"
+        numeric(7_2) interest_rate "Annual Interest Rate %"
         timestamp created_at "Creation Timestamp"
-        varchar(255) tags "Planning Tags"
+        varchar(255) remarks "Notes"
+        varchar(255) tags "Tags"
+        varchar(50) category_code FK "Category"
     }
 
     tenant_expense {
@@ -194,18 +197,20 @@ Stores portfolio holdings, equities, funds, real estate, and bonds owned by the 
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `symbol` | `VARCHAR(30)` | `NOT NULL` | — | Asset ticker or code (e.g., `AAPL`, `INFY`, `VTI`). |
-| `asset_name` | `VARCHAR(150)` | `NOT NULL` | — | Descriptive holding name. |
-| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (public.financial_category)` | Link to canonical category. |
-| `amount` | `DOUBLE PRECISION`| `NOT NULL` | — | Total monetary valuation or cost basis. |
-| `quantity` | `INT` | `NOT NULL` | — | Units / shares held. |
-| `unit_price` | `DOUBLE PRECISION`| `NOT NULL` | — | Purchase or unit price. |
-| `investment_date`| `TIMESTAMP` | `NOT NULL` | — | Date and time recorded. |
-| `remarks` | `VARCHAR(255)` | `NULL` | — | Optional notes or annotations. |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Categorization tags (e.g. `#tech`, `#equity`). |
-| `action` | `VARCHAR(50)` | `NOT NULL` | `DEFAULT 'BUY'` | Portfolio action (`BUY`, `SELL`). |
+| `asset_name` | `VARCHAR(150)` | `NOT NULL` | — | Holding name. |
+| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (category)` | Investment category. |
+| `buying_price` | `NUMERIC(15,2)` | `NOT NULL` | `DEFAULT 0` | Total cost in rupees. |
+| `quantity` | `NUMERIC(20,8)` | `NOT NULL` | `DEFAULT 1` | Units held; fractional mutual fund units allowed. |
+| `unit_price` | `NUMERIC(19,4)` | `NOT NULL` | `DEFAULT 0` | Cost per unit. |
+| `investment_date`| `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | When it was bought. |
+| `is_sold` | `BOOLEAN` | `NOT NULL` | `DEFAULT false` | Whether it was sold. |
+| `selling_price` | `NUMERIC(15,2)` | `NULL` | — | Sale proceeds. |
+| `sold_date` | `TIMESTAMP` | `NULL` | — | When it was sold. |
+| `percent_change` | `NUMERIC(7,2)` | `NULL` | `DEFAULT 0` | Change in value since purchase, in percent. |
+| `remarks` | `VARCHAR(255)` | `NULL` | — | Notes. |
+| `tags` | `VARCHAR(255)` | `NULL` | — | Tags. |
 
-* **Foreign Key**: `CONSTRAINT fk_investment_category FOREIGN KEY (category_code) REFERENCES public.financial_category(code)`
+* **Foreign Key**: `CONSTRAINT fk_investment_category FOREIGN KEY (category_code) REFERENCES category(code)`
 
 ---
 
@@ -216,16 +221,16 @@ Tracks liquid cash, bank deposits, provident funds, and emergency balances.
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `institution_name`| `VARCHAR(150)`| `NOT NULL` | — | Bank or financial institution name. |
-| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (public.financial_category)` | Link to category (e.g. `PF`, `SAVINGS_ACCOUNT`). |
-| `amount` | `DOUBLE PRECISION`| `NOT NULL` | — | Liquid balance amount. |
-| `saving_date` | `TIMESTAMP` | `NOT NULL` | — | Date recorded. |
-| `account_number` | `VARCHAR(50)` | `NULL` | — | Masked account reference. |
-| `remarks` | `VARCHAR(255)` | `NULL` | — | Notes or deposit context. |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Categorization tags. |
-| `action` | `VARCHAR(50)` | `NOT NULL` | `DEFAULT 'DEPOSIT'` | Action (`DEPOSIT`, `WITHDRAW`). |
+| `institution_name`| `VARCHAR(150)`| `NOT NULL` | — | Bank or provider name. |
+| `account_number` | `VARCHAR(100)` | `NULL` | — | Account reference. |
+| `amount` | `NUMERIC(15,2)` | `NOT NULL` | `DEFAULT 0` | Balance in rupees. |
+| `saving_date` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Date recorded. |
+| `remarks` | `VARCHAR(255)` | `NULL` | — | Notes. |
+| `tags` | `VARCHAR(255)` | `NULL` | — | Tags. |
+| `action` | `VARCHAR(50)` | `NOT NULL` | `DEFAULT 'DEPOSIT'` | `DEPOSIT` or `WITHDRAW`. |
+| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (category)` | Saving category (e.g. `PPF`). |
 
-* **Foreign Key**: `CONSTRAINT fk_saving_category FOREIGN KEY (category_code) REFERENCES public.financial_category(code)`
+* **Foreign Key**: `CONSTRAINT fk_saving_category FOREIGN KEY (category_code) REFERENCES category(code)`
 
 ---
 
@@ -236,14 +241,15 @@ Tracks debt obligations, mortgages, vehicle loans, and credit card balances.
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `name` | `VARCHAR(150)` | `NOT NULL` | — | Liability or loan label. |
-| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (public.financial_category)` | Link to category (e.g. `HOME_LOAN`). |
-| `amount` | `DOUBLE PRECISION`| `NOT NULL` | — | Outstanding balance amount. |
-| `interest_rate`| `DOUBLE PRECISION`| `NULL` | `DEFAULT 0.0` | Annual interest rate (APR %). |
-| `created_at` | `TIMESTAMP` | `NOT NULL` | — | Creation timestamp. |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Planning tags (e.g. `#tax_deductible`). |
+| `name` | `VARCHAR(150)` | `NOT NULL` | — | Loan label. |
+| `amount` | `NUMERIC(15,2)` | `NOT NULL` | `DEFAULT 0` | Outstanding balance in rupees. |
+| `interest_rate`| `NUMERIC(7,2)` | `NOT NULL` | `DEFAULT 0` | Annual interest rate in percent. |
+| `created_at` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Creation timestamp. |
+| `remarks` | `VARCHAR(255)` | `NULL` | — | Notes. |
+| `tags` | `VARCHAR(255)` | `NULL` | — | Tags. |
+| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (category)` | Liability category (e.g. `HOME_LOAN`). |
 
-* **Foreign Key**: `CONSTRAINT fk_liability_category FOREIGN KEY (category_code) REFERENCES public.financial_category(code)`
+* **Foreign Key**: `CONSTRAINT fk_liability_category FOREIGN KEY (category_code) REFERENCES category(code)`
 
 ---
 
