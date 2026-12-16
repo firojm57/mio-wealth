@@ -20,12 +20,16 @@ Tenant schemas SHALL NOT contain an `expense` table, and the shared schema SHALL
 - **WHEN** a user signs up and their schema is created
 - **THEN** it has no `expense` table, and the shared schema has no `financial_category` table
 
-### Requirement: One read endpoint per balance view
-The balance API SHALL offer `GET /api/v1/balance` for totals, assets and liabilities together and `GET /api/v1/balance/liabilities` for the Debt page, and SHALL NOT offer `GET /api/v1/balance/summary` or `GET /api/v1/balance/assets`.
+### Requirement: No deprecated code remains
+The code SHALL NOT contain endpoints, classes or methods marked deprecated, including the combined `GET /api/v1/balance` and `InvestmentVO`; the balance API SHALL offer `GET /api/v1/balance/summary`, `/assets` and `/liabilities`.
 
-#### Scenario: Balance page
-- **WHEN** a user opens the Balance page
-- **THEN** the page makes one balance request and shows the same totals, assets and liabilities as before
+#### Scenario: Combined balance endpoint
+- **WHEN** a client calls `GET /api/v1/balance`
+- **THEN** the API answers 404 and the Balance page still shows the same totals, assets and liabilities from the three balance endpoints
+
+#### Scenario: Nothing deprecated left
+- **WHEN** a developer searches the server and UI code for deprecation markers
+- **THEN** none is found
 
 ### Requirement: No unused UI assets or scripts
 The UI project SHALL NOT contain the `ref-images` folder, the GitHub Pages deploy scripts or the `gh-pages` dependency.

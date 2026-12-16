@@ -8,7 +8,7 @@
 
 ## 2. API and UI
 
-- [ ] 2.1 Delete `GET /balance/summary` and `GET /balance/assets` and the service methods only they use; make the Balance page use `loadBalanceSummary()` and delete `loadSummary`/`loadAssets`; verify the Balance page shows the same figures and its spec passes
+- [ ] 2.1 Delete everything marked deprecated by the launch changes: `GET /balance`, `PortfolioService.getFullBalance`, `BalanceSummaryVO`, `BalanceService.loadBalanceSummary()`, `InvestmentVO`, and anything else `grep -rn "@Deprecated\|@deprecated" server/src imui/src` finds; verify that grep is empty, `GET /balance` answers 404, and the Balance page and its spec still pass
 - [ ] 2.2 Delete the `predeploy`/`deploy` scripts, the `gh-pages` dependency and `imui/ref-images/`; verify `npm ci && npm run build` succeed
 
 ## 3. Docs
