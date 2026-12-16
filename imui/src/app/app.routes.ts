@@ -5,8 +5,6 @@ import { SignupComponent } from './components/signup/signup.component';
 import { DashboardViewportComponent } from './components/dashboard-viewport/dashboard-viewport.component';
 import { InvestmentComponent } from './components/investment/investment.component';
 import { BalanceComponent } from './components/balance/balance.component';
-import { SectionPlaceholderComponent } from './components/section-placeholder/section-placeholder.component';
-
 import { CashFlowComponent } from './components/cash-flow/cash-flow.component';
 import { DebtComponent } from './components/debt/debt.component';
 
@@ -40,28 +38,8 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
-    path: 'expenses',
-    redirectTo: 'cash-flow',
-    pathMatch: 'full'
-  },
-  {
     path: 'debt',
     component: DebtComponent,
-    canActivate: [authGuard]
-  },
-  {
-    path: 'performance',
-    redirectTo: 'debt',
-    pathMatch: 'full'
-  },
-  {
-    path: 'goals',
-    component: SectionPlaceholderComponent,
-    canActivate: [authGuard]
-  },
-  {
-    path: 'settings',
-    component: SectionPlaceholderComponent,
     canActivate: [authGuard]
   },
   {

@@ -2,6 +2,7 @@ package com.greenboard.investman.repository.cashflow;
 
 import com.greenboard.investman.model.cashflow.CashTransaction;
 import com.greenboard.investman.model.cashflow.TransactionType;
+import com.greenboard.investman.vo.cashflow.CategoryAmountVO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -28,10 +29,16 @@ public interface CashTransactionRepository extends JpaRepository<CashTransaction
             @Param("endDate") LocalDate endDate
     );
 
-    @Query("SELECT t.transactionType, SUM(t.amount) " +
-           "FROM CashTransaction t " +
-           "GROUP BY t.transactionType")
-    List<Object[]> sumAmountByTransactionType();
+    @Query("SELECT new com.greenboard.investman.vo.cashflow.CategoryAmountVO(c.code, c.name, SUM(t.amount)) " +
+           "FROM CashTransaction t JOIN t.category c " +
+           "WHERE t.transactionType = com.greenboard.investman.model.cashflow.TransactionType.EXPENSE " +
+           "AND t.transactionDate BETWEEN :startDate AND :endDate " +
+           "GROUP BY c.code, c.name " +
+           "ORDER BY SUM(t.amount) DESC")
+    List<CategoryAmountVO> sumExpenseByCategoryBetweenDates(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 
     @Query("SELECT FUNCTION('TO_CHAR', t.transactionDate, 'YYYY-MM') as monthStr, t.transactionType, SUM(t.amount) " +
            "FROM CashTransaction t " +

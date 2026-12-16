@@ -2,7 +2,6 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
-import { DashboardService } from '../../services/dashboard.service';
 import { CashFlowService } from '../../services/cash-flow.service';
 import { CategoryService } from '../../services/category.service';
 import { ToastService } from '../../services/toast.service';
@@ -36,7 +35,6 @@ import { TableColumn, TableAction, TablePagination } from '../../shared/componen
   styleUrl: './cash-flow.component.css'
 })
 export class CashFlowComponent implements OnInit {
-  protected readonly dashboardService = inject(DashboardService);
   protected readonly cashFlowService = inject(CashFlowService);
   protected readonly categoryService = inject(CategoryService);
   private readonly toastService = inject(ToastService);

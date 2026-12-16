@@ -88,7 +88,7 @@
                     </span>
                   } @else if (col.type === 'currency') {
                     <span class="font-bold text-xs text-text-primary whitespace-nowrap">
-                      {{ row[col.key] | currency:currencyCode:'symbol':'1.0-0' }}
+                      {{ row[col.key] | currency:'INR':'symbol':'1.0-0' }}
                     </span>
                   } @else {
                     <span>{{ row[col.key] ?? '—' }}</span>

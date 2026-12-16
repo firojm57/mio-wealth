@@ -1,16 +1,4 @@
 <div class="space-y-4 md:space-y-5 animate-fade-in pb-8">
-  <!-- Actions Bar -->
-  <div class="flex items-center justify-end space-x-2.5">
-    <button class="bg-card border border-border text-text-primary px-3.5 py-1.5 rounded-full font-semibold text-xs transition-all duration-200 hover:bg-background flex items-center space-x-1.5 shadow-xs cursor-pointer">
-      <svg class="w-3.5 h-3.5 text-text-secondary"><use href="assets/icons.svg#icon-calendar"></use></svg>
-      <span>As of Today</span>
-    </button>
-    <button class="bg-accent-primary text-card px-3.5 py-1.5 rounded-full font-semibold text-xs transition-all duration-200 hover:bg-accent-primary/95 flex items-center space-x-1.5 shadow-sm shadow-accent-primary/20 cursor-pointer">
-      <svg class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-export"></use></svg>
-      <span>Export Statement</span>
-    </button>
-  </div>
-
   <!-- Combined net worth bar/card -->
   <div class="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-sm transition-colors duration-300">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
@@ -18,13 +6,9 @@
         <span class="font-semibold text-xs tracking-wider text-text-secondary uppercase">
           {{ 'DASHBOARD.NET_WORTH' | translate }}
         </span>
-        <div class="font-black text-3xl text-text-primary mt-1">
+        <div class="font-black text-3xl text-text-primary mt-1 break-words">
           {{ getNetWorth() | currency:'INR':'symbol':'1.0-0' }}
         </div>
-        <p class="font-semibold text-xs text-accent-tertiary mt-1 flex items-center">
-          <svg class="w-3.5 h-3.5 mr-0.5"><use href="assets/icons.svg#icon-arrow-up-right"></use></svg>
-          <span>Live portfolio status</span>
-        </p>
       </div>
 
       <!-- Ratio Bar Chart -->

@@ -103,8 +103,10 @@ public class BalanceController {
         return ResponseEntity.noContent().build();
     }
 
+    /** @deprecated fat response; use GET /summary, /assets and /liabilities. */
+    @Deprecated
     @GetMapping
-    @Operation(summary = "Get Full Composite Balance", description = "Composite endpoint returning summary metrics, assets list, and liabilities list in a single response.")
+    @Operation(summary = "Get Full Composite Balance", deprecated = true, description = "Deprecated: use GET /summary, /assets and /liabilities.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Composite balance summary"),
             @ApiResponse(responseCode = "401", description = "Unauthorized")

@@ -55,6 +55,12 @@ export class CashFlowService {
     );
   }
 
+  /** Latest entries of every type, newest first; leaves the Cash Flow page's state alone. */
+  recent(size: number): Observable<PageResponse<CashTransaction>> {
+    const params = new HttpParams().set('size', size.toString());
+    return this.http.get<PageResponse<CashTransaction>>(`${this.baseUrl}/transactions`, { params });
+  }
+
   loadTransactions(
     page = this.currentPage(),
     size = this.pageSize(),

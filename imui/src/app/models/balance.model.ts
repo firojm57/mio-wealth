@@ -1,8 +1,11 @@
+import { CategoryAmount } from './cash-flow.model';
+
 export interface BalanceMetrics {
   totalAssets: number;
   totalLiabilities: number;
   netWorth: number;
   equityRatio: number;
+  assetsByCategory: CategoryAmount[];
 }
 
 export interface AssetItem {
@@ -40,6 +43,7 @@ export interface LiabilityRequest {
   tags?: string;
 }
 
+/** @deprecated response of the deprecated GET /balance; use BalanceMetrics. */
 export interface BalanceSummary {
   totalAssets: number;
   totalLiabilities: number;

@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { DashboardService } from '../../services/dashboard.service';
 import { AuthService } from '../../services/auth.service';
@@ -15,7 +14,6 @@ import { AuthService } from '../../services/auth.service';
 export class TopMenuComponent {
   protected readonly dashboardService = inject(DashboardService);
   protected readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
 
   showProfileDropdown = false;
 
@@ -25,12 +23,6 @@ export class TopMenuComponent {
 
   closeDropdown(): void {
     this.showProfileDropdown = false;
-  }
-
-  selectSettings(): void {
-    this.dashboardService.setActiveTab('Settings');
-    this.router.navigate(['/settings']);
-    this.closeDropdown();
   }
 
   signOut(): void {
@@ -50,10 +42,5 @@ export class TopMenuComponent {
     const user = this.authService.currentUser();
     if (!user) return 'Mio Investor';
     return `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Mio Investor';
-  }
-
-  getUserEmail(): string {
-    const user = this.authService.currentUser();
-    return user?.email || 'investor@miowealth.local';
   }
 }

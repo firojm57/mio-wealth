@@ -7,12 +7,18 @@ import com.greenboard.investman.vo.balance.AssetItemVO;
 import com.greenboard.investman.vo.balance.BalanceMetricsVO;
 import com.greenboard.investman.vo.balance.BalanceSummaryVO;
 import com.greenboard.investman.vo.balance.LiabilityItemVO;
+import com.greenboard.investman.vo.cashflow.CategoryAmountVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class PortfolioServiceImpl implements PortfolioService {
@@ -30,7 +36,8 @@ public class PortfolioServiceImpl implements PortfolioService {
     @Override
     @Transactional(readOnly = true)
     public BalanceMetricsVO getSummaryMetrics() {
-        double totalAssets = assetService.calculateTotalAssets();
+        List<AssetItemVO> assets = assetService.getAssets();
+        double totalAssets = assets.stream().mapToDouble(AssetItemVO::getAmount).sum();
         double totalLiabilities = liabilityService.calculateTotalLiabilities();
         double netWorth = totalAssets - totalLiabilities;
         double equityRatio = totalAssets > 0 ? (netWorth / totalAssets) * 100.0 : 0.0;
@@ -43,10 +50,22 @@ public class PortfolioServiceImpl implements PortfolioService {
                 .totalLiabilities(totalLiabilities)
                 .netWorth(netWorth)
                 .equityRatio(equityRatio)
+                .assetsByCategory(groupByCategory(assets))
                 .build();
     }
 
+    private static List<CategoryAmountVO> groupByCategory(List<AssetItemVO> assets) {
+        Map<String, List<AssetItemVO>> byCode = assets.stream()
+                .collect(Collectors.groupingBy(AssetItemVO::getCategoryCode, LinkedHashMap::new, Collectors.toList()));
+        return byCode.values().stream()
+                .map(items -> new CategoryAmountVO(items.get(0).getCategoryCode(), items.get(0).getCategoryName(),
+                        BigDecimal.valueOf(items.stream().mapToDouble(AssetItemVO::getAmount).sum())))
+                .sorted(Comparator.comparing(CategoryAmountVO::amount).reversed())
+                .toList();
+    }
+
     @Override
+    @Deprecated
     @Transactional(readOnly = true)
     public BalanceSummaryVO getFullBalanceSummary() {
         List<AssetItemVO> assets = assetService.getAssets();

@@ -2,7 +2,6 @@ import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
-import { DashboardService } from '../../services/dashboard.service';
 import { InvestmentService } from '../../services/investment.service';
 import { CategoryService } from '../../services/category.service';
 import { ToastService } from '../../services/toast.service';
@@ -30,7 +29,6 @@ import { TableColumn, TableAction } from '../../shared/components/data-table/dat
   styleUrl: './investment.component.css'
 })
 export class InvestmentComponent implements OnInit {
-  protected readonly dashboardService = inject(DashboardService);
   protected readonly investmentService = inject(InvestmentService);
   protected readonly categoryService = inject(CategoryService);
   private readonly toastService = inject(ToastService);

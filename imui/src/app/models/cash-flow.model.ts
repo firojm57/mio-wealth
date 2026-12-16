@@ -61,8 +61,14 @@ export interface CashFlowSummary {
   totalExpense: number;
   netCashFlow: number;
   savingsRate: number;
-  totalTransferInflow: number;
-  totalTransferOutflow: number;
+  totalTransfer: number;
+  expenseByCategory: CategoryAmount[];
+}
+
+export interface CategoryAmount {
+  code: string;
+  name: string;
+  amount: number;
 }
 
 export interface CashFlowTrendItem {

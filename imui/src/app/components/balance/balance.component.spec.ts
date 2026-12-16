@@ -28,7 +28,8 @@ describe('BalanceComponent', () => {
       totalAssets: 1795650,
       totalLiabilities: 547340,
       netWorth: 1248310,
-      equityRatio: 69.518
+      equityRatio: 69.518,
+      assetsByCategory: []
     });
     fixture.detectChanges();
   });

@@ -67,12 +67,4 @@ public class AssetServiceImpl implements AssetService {
 
         return assets;
     }
-
-    @Override
-    @Transactional(readOnly = true)
-    public double calculateTotalAssets() {
-        return getAssets().stream()
-                .mapToDouble(AssetItemVO::getAmount)
-                .sum();
-    }
 }

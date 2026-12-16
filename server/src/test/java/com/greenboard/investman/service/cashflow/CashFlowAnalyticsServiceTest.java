@@ -4,6 +4,7 @@ import com.greenboard.investman.model.cashflow.TransactionType;
 import com.greenboard.investman.repository.cashflow.CashTransactionRepository;
 import com.greenboard.investman.service.cashflow.impl.CashFlowAnalyticsServiceImpl;
 import com.greenboard.investman.vo.cashflow.CashFlowSummaryVO;
+import com.greenboard.investman.vo.cashflow.CategoryAmountVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,6 +51,18 @@ class CashFlowAnalyticsServiceTest {
         assertEquals(new BigDecimal("60000.00"), summary.getNetCashFlow());
         // Savings rate = (60000 / 100000) * 100 = 60.0%
         assertEquals(60.0, summary.getSavingsRate());
+        assertEquals(new BigDecimal("15000.00"), summary.getTotalTransfer());
+    }
+
+    @Test
+    void testGetSummaryReturnsExpenseCategoriesForTheMonth() {
+        List<CategoryAmountVO> categories = List.of(
+                new CategoryAmountVO("FOOD_DINING", "Food & Dining", new BigDecimal("6000.00")),
+                new CategoryAmountVO("TRANSPORTATION", "Transportation & Fuel", new BigDecimal("4000.00")));
+        when(transactionRepository.sumExpenseByCategoryBetweenDates(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)))
+                .thenReturn(categories);
+
+        assertEquals(categories, service.getSummary(2026, 12).getExpenseByCategory());
     }
 
     @Test
@@ -59,7 +72,8 @@ class CashFlowAnalyticsServiceTest {
                 new Object[]{TransactionType.EXPENSE, new BigDecimal("50000.00")}
         );
 
-        when(transactionRepository.sumAmountByTransactionType()).thenReturn(rows);
+        when(transactionRepository.sumAmountByTransactionTypeBetweenDates(any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(rows);
 
         CashFlowSummaryVO summary = service.getSummary(null, null);
 

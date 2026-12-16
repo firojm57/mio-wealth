@@ -144,7 +144,11 @@ Returns top-level balance sheet metrics from the tenant's schema without loading
     "totalAssets": 1795650.0,
     "totalLiabilities": 547340.0,
     "netWorth": 1248310.0,
-    "growthRate": 5.4
+    "equityRatio": 69.52,
+    "assetsByCategory": [
+      { "code": "MUTUAL_FUNDS", "name": "Mutual Funds & ETFs", "amount": 1200000.0 },
+      { "code": "PPF", "name": "Public Provident Fund (PPF)", "amount": 595650.0 }
+    ]
   }
   ```
 
@@ -243,13 +247,39 @@ Deletes a liability obligation by its UUID from the tenant schema.
 
 ---
 
-### 3.6 Composite Balance Endpoint
-Returns summary metrics, assets, and liabilities combined in a single response.
+### 3.6 Composite Balance Endpoint (deprecated)
+Deprecated: returns every asset and liability only to draw totals. Use `GET /balance/summary`, `/balance/assets` and `/balance/liabilities`. A later cleanup removes it.
 
 * **Method**: `GET`
 * **Path**: `/api/v1/balance`
 * **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
 * **Produces**: `application/json`
+
+---
+
+### 3.7 Cash-Flow Summary
+Totals for a month (`year` and `month`), a year (`year` only) or all time (no parameters). Transfers are counted apart and do not change net cash flow.
+
+* **Method**: `GET`
+* **Path**: `/api/v1/cash-flow/summary?year=2026&month=12`
+* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
+* **Produces**: `application/json`
+
+#### Responses:
+* **HTTP 200 OK** (`expenseByCategory` is largest first):
+  ```json
+  {
+    "totalIncome": 80000.00,
+    "totalExpense": 10000.00,
+    "netCashFlow": 70000.00,
+    "savingsRate": 87.5,
+    "totalTransfer": 0,
+    "expenseByCategory": [
+      { "code": "FOOD_DINING", "name": "Food & Dining", "amount": 6000.00 },
+      { "code": "TRANSPORTATION", "name": "Transportation & Fuel", "amount": 4000.00 }
+    ]
+  }
+  ```
 
 ---
 

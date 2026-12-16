@@ -23,7 +23,6 @@ export class SideMenuComponent {
     { route: '/investments', icon: 'icon-investments', translationKey: 'NAV.INVESTMENTS' },
     { route: '/cash-flow', icon: 'icon-cashflow', translationKey: 'NAV.CASH_FLOW' },
     { route: '/debt', icon: 'icon-liabilities', translationKey: 'NAV.DEBT' },
-    { route: '/balance', icon: 'icon-assets', translationKey: 'NAV.BALANCE' },
-    { route: '/goals', icon: 'icon-goals', translationKey: 'NAV.GOALS' }
+    { route: '/balance', icon: 'icon-assets', translationKey: 'NAV.BALANCE' }
   ];
 }
