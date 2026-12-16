@@ -18,8 +18,8 @@ export class InvestmentService {
     unrealizedProfitLossPercentage: 0,
     realizedProfitLoss: 0,
     realizedProfitLossPercentage: 0,
-    profitLossPercentage: 0,
-    assetClassesCount: 0,
+    totalReturn: 0,
+    totalReturnPercentage: 0,
     totalHoldingsCount: 0,
     activeHoldingsCount: 0,
     soldHoldingsCount: 0
@@ -85,6 +85,6 @@ export class InvestmentService {
 
   updatePercentage(id: string, percentChange: number): Observable<InvestmentHolding> {
     const url = `${environment.apiPrefix}/investments/${id}/percentage`;
-    return this.http.patch<InvestmentHolding>(url, { percentChange, currentPercentageChange: percentChange });
+    return this.http.patch<InvestmentHolding>(url, { percentChange });
   }
 }

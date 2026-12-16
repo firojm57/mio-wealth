@@ -143,7 +143,7 @@ To strictly adhere to SOLID and Clean Code principles:
 2. **Compactness Over Verbosity**:
    - Complex conditional ladders (e.g. error code handlers, domain categorization) use constant dictionary maps ($O(1)$ lookup) rather than repetitive `switch-case` or `if-else` cascades.
 3. **Zero UI Formatting in Backend**:
-   - All monetary values are pure `double` numbers.
+   - All monetary values are plain JSON numbers backed by `BigDecimal` (`NUMERIC` columns).
    - All entity identifiers are pure UUID strings.
    - Formatting (currency signs, percentages, icons, colors) is exclusively executed by the client UI.
 
@@ -152,59 +152,30 @@ To strictly adhere to SOLID and Clean Code principles:
 @Service
 public class InvestmentServiceImpl implements InvestmentService {
 
-    private static final Logger log = LoggerFactory.getLogger(InvestmentServiceImpl.class);
-
-    private final InvestmentRepository investmentRepository;
-    private final FinancialCategoryRepository categoryRepository;
-
     public InvestmentServiceImpl(InvestmentRepository investmentRepository,
-                                 FinancialCategoryRepository categoryRepository) {
-        this.investmentRepository = investmentRepository;
-        this.categoryRepository = categoryRepository;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<InvestmentVO> getInvestments() {
-        return investmentRepository.findAll().stream()
-                .map(this::toVO)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public InvestmentVO getInvestmentById(String id) {
-        return investmentRepository.findById(id)
-                .map(this::toVO)
-                .orElseThrow(() -> new IllegalArgumentException("Investment not found: " + id));
-    }
+                                 FinancialCategoryRepository categoryRepository,
+                                 TagService tagService,
+                                 CashTransactionService cashTransactionService) { /* assign fields */ }
 
     @Override
     @Transactional
-    public InvestmentVO createInvestment(InvestmentRequestVO request) {
-        FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid category code: " + request.getCategoryCode()));
-
-        double unitPrice = request.getUnitPrice() != null && request.getUnitPrice() > 0
-                ? request.getUnitPrice()
-                : (request.getQuantity() > 0 ? request.getAmount() / request.getQuantity() : request.getAmount());
-
-        Investment investment = new Investment();
-        investment.setSymbol(request.getSymbol().trim().toUpperCase());
-        investment.setAssetName(request.getAssetName().trim());
-        investment.setCategory(category);
-        investment.setAmount(request.getAmount());
-        investment.setQuantity(request.getQuantity());
-        investment.setUnitPrice(unitPrice);
-        investment.setRemarks(request.getRemarks());
-        investment.setTags(request.getTags());
-        investment.setAction(request.getAction() != null && !request.getAction().isBlank() ? request.getAction() : "BUY");
-        investment.setInvestmentDate(LocalDateTime.now());
-
-        Investment saved = investmentRepository.save(investment);
-        return toVO(saved);
+    public HoldingVO markAsSold(String id, MarkSoldRequestVO request) {
+        Investment investment = investmentRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Investment not found: " + id));
+        if (investment.isSold()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Investment is already sold");
+        }
+        // set sold, sellingPrice and soldDate; then, only for a gain:
+        // cashTransactionService.createTransaction(<Capital Gains income entry>)
+        // A failure there rolls the sale back, since the method is @Transactional.
+        return toHolding(investmentRepository.save(investment));
     }
-    // ...
+
+    private static HoldingVO toHolding(Investment inv) {
+        BigDecimal currentValue = inv.isSold() ? null : inv.currentValue();
+        BigDecimal gain = (inv.isSold() ? inv.getSellingPrice() : currentValue).subtract(inv.getBuyingPrice());
+        // ... new HoldingVO(..., currentValue, gain, percent(gain, inv.getBuyingPrice()), ...)
+    }
 }
 ```
 

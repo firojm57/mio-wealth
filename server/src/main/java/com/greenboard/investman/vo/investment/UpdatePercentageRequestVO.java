@@ -15,12 +15,6 @@ import lombok.Setter;
 @Builder
 public class UpdatePercentageRequestVO {
 
+    @NotNull(message = "percentChange is required")
     private BigDecimal percentChange;
-    private BigDecimal currentPercentageChange;
-
-    public BigDecimal getEffectivePercentChange() {
-        if (this.percentChange != null) return this.percentChange;
-        if (this.currentPercentageChange != null) return this.currentPercentageChange;
-        return BigDecimal.ZERO;
-    }
 }

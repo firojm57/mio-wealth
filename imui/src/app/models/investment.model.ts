@@ -1,43 +1,32 @@
+/** One holding: currentValue only while held; gain is unrealized while held, realized once sold. */
 export interface InvestmentHolding {
   id: string;
   name: string;
-  symbol?: string;
-  domain: string;
   categoryCode: string;
   categoryName: string;
-  buyingPrice: number;
-  amount?: number;
   quantity: number;
   unitPrice: number;
+  buyingPrice: number;
+  percentChange: number;
   investmentDate: string;
-  isSold: boolean;
-  sold?: boolean;
-  sellingPrice?: number | null;
-  soldDate?: string | null;
-  profitLoss?: number | null;
-  returnPercentage?: number | null;
-  percentChange?: number | null;
-  currentPercentageChange?: number | null;
-  currentValue?: number | null;
-  unrealizedProfitLoss?: number | null;
-  allocationPercentage?: number | null;
+  sold: boolean;
+  sellingPrice: number | null;
+  soldDate: string | null;
+  currentValue: number | null;
+  gain: number;
+  gainPercentage: number;
   remarks?: string;
   tags?: string;
 }
 
 export interface InvestmentDTO {
-  id?: string;
   assetName: string;
   categoryCode: string;
   buyingPrice: number;
   quantity?: number;
   unitPrice?: number;
   investmentDate?: string;
-  isSold?: boolean;
-  sellingPrice?: number | null;
-  soldDate?: string | null;
   percentChange?: number | null;
-  currentPercentageChange?: number | null;
   remarks?: string;
   tags?: string;
 }
@@ -54,8 +43,8 @@ export interface InvestmentSummary {
   unrealizedProfitLossPercentage: number;
   realizedProfitLoss: number;
   realizedProfitLossPercentage: number;
-  profitLossPercentage?: number;
-  assetClassesCount?: number;
+  totalReturn: number;
+  totalReturnPercentage: number;
   totalHoldingsCount: number;
   activeHoldingsCount: number;
   soldHoldingsCount: number;

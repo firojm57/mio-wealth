@@ -10,6 +10,8 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/** @deprecated Replaced by {@link HoldingVO}; deleted in the dead-code cleanup. */
+@Deprecated
 @Getter
 @Setter
 @NoArgsConstructor

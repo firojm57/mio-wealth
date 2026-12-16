@@ -24,12 +24,12 @@
     <div class="min-w-0 p-4 sm:p-5 bg-card border border-border rounded-2xl shadow-sm">
       <span class="text-xs font-semibold text-text-secondary uppercase tracking-wider">{{ 'DASHBOARD.INVESTMENT_RETURN' | translate }}</span>
       <div class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1.5 break-words"
-        [class.text-feedback-success]="investments().unrealizedProfitLoss > 0"
-        [class.text-feedback-danger]="investments().unrealizedProfitLoss < 0"
-        [class.text-text-primary]="investments().unrealizedProfitLoss === 0">
-        {{ investments().unrealizedProfitLoss | currency:'INR':'symbol':'1.0-0' }}
+        [class.text-feedback-success]="investments().totalReturn > 0"
+        [class.text-feedback-danger]="investments().totalReturn < 0"
+        [class.text-text-primary]="investments().totalReturn === 0">
+        {{ investments().totalReturn | currency:'INR':'symbol':'1.0-0' }}
       </div>
-      <div class="text-xs font-medium text-text-secondary mt-2">{{ investments().unrealizedProfitLossPercentage | number:'1.0-2' }}%</div>
+      <div class="text-xs font-medium text-text-secondary mt-2">{{ investments().totalReturnPercentage | number:'1.0-2' }}%</div>
     </div>
   </div>
 

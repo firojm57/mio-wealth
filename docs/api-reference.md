@@ -283,108 +283,89 @@ Totals for a month (`year` and `month`), a year (`year` only) or all time (no pa
 
 ---
 
-## 4. Investment Endpoints (Full CRUD)
+## 4. Investment Endpoints
 
-### 4.1 List Tenant Investments
-Retrieves all asset holdings for the active tenant.
+All `/api/v1/investments` endpoints need `Bearer <JWT_TOKEN>` and return [`HoldingVO`](../server/src/main/java/com/greenboard/investman/vo/investment/HoldingVO.java) (a list for 4.1). Amounts are plain JSON numbers in rupees.
 
-* **Method**: `GET`
-* **Path**: `/api/v1/investments`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
-* **Produces**: `application/json`
+### 4.1 List Holdings
+`GET /api/v1/investments`, newest first.
 
-#### Responses:
 * **HTTP 200 OK**:
   ```json
   [
     {
       "id": "c4d5e6f7-a8b9-4c3d-0e4f-5a6b7c8d9e0f",
-      "symbol": "AAPL",
-      "name": "Apple Inc.",
-      "domain": "INVESTMENT",
-      "categoryCode": "STOCKS",
-      "categoryName": "Direct Equities / Stocks",
-      "amount": 150000.0,
-      "quantity": 10,
-      "unitPrice": 15000.0,
-      "returnRate": 0.0,
-      "tags": "TECH, LONG_TERM",
-      "action": "BUY",
-      "investmentDate": "2026-09-20T14:30:00"
+      "name": "Nifty 50 Index Fund",
+      "categoryCode": "MUTUAL_FUNDS",
+      "categoryName": "Mutual Funds",
+      "quantity": 12.345,
+      "unitPrice": 8100.0,
+      "buyingPrice": 100000.00,
+      "percentChange": 20.00,
+      "investmentDate": "2026-09-20T00:00:00",
+      "sold": false,
+      "sellingPrice": null,
+      "soldDate": null,
+      "currentValue": 120000.00,
+      "gain": 20000.00,
+      "gainPercentage": 20.00,
+      "remarks": null,
+      "tags": "LONG_TERM"
     }
   ]
   ```
+  `currentValue` is `buyingPrice × (1 + percentChange ÷ 100)` while held and `null` once sold. `gain` and `gainPercentage` are unrealized while held and realized (`sellingPrice − buyingPrice`) once sold.
 
----
+### 4.2 Get Holding
+`GET /api/v1/investments/{id}`. **HTTP 400** if it does not exist.
 
-### 4.2 Get Investment by ID
-Retrieves a single investment holding by its UUID.
-
-* **Method**: `GET`
-* **Path**: `/api/v1/investments/{id}`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
-* **Produces**: `application/json`
-
-#### Responses:
-* **HTTP 200 OK**: Returns [`InvestmentVO`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/vo/investment/InvestmentVO.java).
-* **HTTP 400 Bad Request**: If investment does not exist in the tenant schema.
-
----
-
-### 4.3 Create Investment
-Records a new investment holding within the active tenant schema.
-
-* **Method**: `POST`
-* **Path**: `/api/v1/investments`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
-* **Consumes**: `application/json`
-* **Produces**: `application/json`
-
-#### Request Body ([`InvestmentRequestVO`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/vo/investment/InvestmentRequestVO.java)):
+### 4.3 Create Holding
+`POST /api/v1/investments` with [`InvestmentRequestVO`](../server/src/main/java/com/greenboard/investman/vo/investment/InvestmentRequestVO.java):
 ```json
 {
-  "symbol": "INFY",
-  "assetName": "Infosys Ltd",
-  "categoryCode": "STOCKS",
-  "amount": 75000.0,
-  "quantity": 50,
-  "unitPrice": 1500.0,
-  "remarks": "Long-term tech holding",
-  "tags": "TECH, EQUITY",
-  "action": "BUY"
+  "assetName": "Nifty 50 Index Fund",
+  "categoryCode": "MUTUAL_FUNDS",
+  "buyingPrice": 100000.00,
+  "quantity": 12.345,
+  "unitPrice": 8100.4050,
+  "investmentDate": "2026-09-20T00:00:00",
+  "percentChange": 0,
+  "remarks": "SIP",
+  "tags": "LONG_TERM"
 }
 ```
+`quantity` defaults to 1 and may be fractional; `unitPrice` defaults to `buyingPrice ÷ quantity`. **HTTP 201 Created**.
 
-#### Responses:
-* **HTTP 201 Created**: Returns created [`InvestmentVO`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/vo/investment/InvestmentVO.java).
+### 4.4 Update Holding
+`PUT /api/v1/investments/{id}` with the same body. It never changes sold state or sale details. **HTTP 200 OK**.
 
----
+### 4.5 Delete Holding
+`DELETE /api/v1/investments/{id}`. **HTTP 204 No Content**.
 
-### 4.4 Update Investment
-Updates an existing investment holding by UUID within the active tenant schema.
+### 4.6 Sell Holding
+`PATCH /api/v1/investments/{id}/sold` with `{"sellingPrice": 60000.00, "soldDate": "2026-12-01T00:00:00"}` (`soldDate` defaults to now). On a gain it also adds one Capital Gains income entry for the gain; a loss adds none. The sale and the entry are saved together or not at all. **HTTP 200 OK**; **HTTP 409 Conflict** if it is already sold.
 
-* **Method**: `PUT`
-* **Path**: `/api/v1/investments/{id}`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
-* **Consumes**: `application/json`
-* **Produces**: `application/json`
+### 4.7 Update % Change
+`PATCH /api/v1/investments/{id}/percentage` with `{"percentChange": 12.5}`. **HTTP 200 OK**.
 
-#### Request Body: Same as `InvestmentRequestVO`.
-
-#### Responses:
-* **HTTP 200 OK**: Returns updated [`InvestmentVO`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/vo/investment/InvestmentVO.java).
-
----
-
-### 4.5 Delete Investment
-Permanently removes an investment holding by UUID from the active tenant schema.
-
-* **Method**: `DELETE`
-* **Path**: `/api/v1/investments/{id}`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
-
-#### Responses:
-* **HTTP 204 No Content**: Deleted successfully.
+### 4.8 Investment Summary
+`GET /api/v1/investments/summary` returns [`InvestmentSummaryVO`](../server/src/main/java/com/greenboard/investman/vo/investment/InvestmentSummaryVO.java):
+```json
+{
+  "totalInvested": 100000.00,
+  "currentPortfolioValue": 110000.00,
+  "unrealizedProfitLoss": 10000.00,
+  "unrealizedProfitLossPercentage": 10.00,
+  "realizedProfitLoss": 10000.00,
+  "realizedProfitLossPercentage": 20.00,
+  "totalReturn": 20000.00,
+  "totalReturnPercentage": 13.33,
+  "totalHoldingsCount": 2,
+  "activeHoldingsCount": 1,
+  "soldHoldingsCount": 1
+}
+```
+`totalInvested` and `currentPortfolioValue` cover held holdings only; realized figures cover sold ones; `totalReturn` is unrealized plus realized over the cost of all holdings. Every figure is 0 with no holdings.
 
 ---
 

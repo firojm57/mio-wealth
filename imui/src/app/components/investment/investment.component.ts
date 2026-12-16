@@ -78,16 +78,12 @@ export class InvestmentComponent implements OnInit {
     return this.investmentService.summary();
   }
 
-  isHoldingSold(h?: InvestmentHolding | null): boolean {
-    return Boolean(h?.isSold || h?.sold);
-  }
-
   // Filtered Holdings
   readonly filteredHoldings = computed(() => {
     const list = this.holdings;
     const filter = this.tableFilter();
-    if (filter === 'ACTIVE') return list.filter(h => !this.isHoldingSold(h));
-    if (filter === 'SOLD') return list.filter(h => this.isHoldingSold(h));
+    if (filter === 'ACTIVE') return list.filter(h => !h.sold);
+    if (filter === 'SOLD') return list.filter(h => h.sold);
     return list;
   });
 
@@ -105,14 +101,14 @@ export class InvestmentComponent implements OnInit {
       id: 'update-percent',
       label: 'Update %',
       variant: 'button',
-      visible: (row) => !this.isHoldingSold(row)
+      visible: (row) => !row.sold
     },
     {
       id: 'mark-sold',
       label: 'Mark Sold',
       variant: 'button',
       tone: 'success',
-      visible: (row) => !this.isHoldingSold(row)
+      visible: (row) => !row.sold
     },
     {
       id: 'edit',
@@ -180,20 +176,14 @@ export class InvestmentComponent implements OnInit {
     this.editingId.set(holding.id);
     this.formSubmitted.set(false);
     this.selectedCategoryTab.set(holding.categoryCode);
-    const pct = holding.percentChange ?? holding.currentPercentageChange ?? 0;
     this.formData = {
-      id: holding.id,
       assetName: holding.name,
       categoryCode: holding.categoryCode,
       buyingPrice: holding.buyingPrice,
       quantity: holding.quantity,
       unitPrice: holding.unitPrice,
       investmentDate: holding.investmentDate ? holding.investmentDate.split('T')[0] : this.getTodayDate(),
-      isSold: this.isHoldingSold(holding),
-      sellingPrice: holding.sellingPrice ?? null,
-      soldDate: holding.soldDate ? holding.soldDate.split('T')[0] : null,
-      percentChange: pct,
-      currentPercentageChange: pct,
+      percentChange: holding.percentChange,
       remarks: holding.remarks || '',
       tags: holding.tags || ''
     };
@@ -211,13 +201,6 @@ export class InvestmentComponent implements OnInit {
     this.formData.categoryCode = categoryCode;
   }
 
-  toggleSoldInForm(): void {
-    this.formData.isSold = !this.formData.isSold;
-    if (this.formData.isSold && !this.formData.soldDate) {
-      this.formData.soldDate = this.getTodayDate();
-    }
-  }
-
   saveInvestment(): void {
     this.formSubmitted.set(true);
 
@@ -225,23 +208,14 @@ export class InvestmentComponent implements OnInit {
       return;
     }
 
-    if (this.formData.isSold && (!this.formData.sellingPrice || this.formData.sellingPrice <= 0)) {
-      return;
-    }
-
     this.isSubmitting.set(true);
     const id = this.editingId();
-    const pct = this.formData.percentChange ?? this.formData.currentPercentageChange ?? 0;
     const payload: InvestmentDTO = {
       ...this.formData,
-      percentChange: pct,
-      currentPercentageChange: pct,
+      percentChange: this.formData.percentChange ?? 0,
       investmentDate: this.formData.investmentDate && !this.formData.investmentDate.includes('T')
         ? `${this.formData.investmentDate}T00:00:00`
-        : this.formData.investmentDate,
-      soldDate: this.formData.isSold && this.formData.soldDate && !this.formData.soldDate.includes('T')
-        ? `${this.formData.soldDate}T00:00:00`
-        : (this.formData.isSold ? this.formData.soldDate : null)
+        : this.formData.investmentDate
     };
 
     const action$ = id
@@ -316,7 +290,7 @@ export class InvestmentComponent implements OnInit {
   // Quick Action: Update % Change Dialog
   openUpdatePercentageModal(holding: InvestmentHolding): void {
     this.percentageHolding.set(holding);
-    this.percentageData = { percentage: holding.percentChange ?? holding.currentPercentageChange ?? 0 };
+    this.percentageData = { percentage: holding.percentChange };
     this.isUpdatePercentageOpen.set(true);
   }
 
@@ -431,11 +405,7 @@ export class InvestmentComponent implements OnInit {
       quantity: 1,
       unitPrice: 0,
       investmentDate: this.getTodayDate(),
-      isSold: false,
-      sellingPrice: null,
-      soldDate: null,
       percentChange: 0,
-      currentPercentageChange: 0,
       remarks: '',
       tags: ''
     };

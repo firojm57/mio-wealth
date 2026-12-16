@@ -57,7 +57,7 @@ public class AssetServiceImpl implements AssetService {
                         .domain("INVESTMENT")
                         .categoryCode(inv.getCategory() != null ? inv.getCategory().getCode() : "STOCKS")
                         .categoryName(inv.getCategory() != null ? inv.getCategory().getName() : "Investment")
-                        .amount(inv.getBuyingPrice())
+                        .amount(inv.currentValue())
                         .quantity(inv.getQuantity())
                         .unitPrice(inv.getUnitPrice())
                         .tags(inv.getTags())

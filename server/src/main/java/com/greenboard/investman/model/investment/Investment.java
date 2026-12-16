@@ -1,6 +1,7 @@
 package com.greenboard.investman.model.investment;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import com.greenboard.investman.model.category.FinancialCategory;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -74,11 +75,9 @@ public class Investment {
     @Column(name = "percent_change")
     private BigDecimal percentChange = BigDecimal.ZERO;
 
-    public BigDecimal getCurrentPercentageChange() {
-        return this.percentChange;
-    }
-
-    public void setCurrentPercentageChange(BigDecimal percentChange) {
-        this.percentChange = percentChange;
+    /** Cost x (1 + % change / 100), to the paisa. */
+    public BigDecimal currentValue() {
+        BigDecimal pct = percentChange != null ? percentChange : BigDecimal.ZERO;
+        return buyingPrice.multiply(BigDecimal.ONE.add(pct.movePointLeft(2))).setScale(2, RoundingMode.HALF_UP);
     }
 }

@@ -19,8 +19,8 @@ public class InvestmentSummaryVO {
     private BigDecimal unrealizedProfitLossPercentage;
     private BigDecimal realizedProfitLoss;
     private BigDecimal realizedProfitLossPercentage;
-    private BigDecimal profitLossPercentage;
-    private int assetClassesCount;
+    private BigDecimal totalReturn;
+    private BigDecimal totalReturnPercentage;
     private int totalHoldingsCount;
     private int activeHoldingsCount;
     private int soldHoldingsCount;

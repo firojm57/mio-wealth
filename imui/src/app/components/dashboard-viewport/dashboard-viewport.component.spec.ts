@@ -23,7 +23,7 @@ describe('DashboardViewportComponent', () => {
       : { totalAssets: 0, totalLiabilities: 0, netWorth: 0, equityRatio: 0, assetsByCategory: [] });
     http.expectOne('/api/v1/investments/summary').flush({
       totalInvested: 0, currentPortfolioValue: seeded ? 750000 : 0, unrealizedProfitLoss: 0, unrealizedProfitLossPercentage: 0,
-      realizedProfitLoss: 0, realizedProfitLossPercentage: 0, totalHoldingsCount: 0, activeHoldingsCount: 0, soldHoldingsCount: 0 });
+      realizedProfitLoss: 0, realizedProfitLossPercentage: 0, totalReturn: 0, totalReturnPercentage: 0, totalHoldingsCount: 0, activeHoldingsCount: 0, soldHoldingsCount: 0 });
     http.expectOne(r => r.url === '/api/v1/cash-flow/summary').flush({
       totalIncome: seeded ? 80000 : 0, totalExpense: seeded ? 50000 : 0, netCashFlow: seeded ? 30000 : 0, savingsRate: seeded ? 37.5 : 0,
       totalTransfer: 0, expenseByCategory: [] });

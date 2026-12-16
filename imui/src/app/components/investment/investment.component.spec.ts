@@ -1,10 +1,22 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { LOCALE_ID } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEnIn from '@angular/common/locales/en-IN';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { InvestmentComponent } from './investment.component';
 import { DashboardService } from '../../services/dashboard.service';
 import { InvestmentService } from '../../services/investment.service';
+import { InvestmentHolding } from '../../models/investment.model';
+
+registerLocaleData(localeEnIn);
+
+const holding = (over: Partial<InvestmentHolding>): InvestmentHolding => ({
+  id: '1', name: 'Stock', categoryCode: 'STOCKS', categoryName: 'Stocks', quantity: 1, unitPrice: 1000, buyingPrice: 1000,
+  percentChange: 0, investmentDate: '2026-09-01', sold: false, sellingPrice: null, soldDate: null,
+  currentValue: 1000, gain: 0, gainPercentage: 0, ...over
+});
 
 describe('InvestmentComponent', () => {
   let component: InvestmentComponent;
@@ -14,6 +26,7 @@ describe('InvestmentComponent', () => {
     await TestBed.configureTestingModule({
       imports: [InvestmentComponent, TranslateModule.forRoot()],
       providers: [
+        { provide: LOCALE_ID, useValue: 'en-IN' },
         DashboardService,
         InvestmentService,
         provideHttpClient(),
@@ -41,8 +54,8 @@ describe('InvestmentComponent', () => {
   it('should render table rows for each holding when present', async () => {
     const service = TestBed.inject(InvestmentService);
     service.holdings.set([
-      { id: '1', name: 'Stock 1', domain: 'INVESTMENT', categoryCode: 'STOCKS', categoryName: 'Stocks', buyingPrice: 1000, quantity: 1, unitPrice: 1000, investmentDate: '2026-09-01', isSold: false, currentValue: 1100, unrealizedProfitLoss: 100, currentPercentageChange: 10 },
-      { id: '2', name: 'Stock 2', domain: 'INVESTMENT', categoryCode: 'STOCKS', categoryName: 'Stocks', buyingPrice: 2000, quantity: 1, unitPrice: 2000, investmentDate: '2026-09-01', isSold: false, currentValue: 2200, unrealizedProfitLoss: 200, currentPercentageChange: 10 }
+      holding({ id: '1', name: 'Stock 1' }),
+      holding({ id: '2', name: 'Stock 2' })
     ]);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -52,7 +65,7 @@ describe('InvestmentComponent', () => {
 
   it('accepts and shows fractional units', async () => {
     TestBed.inject(InvestmentService).holdings.set([
-      { id: '1', name: 'Fund', domain: 'INVESTMENT', categoryCode: 'MUTUAL_FUNDS', categoryName: 'Mutual Funds', buyingPrice: 1234.5, quantity: 12.345, unitPrice: 100, investmentDate: '2026-09-01', isSold: false, currentValue: 1234.5, unrealizedProfitLoss: 0, currentPercentageChange: 0 }
+      holding({ buyingPrice: 1234.5, quantity: 12.345, unitPrice: 100, currentValue: 1234.5 })
     ]);
     component.isFormOpen.set(true);
     fixture.detectChanges();
@@ -73,8 +86,8 @@ describe('InvestmentComponent', () => {
       unrealizedProfitLossPercentage: 25.0,
       realizedProfitLoss: 1500,
       realizedProfitLossPercentage: 15.0,
-      profitLossPercentage: 25.0,
-      assetClassesCount: 2,
+      totalReturn: 4000,
+      totalReturnPercentage: 20.0,
       totalHoldingsCount: 5,
       activeHoldingsCount: 3,
       soldHoldingsCount: 2
@@ -108,8 +121,8 @@ describe('InvestmentComponent', () => {
       unrealizedProfitLossPercentage: -20.0,
       realizedProfitLoss: -500,
       realizedProfitLossPercentage: -5.0,
-      profitLossPercentage: -20.0,
-      assetClassesCount: 1,
+      totalReturn: -2500,
+      totalReturnPercentage: -16.67,
       totalHoldingsCount: 3,
       activeHoldingsCount: 2,
       soldHoldingsCount: 1
@@ -131,5 +144,34 @@ describe('InvestmentComponent', () => {
     expect(card4Text).toContain('Realized Profit / Loss');
     expect(card4Text).toContain('-5.00%');
     expect(card4Text).toContain('Deficit');
+  });
+
+  it('shows each row gain and the total return for a held and sold mix', async () => {
+    const service = TestBed.inject(InvestmentService);
+    service.holdings.set([
+      holding({ id: 'a', name: 'Held A', buyingPrice: 100000, percentChange: 10, currentValue: 110000, gain: 10000, gainPercentage: 10 }),
+      holding({ id: 'b', name: 'Sold B', buyingPrice: 50000, sold: true, sellingPrice: 60000, currentValue: null, gain: 10000, gainPercentage: 20 })
+    ]);
+    service.summary.set({
+      totalInvested: 100000, currentPortfolioValue: 110000, unrealizedProfitLoss: 10000, unrealizedProfitLossPercentage: 10,
+      realizedProfitLoss: 10000, realizedProfitLossPercentage: 20, totalReturn: 20000, totalReturnPercentage: 13.33,
+      totalHoldingsCount: 2, activeHoldingsCount: 1, soldHoldingsCount: 1
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const text = compiled.textContent ?? '';
+    expect(compiled.querySelector('[data-testid="total-return"]')?.textContent).toContain('+₹20,000 (+13.33%)');
+    expect(text).toContain('₹1,10,000');
+    expect(text).toContain('Sold: ₹60,000');
+    expect(text).toContain('(+20.0%)');
+  });
+
+  it('has no sold toggle in the edit form', async () => {
+    component.isFormOpen.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Asset Sold / Liquidated?');
   });
 });
