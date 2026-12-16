@@ -12,7 +12,7 @@ Spring Boot runs the shared Flyway migrations (`db/migration/shared`) during con
 
 ## Decisions
 
-1. **Reuse `migrateTenant` as is.** It already creates the schema, migrates it and throws on failure. Nothing new is needed per schema.
+1. **Reuse `migrateTenant`.** It already creates the schema, migrates it and throws on failure. Its Flyway locations become a constructor value (`app.tenant-migrations.locations`, default `classpath:db/migration/tenants`) so a test can add a broken script; production never sets it.
 2. **Extend `migrateAllTenants` to collect failures.** Keep the loop, but add each failed schema name to a list; after the loop, if the list is not empty, throw one `IllegalStateException("Tenant migration failed for N schema(s): a, b")`. Trying all schemas first means one start-up shows every broken schema, instead of fixing them one restart at a time. The per-schema `log.error` stays (with the stack trace, which `migrateTenant` already logs).
 3. **Run before the port opens.** Change `TenantMigrationStartupRunner` from `ApplicationRunner` to `SmartInitializingSingleton`: `afterSingletonsInstantiated()` runs after all beans (data source, repositories, Spring's own Flyway) are ready and before lifecycle beans such as the web server start. Delete its try/catch and the `@Order`. An exception there fails the context, so the JVM exits non-zero and the container restarts or the deploy stops. The class name stays to keep the diff small; its comment is corrected.
 4. **No readiness flag of our own.** Because migration finishes before the port opens, the health endpoint from `add-health-and-observability` never answers for a half-migrated app; nothing extra is needed there.

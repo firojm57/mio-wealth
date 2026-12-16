@@ -288,11 +288,11 @@ Database evolution is structured into shared and tenant-scoped migration paths:
 2. **Tenant Schema Migration**:
    - Path: `server/src/main/resources/db/migration/tenants/`
    - File: `V1__init_tenant_tables.sql`
-   - Executed programmatically by [`TenantProvisioningService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) whenever a new user registers an account.
+   - Executed programmatically by [`TenantProvisioningService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) when a user signs up, and for every existing tenant schema at start-up, before the web server opens. A failure in any schema stops start-up (see `high-level-architecture.md`, start-up order).
 3. **Safety & Integrity**:
    - Hibernate's `hbm2ddl.auto` is forced to `none` in `SchemaMultiTenantConnectionProvider`, so no setting or environment variable lets Hibernate change a schema at runtime. Flyway alone owns the schema.
    - Flyway validates applied migrations on every migrate, for the shared schema and each tenant schema. A changed applied migration stops that schema; nothing repairs it automatically.
-   - All migrations execute within transactional boundaries.
+   - All migrations execute within transactional boundaries. **Tenant migrations must be transactional**: no `CREATE INDEX CONCURRENTLY` or other statement PostgreSQL cannot run in a transaction, so a failed script leaves the schema at its previous version.
 4. **Schema change rule**:
    - Until the first release, every schema change edits the `CREATE` statements in the existing `V1` scripts. No `V2`, no `ALTER`.
    - Because `V1`'s checksum then changes, recreate your local database after pulling such a change (`docker compose down -v`, or drop and recreate `investmanDB`).

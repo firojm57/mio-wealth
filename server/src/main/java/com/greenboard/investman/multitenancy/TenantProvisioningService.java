@@ -6,9 +6,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.flywaydb.core.Flyway;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -16,6 +16,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,10 +27,13 @@ public class TenantProvisioningService {
 
     private final DataSource dataSource;
     private final UserRepository userRepository;
+    private final String[] locations;
 
-    public TenantProvisioningService(DataSource dataSource, @Lazy UserRepository userRepository) {
+    public TenantProvisioningService(DataSource dataSource, @Lazy UserRepository userRepository,
+                                     @Value("${app.tenant-migrations.locations:classpath:db/migration/tenants}") String[] locations) {
         this.dataSource = dataSource;
         this.userRepository = userRepository;
+        this.locations = locations;
     }
 
     public void provisionTenant(String schemaName) {
@@ -54,7 +58,7 @@ public class TenantProvisioningService {
             Flyway flyway = Flyway.configure()
                     .dataSource(dataSource)
                     .schemas(schemaName)
-                    .locations("classpath:db/migration/tenants")
+                    .locations(locations)
                     .baselineOnMigrate(false)
                     .load();
 
@@ -84,24 +88,22 @@ public class TenantProvisioningService {
         }
     }
 
+    /** Tries every registered schema, then throws once naming each one that failed. */
     public void migrateAllTenants() {
-        log.info("Verifying Flyway migrations for all registered tenant schemas...");
         List<String> tenantSchemas = userRepository.findAllTenantSchemas();
-        if (CollectionUtils.isEmpty(tenantSchemas)) {
-            log.info("No tenant schemas found to migrate.");
-            return;
-        }
-
+        List<String> failed = new ArrayList<>();
         for (String schema : tenantSchemas) {
-            if (StringUtils.isNotBlank(schema)) {
-                try {
-                    migrateTenant(schema.trim());
-                } catch (Exception e) {
-                    log.error("Failed to run migration for tenant schema '{}': {}", schema, e.getMessage());
-                }
+            try {
+                migrateTenant(schema);
+            } catch (RuntimeException e) {
+                failed.add(schema); // migrateTenant has logged the cause
             }
         }
-        log.info("Tenant schema migration check completed for {} schema(s).", tenantSchemas.size());
+        if (!failed.isEmpty()) {
+            throw new IllegalStateException("Tenant migration failed for %d schema(s): %s"
+                    .formatted(failed.size(), String.join(", ", failed)));
+        }
+        log.info("Tenant schemas are current ({} schema(s))", tenantSchemas.size());
     }
 
     public void initTenantProfile(String schemaName, String firstName, String middleName, String lastName, String email, String mobile) {

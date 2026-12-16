@@ -123,6 +123,7 @@ Mio Wealth implements **Schema-per-Tenant Multi-Tenancy** in PostgreSQL and Spri
    - Resolving against `"tenant_...", public` allows queries in tenant tables to seamlessly reference `public.financial_category` without cross-schema qualification overhead.
 4. **Automated Tenant Lifecycle & Provisioning**:
    - **User Registration**: [`TenantProvisioningService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) executes `CREATE SCHEMA IF NOT EXISTS "<schema>"` and programmatically runs Flyway migrations from `classpath:db/migration/tenants` on the new schema.
+   - **Start-up order**: Spring runs the shared migrations while it creates its beans. Then `TenantMigrationStartupRunner` (a `SmartInitializingSingleton`) migrates every registered tenant schema, before the web server opens its port, so no request ever reaches a half-migrated schema. If any schema fails, it tries the rest, then stops start-up with one error naming every failed schema (`Tenant migration failed for N schema(s): ...`); the process exits non-zero and the failed schema stays at its previous version. One broken schema stops the whole app on purpose: serving wrong numbers is worse than a short outage.
    - **Session Expiry & Re-Authentication**: The tenant schema assignment is permanent in `public.user_login`. When a user logs in after token expiration, the server issues a new JWT containing the existing tenant claim, connecting them immediately to their persistent schema.
 
 ---
