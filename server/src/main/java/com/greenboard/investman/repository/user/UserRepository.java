@@ -17,6 +17,12 @@ public interface UserRepository extends JpaRepository<User, String> {
 
     boolean existsByUserIdIgnoreCase(String userId);
 
+    Optional<User> findByEmailIgnoreCase(String email);
+
+    boolean existsByEmailIgnoreCase(String email);
+
+    Optional<User> findByResetTokenHash(String resetTokenHash);
+
     @Query("SELECT DISTINCT u.tenantSchema FROM User u WHERE u.tenantSchema IS NOT NULL")
     List<String> findAllTenantSchemas();
 }

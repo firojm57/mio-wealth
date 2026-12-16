@@ -19,6 +19,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.Optional;
 
@@ -65,7 +67,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     return;
                 }
 
-                // 3. Establish tenant context and Spring Security authentication
+                // 3. Refuse sessions that began before the last password change
+                Instant changedAt = userOpt.get().getPasswordChangedAt();
+                if (changedAt != null && tokenProvider.getIssuedAt(jwt).isBefore(changedAt.truncatedTo(ChronoUnit.SECONDS))) {
+                    sendUnauthorizedResponse(response, "Your password was changed. Please sign in again.");
+                    return;
+                }
+
+                // 4. Establish tenant context and Spring Security authentication
                 TenantContext.setTenantId(tenant);
                 log.debug("Authenticated user '{}' on tenant '{}' for [{} {}]",
                         username, tenant, request.getMethod(), request.getRequestURI());

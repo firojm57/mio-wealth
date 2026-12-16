@@ -241,3 +241,39 @@ sequenceDiagram
     AuthSvc->>UI: router.navigate(['/login'])
     Toast-->>User: Renders red alert banner on login screen
 ```
+
+---
+
+## 6. Forgotten Password Reset
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as User Browser
+    participant UI as Angular (forgot / reset pages)
+    participant API as AuthController
+    participant Svc as PasswordResetService
+    participant DB as public.user_login
+    participant Mail as SMTP (JavaMailSender)
+    participant Filter as JwtAuthenticationFilter
+
+    User->>UI: "Forgot password?" on Login, enters e-mail
+    UI->>API: POST /api/v1/auth/forgot-password {email}
+    API->>Svc: requestReset(email, ip)
+    Svc->>Svc: limits: 10/hour per IP (429), 3/hour per e-mail (silent)
+    Svc->>DB: find by lower(email)
+    alt account found
+        Svc->>DB: save SHA-256(secret), expires in 30 min
+        Svc-)Mail: link APP_BASE_URL/reset-password?token=secret (background)
+    end
+    API-->>UI: HTTP 202 (same either way)
+    User->>UI: Opens the link, chooses a new password
+    UI->>API: POST /api/v1/auth/reset-password {token, password}
+    API->>Svc: reset(token, password)
+    Svc->>DB: find by SHA-256(token), check expiry
+    Svc->>DB: new BCrypt hash, password_changed_at = now, clear link
+    Svc-)Mail: "password was changed" notice
+    API-->>UI: HTTP 204, UI goes to /login
+    Note over Filter: Later, another device calls the API with a token issued before the reset
+    Filter-->>User: HTTP 401 "Your password was changed. Please sign in again."
+```

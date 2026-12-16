@@ -60,6 +60,9 @@ import { ToastService } from '../../services/toast.service';
             @if (formSubmitted() && !password) {
               <p class="text-[11px] font-medium text-feedback-danger mt-1">Password is required</p>
             }
+            <a routerLink="/forgot-password" class="inline-block mt-2 text-xs font-semibold text-accent-secondary hover:underline">
+              Forgot password?
+            </a>
           </div>
 
           <button

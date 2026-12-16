@@ -6,6 +6,9 @@ spring:
     password: root
 
 app:
+  base-url: http://localhost:4200
+  mail:
+    log-reset-links: true
   jwt:
     secret: local-dev-only-jwt-secret-not-for-production-use-0001
 

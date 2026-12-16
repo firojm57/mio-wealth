@@ -27,6 +27,14 @@ spring:
       hibernate:
         format_sql: true
 
+  # Mail is on only when SPRING_MAIL_HOST is set (with SPRING_MAIL_PORT, SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD)
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+
   flyway:
     enabled: ${SPRING_FLYWAY_ENABLED:true}
     baseline-on-migrate: true
@@ -39,6 +47,10 @@ springdoc:
     enabled: ${API_DOCS_ENABLED:false}
 
 app:
+  # Public address of the app, used in e-mailed links, e.g. https://miowealth.in
+  base-url: ${APP_BASE_URL:}
+  mail:
+    from: ${MAIL_FROM:}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
   jwt:

@@ -14,14 +14,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Counts sign-in and sign-up attempts per key ({@code user:<id>}, {@code ip-login:<addr>}, ...) in memory.
- * Once a key has {@code max} attempts within 15 minutes it is blocked for 15 minutes from the last of them.
+ * Counts sign-in, sign-up and reset attempts per key ({@code user:<id>}, {@code ip-login:<addr>}, ...) in memory.
+ * Once a key has {@code max} attempts within its window it is blocked for one window from the last of them.
  * Counters are per server instance and reset on restart, which is fine while one instance runs.
  */
 @Component
 public class LoginAttemptLimiter {
 
-    static final Duration WINDOW = Duration.ofMinutes(15);
+    public static final Duration FIFTEEN_MINUTES = Duration.ofMinutes(15);
 
     private final Map<String, Deque<Instant>> attempts = new ConcurrentHashMap<>();
     private final Clock clock;
@@ -35,26 +35,38 @@ public class LoginAttemptLimiter {
     }
 
     /** Answers 429 with {@code Retry-After} while the key is blocked. */
-    public void check(String key, int max) {
-        Deque<Instant> times = attempts.get(key);
-        if (times == null) {
-            return;
-        }
-        Instant now = clock.instant();
-        synchronized (times) {
-            if (times.size() >= max && now.isBefore(times.peekLast().plus(WINDOW))) {
-                throw new TooManyAttemptsException(Duration.between(now, times.peekLast().plus(WINDOW)));
-            }
-            prune(times, now);
+    public void check(String key, int max, Duration window) {
+        Duration wait = waitFor(key, max, window);
+        if (!wait.isZero()) {
+            throw new TooManyAttemptsException(wait);
         }
     }
 
-    public void record(String key) {
+    public boolean isBlocked(String key, int max, Duration window) {
+        return !waitFor(key, max, window).isZero();
+    }
+
+    public void record(String key, Duration window) {
         Instant now = clock.instant();
         Deque<Instant> times = attempts.computeIfAbsent(key, k -> new ArrayDeque<>());
         synchronized (times) {
-            prune(times, now);
+            prune(times, now, window);
             times.addLast(now);
+        }
+    }
+
+    private Duration waitFor(String key, int max, Duration window) {
+        Deque<Instant> times = attempts.get(key);
+        if (times == null) {
+            return Duration.ZERO;
+        }
+        Instant now = clock.instant();
+        synchronized (times) {
+            if (times.size() >= max && now.isBefore(times.peekLast().plus(window))) {
+                return Duration.between(now, times.peekLast().plus(window));
+            }
+            prune(times, now, window);
+            return Duration.ZERO;
         }
     }
 
@@ -62,8 +74,8 @@ public class LoginAttemptLimiter {
         attempts.remove(key);
     }
 
-    private static void prune(Deque<Instant> times, Instant now) {
-        while (!times.isEmpty() && !times.peekFirst().plus(WINDOW).isAfter(now)) {
+    private static void prune(Deque<Instant> times, Instant now, Duration window) {
+        while (!times.isEmpty() && !times.peekFirst().plus(window).isAfter(now)) {
             times.removeFirst();
         }
     }

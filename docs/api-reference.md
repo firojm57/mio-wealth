@@ -47,7 +47,7 @@ Creates the user's own tenant schema (Flyway), seeds the profile, then saves the
   }
   ```
 * **HTTP 400 Bad Request**: a rule fails, e.g. `"password: must be 8 to 72 characters"`.
-* **HTTP 409 Conflict**: `"That user ID is already taken."` (letter case ignored).
+* **HTTP 409 Conflict**: `"That user ID is already taken."` or `"That e-mail is already used by another account."` (letter case ignored for both).
 * **HTTP 429 Too Many Requests**: more than 5 sign-ups from one IP address in 15 minutes; see `Retry-After`.
 
 ---
@@ -87,6 +87,18 @@ Validates user credentials against `public.user_login` and returns a signed 24-h
   ```
 * **HTTP 401 Unauthorized**: `"Invalid user ID or password."`, the same for an unknown user ID. The user ID is matched ignoring letter case.
 * **HTTP 429 Too Many Requests**: 5 failed sign-ins for one user ID, or 20 sign-ins from one IP address, within 15 minutes; blocked for 15 minutes even with the right password. See `Retry-After`.
+
+### 1.3 Request a Password Reset
+* **Endpoint**: `POST /api/v1/auth/forgot-password` (public)
+* **Body**: `{"email": "alex.smith@example.com"}` (required, valid e-mail, up to 150 characters)
+* **HTTP 202 Accepted**, no body, whether or not an account uses the e-mail. A known e-mail gets a link that works once, for 30 minutes; a new request replaces the previous link. More than 3 requests for one e-mail in an hour send nothing.
+* **HTTP 400**: invalid e-mail. **HTTP 429**: more than 10 requests from one IP address in an hour; see `Retry-After`.
+
+### 1.4 Reset the Password
+* **Endpoint**: `POST /api/v1/auth/reset-password` (public)
+* **Body**: `{"token": "<from the link>", "password": "N3w!Password"}`; the password follows the sign-up rules (8 to 72 characters, not the user ID).
+* **HTTP 204 No Content**: password changed; every token issued before now answers 401 `"Your password was changed. Please sign in again."`.
+* **HTTP 400**: `"This link is invalid or has expired."` for a wrong, used or expired token, or a field message for a bad password.
 
 ---
 

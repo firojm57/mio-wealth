@@ -64,8 +64,8 @@ class AuthIntegrationTest extends ApiIntegrationTest {
 
     private ResultActions register(String userId, String password) throws Exception {
         return mockMvc.perform(auth("/api/v1/auth/register", """
-                {"userId":"%s","password":"%s","firstName":"Test","lastName":"User","email":"t@example.com"}
-                """.formatted(userId, password)));
+                {"userId":"%s","password":"%s","firstName":"Test","lastName":"User","email":"%s@example.com"}
+                """.formatted(userId, password, UUID.randomUUID())));
     }
 
     private ResultActions login(String userId, String password) throws Exception {

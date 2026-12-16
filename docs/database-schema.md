@@ -12,11 +12,14 @@ Mio Wealth uses an enterprise **Schema-per-Tenant** architecture in PostgreSQL. 
 erDiagram
     %% Master Public Schema
     public_user_login {
-        varchar(36) user_id PK "UUID v4 Primary Key"
-        varchar(100) username UK "Unique Account Username"
+        varchar(36) id PK "UUID v4 Primary Key"
+        varchar(100) user_id UK "Sign-in ID, unique ignoring case"
         varchar(255) password "BCrypt Encrypted Hash"
         varchar(64) tenant_schema UK "Dedicated Schema Name (tenant_<uuid>)"
-        varchar(50) role "Security Role (ROLE_USER)"
+        varchar(150) email UK "Unique ignoring case"
+        timestamptz password_changed_at "Tokens issued before this are refused"
+        char(64) reset_token_hash UK "SHA-256 of the open reset link's secret"
+        timestamptz reset_token_expires_at "Reset link expiry"
         timestamp created_at "Account Creation Timestamp"
     }
 
@@ -139,11 +142,14 @@ Represents authentication credentials and tenant routing assignments.
 
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `user_id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `username` | `VARCHAR(100)` | `NOT NULL` | `UNIQUE` | Unique account login username. |
+| `id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
+| `user_id` | `VARCHAR(100)` | `NOT NULL` | `UNIQUE`, unique on `lower(user_id)` | Sign-in ID, stored as typed. |
 | `password` | `VARCHAR(255)` | `NOT NULL` | — | BCrypt-hashed password string. |
 | `tenant_schema` | `VARCHAR(64)` | `NOT NULL` | `UNIQUE` | Assigned schema name (e.g., `tenant_<uuid>`). |
-| `role` | `VARCHAR(50)` | `NOT NULL` | `DEFAULT 'ROLE_USER'` | User authorization role. |
+| `email` | `VARCHAR(150)` | `NOT NULL` | unique on `lower(email)` | Address for password reset links. |
+| `password_changed_at` | `TIMESTAMPTZ` | — | — | Last password reset; tokens issued before it are refused. |
+| `reset_token_hash` | `CHAR(64)` | — | `UNIQUE` | SHA-256 hex of the one open reset link's secret; never the secret. |
+| `reset_token_expires_at` | `TIMESTAMPTZ` | — | — | When that link stops working (30 minutes). |
 | `created_at` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Account registration timestamp. |
 
 ---

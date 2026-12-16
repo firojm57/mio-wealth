@@ -24,6 +24,8 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Locale;
 import java.util.UUID;
 
+import static com.greenboard.investman.security.LoginAttemptLimiter.FIFTEEN_MINUTES;
+
 @Service
 public class AuthServiceImpl implements AuthService {
 
@@ -34,6 +36,7 @@ public class AuthServiceImpl implements AuthService {
     static final int MAX_SIGN_UPS_PER_IP = 5;
     private static final String BAD_CREDENTIALS = "Invalid user ID or password.";
     private static final String TAKEN = "That user ID is already taken.";
+    private static final String EMAIL_TAKEN = "That e-mail is already used by another account.";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -57,14 +60,14 @@ public class AuthServiceImpl implements AuthService {
     public AuthResponseVO login(AuthRequestVO request, String clientIp) {
         String userKey = "user:" + request.getUserId().toLowerCase(Locale.ROOT);
         String ipKey = "ip-login:" + clientIp;
-        limiter.check(ipKey, MAX_SIGN_INS_PER_IP);
-        limiter.check(userKey, MAX_FAILED_SIGN_INS_PER_USER);
-        limiter.record(ipKey);
+        limiter.check(ipKey, MAX_SIGN_INS_PER_IP, FIFTEEN_MINUTES);
+        limiter.check(userKey, MAX_FAILED_SIGN_INS_PER_USER, FIFTEEN_MINUTES);
+        limiter.record(ipKey, FIFTEEN_MINUTES);
 
         User user = userRepository.findByUserIdIgnoreCase(request.getUserId())
                 .filter(u -> passwordEncoder.matches(request.getPassword(), u.getPassword()))
                 .orElseThrow(() -> {
-                    limiter.record(userKey);
+                    limiter.record(userKey, FIFTEEN_MINUTES);
                     return new BadCredentialsException(BAD_CREDENTIALS);
                 });
         limiter.clear(userKey);
@@ -87,14 +90,15 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public StatusVO register(UserRegisterVO request, String clientIp) {
         String ipKey = "ip-register:" + clientIp;
-        limiter.check(ipKey, MAX_SIGN_UPS_PER_IP);
-        limiter.record(ipKey);
+        limiter.check(ipKey, MAX_SIGN_UPS_PER_IP, FIFTEEN_MINUTES);
+        limiter.record(ipKey, FIFTEEN_MINUTES);
 
-        if (request.getPassword().equalsIgnoreCase(request.getUserId())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "password: must not be the same as the user ID");
-        }
+        requireNotUserId(request.getPassword(), request.getUserId());
         if (userRepository.existsByUserIdIgnoreCase(request.getUserId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, TAKEN);
+        }
+        if (userRepository.existsByEmailIgnoreCase(request.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, EMAIL_TAKEN);
         }
 
         String tenantSchema = "tenant_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
@@ -102,11 +106,12 @@ public class AuthServiceImpl implements AuthService {
             tenantProvisioningService.provisionTenant(tenantSchema);
             tenantProvisioningService.initTenantProfile(tenantSchema, request.getFirstName(), request.getMiddleName(),
                     request.getLastName(), request.getEmail(), request.getMobile());
-            userRepository.save(new User(request.getUserId(), passwordEncoder.encode(request.getPassword()), tenantSchema));
+            userRepository.save(new User(request.getUserId(), passwordEncoder.encode(request.getPassword()), tenantSchema,
+                    request.getEmail()));
         } catch (RuntimeException e) {
             tenantProvisioningService.dropTenant(tenantSchema);
             if (e instanceof DataIntegrityViolationException) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, TAKEN);
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "That user ID or e-mail is already used.");
             }
             throw e;
         }
@@ -115,5 +120,12 @@ public class AuthServiceImpl implements AuthService {
         StatusVO status = new StatusVO();
         status.setStatus(APIConstants.LOGIN_STATUS_SUCCESS);
         return status;
+    }
+
+    /** Sign-up rule shared with password reset. */
+    public static void requireNotUserId(String password, String userId) {
+        if (password.equalsIgnoreCase(userId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "password: must not be the same as the user ID");
+        }
     }
 }

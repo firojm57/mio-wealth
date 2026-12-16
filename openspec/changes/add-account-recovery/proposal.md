@@ -29,7 +29,7 @@ There is no way back into an account after a forgotten password (audit 3.4). For
 
 ## Impact
 
-- Shared `V1` script edited: `user_login.email` (NOT NULL, unique on `lower(email)`), `user_login.password_changed_at`, new table `password_reset_token`. Local databases are recreated.
+- Shared `V1` script edited: `user_login.email` (NOT NULL, unique on `lower(email)`), `user_login.password_changed_at`, and `user_login.reset_token_hash` / `reset_token_expires_at` for the one open reset link. Local databases are recreated.
 - Server: `User` entity, `AuthServiceImpl` (store e-mail at sign-up), `AuthController` (two endpoints), new `PasswordResetService`, `JwtAuthenticationFilter` (refuse tokens issued before `password_changed_at`), `JwtTokenProvider` (read issued-at), `pom.xml` (`spring-boot-starter-mail`), `application.yml` (mail and `APP_BASE_URL`), `.env.example`.
 - UI: login link, `forgot-password` and `reset-password` pages (public routes).
 - Docs: `docs/security-architecture.md`, `docs/sequence-diagrams.md` (reset flow), `docs/api-reference.md`.

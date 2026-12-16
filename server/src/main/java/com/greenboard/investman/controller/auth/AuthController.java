@@ -1,8 +1,11 @@
 package com.greenboard.investman.controller.auth;
 
 import com.greenboard.investman.service.auth.AuthService;
+import com.greenboard.investman.service.auth.PasswordResetService;
 import com.greenboard.investman.vo.auth.AuthRequestVO;
 import com.greenboard.investman.vo.auth.AuthResponseVO;
+import com.greenboard.investman.vo.auth.ForgotPasswordRequestVO;
+import com.greenboard.investman.vo.auth.ResetPasswordRequestVO;
 import com.greenboard.investman.vo.auth.UserRegisterVO;
 import com.greenboard.investman.vo.common.StatusVO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,9 +31,11 @@ public class AuthController {
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, PasswordResetService passwordResetService) {
         this.authService = authService;
+        this.passwordResetService = passwordResetService;
     }
 
     @PostMapping("/login")
@@ -56,5 +61,28 @@ public class AuthController {
     public ResponseEntity<StatusVO> register(@Valid @RequestBody UserRegisterVO request, HttpServletRequest http) {
         log.info("Processing registration request for user '{}'", request.getUserId());
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request, http.getRemoteAddr()));
+    }
+
+    @PostMapping("/forgot-password")
+    @Operation(summary = "Request a password reset", description = "E-mails a 30-minute, single-use reset link if an account uses this e-mail. The answer is the same either way.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "202", description = "Accepted; a link is sent only if the e-mail is known"),
+            @ApiResponse(responseCode = "400", description = "Validation failure"),
+            @ApiResponse(responseCode = "429", description = "Too many requests from this address; see Retry-After")
+    })
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequestVO request, HttpServletRequest http) {
+        passwordResetService.requestReset(request.email(), http.getRemoteAddr());
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/reset-password")
+    @Operation(summary = "Reset the password", description = "Sets a new password with the token from the reset link and ends every earlier session.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Password changed"),
+            @ApiResponse(responseCode = "400", description = "Invalid or expired link, or the password breaks the sign-up rules")
+    })
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequestVO request) {
+        passwordResetService.reset(request.token(), request.password());
+        return ResponseEntity.noContent().build();
     }
 }

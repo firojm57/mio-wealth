@@ -60,6 +60,13 @@ class AuthServiceTest {
     }
 
     @Test
+    void emailUsedByAnotherAccountIs409() {
+        when(userRepository.existsByEmailIgnoreCase("f@example.com")).thenReturn(true);
+        assertStatus(() -> service.register(signUp("firoj", "Str0ng!Passw0rd"), "1.1.1.1"), HttpStatus.CONFLICT);
+        verify(tenants, never()).provisionTenant(anyString());
+    }
+
+    @Test
     void failedProfileSetupLeavesNoLoginAndNoSchema() {
         doThrow(new IllegalStateException("insert failed")).when(tenants)
                 .initTenantProfile(anyString(), any(), any(), any(), any(), any());
@@ -79,7 +86,7 @@ class AuthServiceTest {
 
     @Test
     void sixthTryAfterFiveWrongPasswordsIsRefusedEvenIfRight() {
-        User user = new User("Firoj", ENCODER.encode("Str0ng!Passw0rd"), "tenant_x");
+        User user = new User("Firoj", ENCODER.encode("Str0ng!Passw0rd"), "tenant_x", "firoj@example.com");
         when(userRepository.findByUserIdIgnoreCase(anyString())).thenReturn(Optional.of(user));
         for (int i = 0; i < 5; i++) {
             assertThatThrownBy(() -> service.login(signIn("firoj", "wrong-password"), "1.1.1." + Math.random()))
@@ -98,7 +105,7 @@ class AuthServiceTest {
     @Test
     void signInIgnoresCaseAndKeepsTheStoredId() {
         when(userRepository.findByUserIdIgnoreCase("firoj"))
-                .thenReturn(Optional.of(new User("Firoj", ENCODER.encode("Str0ng!Passw0rd"), "tenant_x")));
+                .thenReturn(Optional.of(new User("Firoj", ENCODER.encode("Str0ng!Passw0rd"), "tenant_x", "firoj@example.com")));
         when(jwtTokenProvider.generateToken("Firoj", "tenant_x")).thenReturn("token");
         assertThat(service.login(signIn("firoj", "Str0ng!Passw0rd"), "1.1.1.1").getUserId()).isEqualTo("Firoj");
     }

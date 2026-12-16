@@ -50,5 +50,5 @@ Each account's e-mail SHALL be stored with the login, unique regardless of lette
 The server SHALL store only a hash of each reset link's secret, never the secret itself, and SHALL NOT log the link outside the local development profile.
 
 #### Scenario: Database read
-- **WHEN** someone reads the reset token table
+- **WHEN** someone reads the stored reset data in `user_login`
 - **THEN** they cannot build a working reset link from it
