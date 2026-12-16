@@ -187,8 +187,8 @@ graph TB
         end
     end
 
-    UserBrowser -->|Port 8080:8080| App
-    DBTool -->|Port 5432:5432| DB
+    UserBrowser -->|127.0.0.1:8080| App
+    DBTool -->|127.0.0.1:5432| DB
     App -->|Depends on DB healthy<br/>jdbc:postgresql://postgres:5432/investmanDB| DB
     DB --- PersistVol
 ```
@@ -198,6 +198,15 @@ graph TB
 * **Service Dependency Healthcheck**: The application container (`mio-wealth-app`) uses `depends_on: postgres: condition: service_healthy` ensuring Spring Boot only attempts database initialization after PostgreSQL is verified ready via `pg_isready`.
 * **Data Durability**: Relational state is stored in the external volume `postgres_data`, surviving container teardown, rebuilds, and upgrades.
 * **App Healthcheck**: the image's `HEALTHCHECK` calls `/actuator/health/readiness` every 30 s (60 s start period), so `docker compose ps` shows the app as unhealthy when it cannot serve, for example when the database is gone.
+
+### Production layout
+`docker-compose.prod.yml` sits on top of `docker-compose.yml` (on the server, `COMPOSE_FILE` in `.env` names both):
+* **Caddy** (`deploy/Caddyfile`) is the only service with published ports (80 and 443). It gets and renews the Let's Encrypt certificate for `DOMAIN`, redirects HTTP to HTTPS and replaces any `X-Forwarded-For` a client sends.
+* **App and PostgreSQL publish no ports** (`ports: !reset []`); they are reachable only on `mio-wealth-net`. The development file publishes them on `127.0.0.1` only.
+* **Forwarded headers:** the app runs with `server.forward-headers-strategy: framework`, so it sees HTTPS (and Spring Security sends HSTS) and the real client IP used by the sign-in limits. This is safe only because the app's port is reachable from Caddy alone.
+* **Content-Security-Policy:** `SecurityConfiguration` sends `script-src 'self'` and `frame-ancestors 'none'` on every response; the production Angular build turns off critical-CSS inlining because its inline `onload` handler would be blocked.
+* **Logs:** every container rotates its logs (`json-file`, 10 MB, 5 files).
+* **Backups:** `deploy/backup.sh` (daily from cron and before each release) dumps the whole database, keeps 14 days on the server and copies each dump off the server with `rclone`; `deploy/restore.sh` puts one back. Steps are in the [deployment guide](deployment.md).
 
 ### Operations: health, request IDs and logs
 * **Health:** Spring Boot Actuator exposes only `GET /actuator/health`, `/actuator/health/liveness` and `/actuator/health/readiness`, without a sign-in and with status only (`show-details: never`). Readiness includes the database, so it answers 503 DOWN when PostgreSQL is unreachable; liveness stays UP. Mail is left out of health so a mail outage cannot take the app out of service. Every other Actuator endpoint answers 404.

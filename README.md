@@ -37,6 +37,7 @@ The complete architectural specifications, database schema, security filters, an
 | [**5. REST API Reference**](docs/api-reference.md) | Specification | Complete API catalog for independent endpoints (`/categories`, `/balance/summary`, `/balance/assets`, `/balance/liabilities`, `/investments` full CRUD), payloads, validation rules, and status codes. |
 | [**6. Sequence Diagrams**](docs/sequence-diagrams.md) | Workflows | Step-by-step Mermaid sequence flows for registration & tenant provisioning, login, dynamic schema connection routing, investment CRUD, and session expiration. |
 | [**7. API URL Design & Swagger Guide**](docs/api-design-and-swagger.md) | Standards & Tooling | REST URL conventions, View vs Data routing architecture, and how to generate interactive Swagger UI & OpenAPI 3 specs. |
+| [**8. Production Deployment**](docs/deployment.md) | Operations | Choosing a server in India, server set-up, HTTPS with Caddy, backups and restore, releases and rollback. |
 
 ---
 
@@ -95,7 +96,9 @@ docker compose up -d --build
 ```
 `docker compose` refuses to start while either value is missing.
 * **Application URL**: `http://localhost:8080`
-* **PostgreSQL Port**: `localhost:5432`
+* **PostgreSQL Port**: `localhost:5432` (both ports are published on `127.0.0.1` only)
+
+For a real server (HTTPS through Caddy, nothing else reachable from outside, daily off-host backups, releases and rollback), follow the [production deployment guide](docs/deployment.md).
 
 ### 2. Standalone Fat JAR Execution
 ```bash

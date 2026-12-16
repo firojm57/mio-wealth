@@ -118,7 +118,7 @@ Passwords stored in `public.user_login.password` are protected using **BCrypt** 
 | One IP address, reset request | 10 per hour | every attempt |
 | One e-mail, reset request | 3 per hour | every attempt; past the limit the request still answers 202 but sends nothing |
 
-Once a key reaches its limit it is blocked for one window from the last attempt; a blocked request answers **429** with `Retry-After` (seconds) and `"Too many attempts. Please try again in N minutes."`, even when the password is right. Counters live in memory, per server instance, and reset on restart; that is enough while one instance runs. Behind the reverse proxy the client IP comes from the forwarded headers (see `setup-production-deployment`).
+Once a key reaches its limit it is blocked for one window from the last attempt; a blocked request answers **429** with `Retry-After` (seconds) and `"Too many attempts. Please try again in N minutes."`, even when the password is right. Counters live in memory, per server instance, and reset on restart; that is enough while one instance runs. Behind Caddy the client IP comes from the forwarded headers (`server.forward-headers-strategy: framework`); Caddy replaces any `X-Forwarded-For` a client sends, and the app port is never published in production, so the IP cannot be faked (see the [deployment guide](deployment.md)).
 
 ### All-or-nothing registration
 `register` creates the tenant schema, runs its migrations and seeds the profile first, and saves the `user_login` row last. If any step fails it drops the new schema (`TenantProvisioningService.dropTenant`) and returns the error, so no half-made account remains and the same user ID can sign up again.
@@ -143,6 +143,10 @@ Externalized via the `CORS_ALLOWED_ORIGINS` environment variable (default: `http
 ### CSRF Strategy:
 Cross-Site Request Forgery (CSRF) protection is **explicitly disabled** (`csrf(AbstractHttpConfigurer::disable)`).
 * **Rationale**: CSRF attacks rely on browser ambient credentials (automatic cookie submission). Because Mio Wealth uses stateless Bearer tokens stored in client `sessionStorage` and sent via the `Authorization` header, the browser does not transmit authentication state implicitly, making classic CSRF vectors inapplicable.
+
+### Response headers
+* **HTTPS and HSTS:** in production Caddy serves HTTPS only and redirects HTTP. Spring Security sends `Strict-Transport-Security` on requests it sees as HTTPS, which behind Caddy is every request.
+* **Content-Security-Policy:** every response carries `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`. Scripts load only from the app's own origin, so an injected inline script does not run while the sign-in token lives in the browser; styles allow inline because Angular component styles are inline.
 
 ---
 

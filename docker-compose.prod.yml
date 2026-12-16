@@ -1,0 +1,43 @@
+# Production: Caddy is the only service with published ports.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# The app port must never be published here: the app trusts forwarded headers from whoever reaches it.
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  postgres:
+    <<: *logging
+    ports: !reset []
+
+  app:
+    <<: *logging
+    ports: !reset []
+
+  caddy:
+    <<: *logging
+    image: caddy:2-alpine
+    container_name: mio-wealth-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN is required, e.g. miowealth.in}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - mio-wealth-net
+
+volumes:
+  caddy_data:
+  caddy_config:

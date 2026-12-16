@@ -26,6 +26,10 @@ import java.util.Collections;
 @EnableWebSecurity
 public class SecurityConfiguration {
 
+    // Scripts only from our own origin; Angular component styles are inline, so styles allow 'unsafe-inline'.
+    static final String CONTENT_SECURITY_POLICY = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            + "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final String allowedOrigins;
 
@@ -46,6 +50,7 @@ public class SecurityConfiguration {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(AbstractHttpConfigurer::disable)
+            .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY)))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint((request, response, authException) -> {

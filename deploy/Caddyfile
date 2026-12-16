@@ -1,0 +1,6 @@
+# Caddy gets and renews the certificate for $DOMAIN and redirects HTTP to HTTPS by itself.
+# It replaces any X-Forwarded-For a client sends, so the app sees the real client IP.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8080
+}
