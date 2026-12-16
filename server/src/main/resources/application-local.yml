@@ -9,4 +9,10 @@ app:
   jwt:
     secret: local-dev-only-jwt-secret-not-for-production-use-0001
 
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
 LOG_LEVEL: DEBUG

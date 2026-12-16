@@ -81,7 +81,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ErrorResponseVO> handleStatus(ResponseStatusException ex, HttpServletRequest request) {
-        return build(HttpStatus.valueOf(ex.getStatusCode().value()), ex.getReason(), request);
+        ResponseEntity<ErrorResponseVO> response = build(HttpStatus.valueOf(ex.getStatusCode().value()), ex.getReason(), request);
+        return ResponseEntity.status(response.getStatusCode()).headers(ex.getHeaders()).body(response.getBody());
     }
 
     @ExceptionHandler(Exception.class)

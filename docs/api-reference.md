@@ -7,7 +7,7 @@ This document provides the authoritative API specification for all REST endpoint
 ## 1. Authentication Endpoints
 
 ### 1.1 User Self-Registration
-Creates a master login account, assigns a cryptographically unique tenant schema, provisions the isolated schema using Flyway, and seeds the tenant profile.
+Creates the user's own tenant schema (Flyway), seeds the profile, then saves the login. If any step fails the schema is dropped, so no half-made account remains.
 
 * **Method**: `POST`
 * **Path**: `/api/v1/auth/register`
@@ -18,7 +18,7 @@ Creates a master login account, assigns a cryptographically unique tenant schema
 #### Request Body ([`UserRegisterVO`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/vo/auth/UserRegisterVO.java)):
 ```json
 {
-  "username": "alex_smith",
+  "userId": "alex_smith",
   "password": "SecurePassword123!",
   "firstName": "Alex",
   "middleName": "J",
@@ -30,13 +30,13 @@ Creates a master login account, assigns a cryptographically unique tenant schema
 
 | Field | Type | Required | Validation Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `username` | `String` | Yes | `@NotBlank` | Unique account login username. |
-| `password` | `String` | Yes | `@NotBlank`, min 6 chars | Raw password to be BCrypt encrypted. |
-| `firstName` | `String` | Yes | `@NotBlank` | Investor's given name. |
-| `middleName`| `String` | No | Optional | Investor's middle name. |
-| `lastName` | `String` | Yes | `@NotBlank` | Investor's surname. |
-| `email` | `String` | Yes | `@NotBlank`, `@Email` | Valid email address. |
-| `mobile` | `String` | No | Optional | Telephone number. |
+| `userId` | `String` | Yes | 4 to 30 letters, digits, `.`, `_`, `-` | Login ID; unique whatever the letter case. |
+| `password` | `String` | Yes | 8 to 72 characters, not the same as `userId` | Stored as a BCrypt hash; never trimmed. |
+| `firstName` | `String` | Yes | up to 100 characters | Given name. |
+| `middleName`| `String` | No | up to 100 characters | Middle name. |
+| `lastName` | `String` | Yes | up to 100 characters | Surname. |
+| `email` | `String` | Yes | valid e-mail, up to 150 characters | E-mail address. |
+| `mobile` | `String` | No | up to 30 characters | Phone number. |
 
 #### Responses:
 * **HTTP 201 Created**:
@@ -46,16 +46,9 @@ Creates a master login account, assigns a cryptographically unique tenant schema
     "message": null
   }
   ```
-* **HTTP 400 Bad Request**:
-  ```json
-  {
-    "timestamp": "2026-09-20T10:00:00",
-    "status": 400,
-    "error": "Bad Request",
-    "message": "Username already exists.",
-    "path": "/api/v1/auth/register"
-  }
-  ```
+* **HTTP 400 Bad Request**: a rule fails, e.g. `"password: must be 8 to 72 characters"`.
+* **HTTP 409 Conflict**: `"That user ID is already taken."` (letter case ignored).
+* **HTTP 429 Too Many Requests**: more than 5 sign-ups from one IP address in 15 minutes; see `Retry-After`.
 
 ---
 
@@ -71,7 +64,7 @@ Validates user credentials against `public.user_login` and returns a signed 24-h
 #### Request Body ([`AuthRequestVO`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/vo/auth/AuthRequestVO.java)):
 ```json
 {
-  "username": "alex_smith",
+  "userId": "alex_smith",
   "password": "SecurePassword123!"
 }
 ```
@@ -92,7 +85,8 @@ Validates user credentials against `public.user_login` and returns a signed 24-h
     }
   }
   ```
-* **HTTP 401 Unauthorized**: Invalid credentials.
+* **HTTP 401 Unauthorized**: `"Invalid user ID or password."`, the same for an unknown user ID. The user ID is matched ignoring letter case.
+* **HTTP 429 Too Many Requests**: 5 failed sign-ins for one user ID, or 20 sign-ins from one IP address, within 15 minutes; blocked for 15 minutes even with the right password. See `Retry-After`.
 
 ---
 

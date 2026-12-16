@@ -92,7 +92,8 @@ Declared inside [`SecurityConfiguration.java`](../server/src/main/java/com/green
 | :--- | :--- | :--- | :--- |
 | `/api/v1/auth/**` | `POST` | `permitAll()` | Public self-registration (`/register`) and sign in (`/login`). |
 | `/api/**` | Any | `authenticated()` | Every other API call needs a valid token. User data lives only under `/api`. |
-| Any other request | `GET` | `permitAll()` | The app shell (`index.html` for any path without a file extension), static files and `robots.txt`. None of these carry user data. |
+| Any other request | `GET` | `permitAll()` | The app shell (`index.html` for paths of up to three segments with no file extension), static files and `robots.txt`. None of these carry user data. |
+| `/v3/api-docs`, `/swagger-ui.html` | `GET` | off by default | Served only when `API_DOCS_ENABLED=true`; the `local` profile turns them on. Otherwise they answer 404. Keep them off in production. |
 
 ---
 
@@ -101,6 +102,23 @@ Declared inside [`SecurityConfiguration.java`](../server/src/main/java/com/green
 Passwords stored in `public.user_login.password` are protected using **BCrypt** with an adaptive work factor (cost 10).
 * During registration (`/api/v1/auth/register`), raw passwords are encrypted with `passwordEncoder.encode(request.getPassword())` before persistence in `public.user_login`.
 * Authentication employs constant-time hash verification via `passwordEncoder.matches(raw, hash)`.
+
+### Account rules (checked by the server for every client; the sign-up form shows the same rules)
+* **User ID:** 4 to 30 letters, digits, dots, underscores or hyphens. Stored as typed, but unique whatever the letter case (a unique index on `lower(user_id)` in the shared `V1` script), and sign-in ignores case. A taken ID answers **409**.
+* **Password:** 8 to 72 characters (BCrypt reads only the first 72 bytes) and not the same as the user ID, ignoring case. Passwords are never trimmed.
+* **Failure message:** a wrong password and an unknown user ID both answer 401 `"Invalid user ID or password."`.
+
+### Attempt limits (`LoginAttemptLimiter`)
+| Key | Limit | Counts |
+| :--- | :--- | :--- |
+| One user ID (case ignored) | 5 per 15 minutes | failed sign-ins; cleared by a successful one |
+| One IP address, sign-in | 20 per 15 minutes | every attempt |
+| One IP address, sign-up | 5 per 15 minutes | every attempt |
+
+Once a key reaches its limit it is blocked for 15 minutes from the last attempt; a blocked request answers **429** with `Retry-After` (seconds) and `"Too many attempts. Please try again in N minutes."`, even when the password is right. Counters live in memory, per server instance, and reset on restart; that is enough while one instance runs. Behind the reverse proxy the client IP comes from the forwarded headers (see `setup-production-deployment`).
+
+### All-or-nothing registration
+`register` creates the tenant schema, runs its migrations and seeds the profile first, and saves the `user_login` row last. If any step fails it drops the new schema (`TenantProvisioningService.dropTenant`) and returns the error, so no half-made account remains and the same user ID can sign up again.
 
 ---
 

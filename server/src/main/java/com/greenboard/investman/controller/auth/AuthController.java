@@ -5,6 +5,7 @@ import com.greenboard.investman.vo.auth.AuthRequestVO;
 import com.greenboard.investman.vo.auth.AuthResponseVO;
 import com.greenboard.investman.vo.auth.UserRegisterVO;
 import com.greenboard.investman.vo.common.StatusVO;
+import jakarta.servlet.http.HttpServletRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -36,21 +37,24 @@ public class AuthController {
     @Operation(summary = "User Login", description = "Authenticates user credentials and returns a signed 24-hour JWT token containing the tenant schema claim.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Successfully authenticated"),
-            @ApiResponse(responseCode = "401", description = "Invalid user ID or password")
+            @ApiResponse(responseCode = "401", description = "Invalid user ID or password"),
+            @ApiResponse(responseCode = "429", description = "Too many attempts; see Retry-After")
     })
-    public ResponseEntity<AuthResponseVO> login(@Valid @RequestBody AuthRequestVO request) {
+    public ResponseEntity<AuthResponseVO> login(@Valid @RequestBody AuthRequestVO request, HttpServletRequest http) {
         log.info("Processing login request for user '{}'", request.getUserId());
-        return ResponseEntity.ok(authService.login(request));
+        return ResponseEntity.ok(authService.login(request, http.getRemoteAddr()));
     }
 
     @PostMapping("/register")
-    @Operation(summary = "User Registration", description = "Creates a new user login account in the master schema, provisions an isolated tenant schema, and seeds the initial user profile.")
+    @Operation(summary = "User Registration", description = "Provisions an isolated tenant schema, seeds the user profile, then saves the login; any failure undoes the schema.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "User registered and tenant provisioned successfully"),
-            @ApiResponse(responseCode = "400", description = "Validation failure or user ID already exists")
+            @ApiResponse(responseCode = "400", description = "Validation failure"),
+            @ApiResponse(responseCode = "409", description = "User ID already taken (letter case ignored)"),
+            @ApiResponse(responseCode = "429", description = "Too many attempts; see Retry-After")
     })
-    public ResponseEntity<StatusVO> register(@Valid @RequestBody UserRegisterVO request) {
+    public ResponseEntity<StatusVO> register(@Valid @RequestBody UserRegisterVO request, HttpServletRequest http) {
         log.info("Processing registration request for user '{}'", request.getUserId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request, http.getRemoteAddr()));
     }
 }

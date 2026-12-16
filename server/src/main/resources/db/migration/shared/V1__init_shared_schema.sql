@@ -72,3 +72,6 @@ CREATE TABLE IF NOT EXISTS user_login (
     tenant_schema VARCHAR(64) NOT NULL UNIQUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+
+-- User IDs are unique whatever their letter case ("Firoj" and "firoj" are one account)
+CREATE UNIQUE INDEX IF NOT EXISTS ux_user_login_user_id_lower ON user_login (lower(user_id));

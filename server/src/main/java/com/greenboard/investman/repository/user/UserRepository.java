@@ -10,8 +10,12 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, String> {
+    /** Exact match, for the user ID inside a token we issued. */
     Optional<User> findByUserId(String userId);
-    boolean existsByUserId(String userId);
+
+    Optional<User> findByUserIdIgnoreCase(String userId);
+
+    boolean existsByUserIdIgnoreCase(String userId);
 
     @Query("SELECT DISTINCT u.tenantSchema FROM User u WHERE u.tenantSchema IS NOT NULL")
     List<String> findAllTenantSchemas();

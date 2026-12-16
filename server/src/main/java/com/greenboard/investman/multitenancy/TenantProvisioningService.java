@@ -37,9 +37,7 @@ public class TenantProvisioningService {
     }
 
     public void migrateTenant(String schemaName) {
-        if (StringUtils.isBlank(schemaName) || !schemaName.matches("^[a-zA-Z0-9_]+$")) {
-            throw new IllegalArgumentException("Invalid schema name: " + schemaName);
-        }
+        requireValidName(schemaName);
 
         // 1. Physically ensure the schema exists in PostgreSQL (DDL)
         try (Connection conn = dataSource.getConnection();
@@ -65,6 +63,24 @@ public class TenantProvisioningService {
         } catch (Exception e) {
             log.error("Failed to run Flyway migration for tenant schema '{}': {}", schemaName, e.getMessage(), e);
             throw new IllegalStateException("Failed to migrate tenant schema: " + schemaName, e);
+        }
+    }
+
+    /** Removes a tenant schema and everything in it; used to undo a sign-up that failed half way. */
+    public void dropTenant(String schemaName) {
+        requireValidName(schemaName);
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement()) {
+            stmt.execute("DROP SCHEMA IF EXISTS \"" + schemaName + "\" CASCADE");
+            log.info("Dropped PostgreSQL schema '{}'", schemaName);
+        } catch (SQLException e) {
+            log.error("Failed to drop schema '{}': {}", schemaName, e.getMessage(), e);
+        }
+    }
+
+    private static void requireValidName(String schemaName) {
+        if (StringUtils.isBlank(schemaName) || !schemaName.matches("^[a-zA-Z0-9_]+$")) {
+            throw new IllegalArgumentException("Invalid schema name: " + schemaName);
         }
     }
 

@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../../services/auth.service';
-import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-signup',
@@ -94,11 +93,12 @@ import { ToastService } from '../../services/toast.service';
               name="userId"
               [(ngModel)]="userId"
               placeholder="e.g. alex_smith"
+              maxlength="30"
               class="w-full px-3.5 py-2.5 bg-background border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none transition-all text-xs font-medium"
-              [ngClass]="formSubmitted() && !userId.trim() ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
+              [ngClass]="formSubmitted() && !isValidUserId() ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
             />
-            @if (formSubmitted() && !userId.trim()) {
-              <p class="text-[11px] font-medium text-feedback-danger mt-1">User ID is required</p>
+            @if (formSubmitted() && !isValidUserId()) {
+              <p class="text-[11px] font-medium text-feedback-danger mt-1">Use 4 to 30 letters, digits, dots, underscores or hyphens</p>
             }
           </div>
 
@@ -111,12 +111,13 @@ import { ToastService } from '../../services/toast.service';
               type="password"
               name="password"
               [(ngModel)]="password"
-              placeholder="At least 6 characters"
+              placeholder="8 to 72 characters"
+              maxlength="72"
               class="w-full px-3.5 py-2.5 bg-background border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none transition-all text-xs font-medium"
-              [ngClass]="formSubmitted() && password.length < 6 ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
+              [ngClass]="formSubmitted() && passwordProblem() ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
             />
-            @if (formSubmitted() && password.length < 6) {
-              <p class="text-[11px] font-medium text-feedback-danger mt-1">Password must be at least 6 characters long</p>
+            @if (formSubmitted() && passwordProblem()) {
+              <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ passwordProblem() }}</p>
             }
           </div>
 
@@ -173,7 +174,6 @@ import { ToastService } from '../../services/toast.service';
 export class SignupComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly toastService = inject(ToastService);
 
   firstName = '';
   lastName = '';
@@ -189,13 +189,25 @@ export class SignupComponent {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   }
 
+  /** Same rule as the server: 4 to 30 letters, digits, dots, underscores or hyphens. */
+  isValidUserId(): boolean {
+    return /^[A-Za-z0-9._-]{4,30}$/.test(this.userId.trim());
+  }
+
+  /** The server's password rule, worded for the form; empty when the password is fine. */
+  passwordProblem(): string {
+    if (this.password.length < 8 || this.password.length > 72) return 'Password must be 8 to 72 characters';
+    if (this.password.toLowerCase() === this.userId.trim().toLowerCase()) return 'Password must not be the same as your user ID';
+    return '';
+  }
+
   isFormValid(): boolean {
     return (
       !!this.firstName.trim() &&
       !!this.lastName.trim() &&
       this.isValidEmail(this.email) &&
-      !!this.userId.trim() &&
-      this.password.length >= 6 &&
+      this.isValidUserId() &&
+      !this.passwordProblem() &&
       this.password === this.confirmPassword
     );
   }
@@ -220,14 +232,9 @@ export class SignupComponent {
       .subscribe({
         next: () => {
           this.isLoading.set(false);
-          this.toastService.showToast('Account created successfully! Please sign in.', 'success');
           this.router.navigate(['/login']);
         },
-        error: (error) => {
-          this.isLoading.set(false);
-          const msg = error.error?.message || 'Failed to create account. User ID may already exist.';
-          this.toastService.showToast(msg, 'danger');
-        }
+        error: () => this.isLoading.set(false)
       });
   }
 }
