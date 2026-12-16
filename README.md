@@ -1,5 +1,9 @@
 # Mio Wealth (Investman) — Master Architecture & Documentation
 
+[![CI](https://github.com/firojm57/mio-wealth/actions/workflows/ci.yml/badge.svg)](https://github.com/firojm57/mio-wealth/actions/workflows/ci.yml)
+
+Every pull request and push to `main` runs three checks: server tests against a throwaway Postgres, UI tests plus a production build, and a Docker image build that is never pushed anywhere.
+
 Welcome to **Mio Wealth** (Investman), a cloud-native, enterprise-grade personal finance, wealth portfolio, and investment management platform built with modern **Angular 21** and **Spring Boot 3.4 (Java 21)**.
 
 ---
