@@ -1,26 +1,24 @@
 package com.greenboard.investman.service.balance.impl;
 
 import com.greenboard.investman.model.category.FinancialCategory;
+import com.greenboard.investman.model.common.DomainType;
 import com.greenboard.investman.model.liability.Liability;
 import com.greenboard.investman.repository.category.FinancialCategoryRepository;
 import com.greenboard.investman.repository.liability.LiabilityRepository;
 import com.greenboard.investman.service.balance.LiabilityService;
 import com.greenboard.investman.vo.balance.LiabilityItemVO;
 import com.greenboard.investman.vo.balance.LiabilityRequestVO;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class LiabilityServiceImpl implements LiabilityService {
-
-    private static final Logger log = LoggerFactory.getLogger(LiabilityServiceImpl.class);
 
     private final LiabilityRepository liabilityRepository;
     private final FinancialCategoryRepository categoryRepository;
@@ -34,10 +32,13 @@ public class LiabilityServiceImpl implements LiabilityService {
     @Override
     @Transactional(readOnly = true)
     public List<LiabilityItemVO> getLiabilities() {
-        List<Liability> liabilities = liabilityRepository.findAll();
-        return liabilities.stream()
-                .map(this::toVO)
-                .collect(Collectors.toList());
+        return liabilityRepository.findAllByOrderByCreatedAtDesc().stream().map(LiabilityServiceImpl::toVO).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public LiabilityItemVO getLiability(String id) {
+        return toVO(find(id));
     }
 
     @Override
@@ -49,42 +50,52 @@ public class LiabilityServiceImpl implements LiabilityService {
     @Override
     @Transactional
     public LiabilityItemVO createLiability(LiabilityRequestVO request) {
-        FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid category code: " + request.getCategoryCode()));
-
         Liability liability = new Liability();
-        liability.setName(request.getName());
+        liability.setCreatedAt(LocalDateTime.now());
+        return toVO(liabilityRepository.save(apply(liability, request)));
+    }
+
+    @Override
+    @Transactional
+    public LiabilityItemVO updateLiability(String id, LiabilityRequestVO request) {
+        return toVO(liabilityRepository.save(apply(find(id), request)));
+    }
+
+    @Override
+    @Transactional
+    public void deleteLiability(String id) {
+        liabilityRepository.delete(find(id));
+    }
+
+    private Liability find(String id) {
+        return liabilityRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Debt not found: " + id));
+    }
+
+    private Liability apply(Liability liability, LiabilityRequestVO request) {
+        FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
+                .filter(c -> c.getDomain() == DomainType.LIABILITY)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "categoryCode must be a debt category: " + request.getCategoryCode()));
+        liability.setName(request.getName().trim());
         liability.setCategory(category);
         liability.setAmount(request.getAmount());
         liability.setInterestRate(request.getInterestRate());
         liability.setRemarks(request.getRemarks());
         liability.setTags(request.getTags());
-        liability.setCreatedAt(LocalDateTime.now());
-
-        Liability saved = liabilityRepository.save(liability);
-        log.info("Created liability #{} (amount: {})", saved.getId(), saved.getAmount());
-
-        return toVO(saved);
+        return liability;
     }
 
-    @Override
-    @Transactional
-    public void deleteLiability(String liabilityId) {
-        Liability liability = liabilityRepository.findById(liabilityId)
-                .orElseThrow(() -> new IllegalArgumentException("Liability not found: " + liabilityId));
-        liabilityRepository.delete(liability);
-        log.info("Deleted liability #{}", liabilityId);
-    }
-
-    private LiabilityItemVO toVO(Liability liability) {
+    private static LiabilityItemVO toVO(Liability liability) {
         return LiabilityItemVO.builder()
                 .id(liability.getId())
                 .name(liability.getName())
                 .domain("LIABILITY")
-                .categoryCode(liability.getCategory() != null ? liability.getCategory().getCode() : "DEBT")
-                .categoryName(liability.getCategory() != null ? liability.getCategory().getName() : "Liability")
+                .categoryCode(liability.getCategory().getCode())
+                .categoryName(liability.getCategory().getName())
                 .amount(liability.getAmount())
                 .interestRate(liability.getInterestRate())
+                .remarks(liability.getRemarks())
                 .tags(liability.getTags())
                 .createdAt(liability.getCreatedAt())
                 .build();

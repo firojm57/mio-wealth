@@ -70,6 +70,16 @@ export class BalanceService {
     );
   }
 
+  updateLiability(id: string, payload: LiabilityRequest): Observable<LiabilityItem> {
+    const url = `${environment.apiPrefix}/balance/liabilities/${id}`;
+    return this.http.put<LiabilityItem>(url, payload).pipe(
+      tap(() => {
+        this.loadLiabilities().subscribe();
+        this.loadSummary().subscribe();
+      })
+    );
+  }
+
   deleteLiability(id: string): Observable<void> {
     const url = `${environment.apiPrefix}/balance/liabilities/${id}`;
     return this.http.delete<void>(url).pipe(

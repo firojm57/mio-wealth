@@ -182,68 +182,49 @@ Retrieves all asset holdings aggregated from the tenant's investments and liquid
 
 ---
 
-### 3.3 Get Liabilities Breakdown
-Retrieves user debt obligations from the tenant's schema.
+### 3.3 List Debts
+`GET /api/v1/balance/liabilities`, newest first. Needs `Bearer <JWT_TOKEN>`.
 
-* **Method**: `GET`
-* **Path**: `/api/v1/balance/liabilities`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
-* **Produces**: `application/json`
-
-#### Responses:
-* **HTTP 200 OK**:
+* **HTTP 200 OK**: a list of [`LiabilityItemVO`](../server/src/main/java/com/greenboard/investman/vo/balance/LiabilityItemVO.java):
   ```json
   [
     {
       "id": "b3c4d5e6-f7a8-4b2c-9d3e-4f5a6b7c8d9e",
-      "name": "Home Mortgage Loan",
-      "categoryCode": "HOME_LOAN",
-      "categoryName": "Home Mortgage Loan",
+      "name": "HDFC Home Loan",
       "domain": "LIABILITY",
-      "amount": 512140.0,
-      "interestRate": 8.5,
-      "tags": "#tax_deductible",
+      "categoryCode": "HOME_LOAN",
+      "categoryName": "Home Loan / Mortgage",
+      "amount": 3500000.00,
+      "interestRate": 8.50,
+      "remarks": "EMI on the 5th",
+      "tags": "Tax-saving",
       "createdAt": "2026-09-20T10:00:00"
     }
   ]
   ```
 
+`GET /api/v1/balance/liabilities/{id}` returns one debt. **HTTP 404** if it does not exist.
+
 ---
 
-### 3.4 Create Liability
-Adds a new liability or loan obligation to the tenant schema.
-
-* **Method**: `POST`
-* **Path**: `/api/v1/balance/liabilities`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
-* **Consumes**: `application/json`
-* **Produces**: `application/json`
-
-#### Request Body ([`LiabilityRequestVO`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/vo/balance/LiabilityRequestVO.java)):
+### 3.4 Create or Update Debt
+`POST /api/v1/balance/liabilities` creates a debt (**HTTP 201 Created**); `PUT /api/v1/balance/liabilities/{id}` updates one (**HTTP 200 OK**, **HTTP 404** if it does not exist). Both take [`LiabilityRequestVO`](../server/src/main/java/com/greenboard/investman/vo/balance/LiabilityRequestVO.java) and return `LiabilityItemVO`:
 ```json
 {
-  "name": "Car Loan",
-  "categoryCode": "AUTO_LOAN",
-  "amount": 450000.0,
-  "interestRate": 9.2,
-  "tags": "#vehicle"
+  "name": "HDFC Home Loan",
+  "categoryCode": "HOME_LOAN",
+  "amount": 3500000.00,
+  "interestRate": 8.5,
+  "remarks": "EMI on the 5th",
+  "tags": "Tax-saving"
 }
 ```
-
-#### Responses:
-* **HTTP 201 Created**: Returns created [`LiabilityItemVO`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/vo/balance/LiabilityItemVO.java).
+`name`, `categoryCode`, `amount` (more than 0) and `interestRate` (0 to 100) are required. **HTTP 400** with `ErrorResponseVO` if a rule fails or the category is not a LIABILITY category (`HOME_LOAN`, `AUTO_LOAN`, `PERSONAL_LOAN`, `EDUCATION_LOAN`, `CREDIT_CARD` or a custom one).
 
 ---
 
-### 3.5 Delete Liability
-Deletes a liability obligation by its UUID from the tenant schema.
-
-* **Method**: `DELETE`
-* **Path**: `/api/v1/balance/liabilities/{id}`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
-
-#### Responses:
-* **HTTP 204 No Content**: Deleted successfully.
+### 3.5 Delete Debt
+`DELETE /api/v1/balance/liabilities/{id}`. **HTTP 204 No Content**; **HTTP 404** if it does not exist.
 
 ---
 

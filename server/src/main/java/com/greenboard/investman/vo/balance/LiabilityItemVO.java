@@ -22,6 +22,7 @@ public class LiabilityItemVO {
     private String categoryName;
     private BigDecimal amount;
     private BigDecimal interestRate;
+    private String remarks;
     private String tags;
     private LocalDateTime createdAt;
 }

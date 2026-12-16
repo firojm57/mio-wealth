@@ -30,6 +30,7 @@ export interface LiabilityItem {
   categoryName: string;
   amount: number;
   interestRate: number;
+  remarks?: string;
   tags?: string;
   createdAt?: string;
 }

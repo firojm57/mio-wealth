@@ -61,5 +61,29 @@
     "DELETE_MESSAGE": "Delete '{{name}}'? This can't be undone.",
     "EMPTY_TITLE": "No saving accounts yet",
     "EMPTY_SUBTITLE": "Add your PPF, EPF, FDs, savings account or cash to see your full net worth."
+  },
+  "DEBT": {
+    "TITLE": "Loans and dues",
+    "TOTAL": "Total debts",
+    "COUNT": "Across {{count}} debt(s)",
+    "ADD": "Add debt",
+    "EDIT": "Edit debt",
+    "TYPE": "Type",
+    "NAME": "Debt name",
+    "NAME_HINT": "For example, HDFC Home Loan",
+    "NAME_REQUIRED": "Debt name is required.",
+    "OUTSTANDING": "Outstanding",
+    "AMOUNT_REQUIRED": "Outstanding amount must be more than 0.",
+    "INTEREST": "Interest rate",
+    "RATE_INVALID": "Interest rate must be between 0 and 100.",
+    "TAGS": "Tags",
+    "REMARKS": "Remarks",
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "DELETE": "Delete",
+    "DELETE_TITLE": "Delete debt",
+    "DELETE_MESSAGE": "Delete '{{name}}'? This can't be undone.",
+    "EMPTY_TITLE": "No debts recorded",
+    "EMPTY_SUBTITLE": "Add home, vehicle, education or personal loans and credit card dues so your net worth is right."
   }
 }
