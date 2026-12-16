@@ -57,11 +57,8 @@ public class SavingService {
     }
 
     private Saving apply(Saving saving, SavingRequestVO request) {
-        FinancialCategory category = categoryRepository.findById(request.categoryCode())
-                .filter(c -> c.getDomain() == DomainType.SAVING)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "categoryCode must be a saving category: " + request.categoryCode()));
-        saving.setName(request.name().trim());
+        FinancialCategory category = categoryRepository.require(request.categoryCode(), DomainType.SAVING);
+        saving.setName(request.name());
         saving.setCategory(category);
         saving.setAmount(request.amount());
         saving.setInterestRate(request.interestRate());

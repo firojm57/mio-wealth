@@ -48,13 +48,9 @@ public class TagServiceImpl implements TagService {
     @Override
     @Transactional
     public TagVO createTag(TagRequestVO request) {
-        String name = request != null && request.getName() != null ? request.getName().trim() : "";
-        if (StringUtils.isBlank(name)) {
-            throw new IllegalArgumentException("Tag name cannot be empty");
-        }
-
-        String domain = (request != null && StringUtils.isNotBlank(request.getDomain()))
-                ? request.getDomain().trim().toUpperCase()
+        String name = request.getName();
+        String domain = StringUtils.isNotBlank(request.getDomain())
+                ? request.getDomain().toUpperCase()
                 : "INVESTMENT";
 
         return tagRepository.findByNameIgnoreCase(name)

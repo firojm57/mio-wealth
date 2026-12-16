@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Answers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -45,7 +46,7 @@ class InvestmentServiceValuationTest {
             .code("STOCKS").name("Stocks").domain(DomainType.INVESTMENT).build();
 
     @Mock private InvestmentRepository investmentRepository;
-    @Mock private FinancialCategoryRepository categoryRepository;
+    @Mock(answer = Answers.CALLS_REAL_METHODS) private FinancialCategoryRepository categoryRepository;
     @Mock private TagService tagService;
     @Mock private CashTransactionService cashTransactionService;
 
@@ -66,7 +67,7 @@ class InvestmentServiceValuationTest {
 
     @Test
     void createReturnsCurrentValueAndGain() {
-        when(categoryRepository.findById("STOCKS")).thenReturn(Optional.of(STOCKS));
+        when(categoryRepository.findByCodeAndDomain("STOCKS", DomainType.INVESTMENT)).thenReturn(Optional.of(STOCKS));
         when(investmentRepository.save(any(Investment.class))).thenAnswer(inv -> inv.getArgument(0));
 
         HoldingVO result = investmentService.createInvestment(InvestmentRequestVO.builder()
@@ -98,7 +99,7 @@ class InvestmentServiceValuationTest {
     void editKeepsSoldStateAndAddsNoEntry() {
         Investment sold = sold("40000", "50000");
         when(investmentRepository.findById("inv")).thenReturn(Optional.of(sold));
-        when(categoryRepository.findById("STOCKS")).thenReturn(Optional.of(STOCKS));
+        when(categoryRepository.findByCodeAndDomain("STOCKS", DomainType.INVESTMENT)).thenReturn(Optional.of(STOCKS));
         when(investmentRepository.save(any(Investment.class))).thenAnswer(inv -> inv.getArgument(0));
 
         HoldingVO result = investmentService.updateInvestment("inv", InvestmentRequestVO.builder()

@@ -220,24 +220,25 @@ public class InvestmentServiceImpl implements InvestmentService {
 
 ## 5. Global Exception Handling & Error Envelope
 
-All uncaught runtime exceptions, validation errors, and authentication failures are intercepted by [`GlobalExceptionHandler`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/exception/GlobalExceptionHandler.java) (`@RestControllerAdvice`).
+Every error leaves [`GlobalExceptionHandler`](../server/src/main/java/com/greenboard/investman/exception/GlobalExceptionHandler.java) (`@RestControllerAdvice`) through one `build(status, message, request)` helper, so all answers share the same `ErrorResponseVO` body. Client errors (4xx) are logged as a warning; unexpected errors are logged with their stack trace and never leak details to the client.
 
-```mermaid
-graph TD
-    Ex[Exception Thrown in Controller / Service] --> Handler{GlobalExceptionHandler}
+| Cause | Status | `message` |
+|---|---|---|
+| Bean Validation on a request body (`MethodArgumentNotValidException`) | 400 | `"<field>: <problem>"`, sorted and joined with `, `, e.g. `"amount: must be more than 0"` |
+| Bean Validation on a path or query value (`ConstraintViolationException`) | 400 | `"<field>: <problem>"` |
+| Body is not JSON (`HttpMessageNotReadableException`) | 400 | `"Request body is not valid JSON"` |
+| Body has a wrong type or unknown enum value | 400 | `"Request has an invalid value for <field>"` |
+| Query or path value of the wrong type, e.g. `?type=GIFT` (`MethodArgumentTypeMismatchException`) | 400 | `"Request has an invalid value for <name>"` |
+| Business rule in a service (`IllegalArgumentException`, `ResponseStatusException(BAD_REQUEST)`) | 400 | the rule, e.g. `"categoryCode is not a valid saving category"` |
+| Wrong user ID or password (`BadCredentialsException`) | 401 | the reason |
+| Missing or expired token | 401 | from the security entry point |
+| Unknown record (`ResponseStatusException(NOT_FOUND)`) | 404 | e.g. `"Investment not found: <id>"` |
+| Unknown endpoint (`NoResourceFoundException`) | 404 | `"No endpoint <METHOD> <path>"` |
+| Conflict, e.g. selling twice or a duplicate category code | 409 | the reason |
+| Any other Spring 4xx (e.g. 405, 415) | its status | Spring's detail |
+| Anything else | 500 | always `"Something went wrong. Please try again."` |
 
-    Handler -->|MethodArgumentNotValidException| E400["HTTP 400 Bad Request<br/>Collects validation field errors"]
-    Handler -->|BadCredentialsException| E401["HTTP 401 Unauthorized<br/>Invalid username or password"]
-    Handler -->|IllegalArgumentException| E400B["HTTP 400 Bad Request<br/>Business validation / not found failure"]
-    Handler -->|AccessDeniedException| E403["HTTP 403 Forbidden<br/>Insufficient permissions"]
-    Handler -->|Exception / RuntimeException| E500["HTTP 500 Internal Server Error<br/>Sanitized fallback message"]
-
-    E400 --> Envelope[ErrorResponseVO JSON Envelope]
-    E401 --> Envelope
-    E400B --> Envelope
-    E403 --> Envelope
-    E500 --> Envelope
-```
+Field problems come from `ValidationMessages.properties`, which words each constraint once without the field name ("is required", "must be at most 150 characters"); the handler puts the field in front.
 
 ### Standard Error Response Format:
 ```json
@@ -245,8 +246,8 @@ graph TD
   "timestamp": "2026-09-20T20:00:00",
   "status": 400,
   "error": "Bad Request",
-  "message": "symbol is required, amount must be positive",
-  "path": "/api/v1/investments"
+  "message": "amount: must be more than 0, title: is required",
+  "path": "/api/v1/cash-flow/transactions"
 }
 ```
-The client-side Angular [`errorInterceptor`](file:///d:/F_Drive/github/mio-wealth/imui/src/app/interceptors/error.interceptor.ts) uses a compact $O(1)$ dictionary lookup to transform error responses into actionable user toast notifications.
+The client-side Angular [`errorInterceptor`](../imui/src/app/interceptors/error.interceptor.ts) shows the server's `message` as a toast. When there is none it uses a plain fallback for "can't reach the server", 403, 404 and 5xx.

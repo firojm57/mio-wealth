@@ -1,5 +1,6 @@
 package com.greenboard.investman.service.investment.impl;
 
+import com.greenboard.investman.model.common.DomainType;
 import com.greenboard.investman.model.category.FinancialCategory;
 import com.greenboard.investman.model.cashflow.TaxHead;
 import com.greenboard.investman.model.cashflow.TransactionType;
@@ -60,21 +61,20 @@ public class InvestmentServiceImpl implements InvestmentService {
     @Transactional(readOnly = true)
     public HoldingVO getInvestmentById(String id) {
         Investment investment = investmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Investment not found: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Investment not found: " + id));
         return toHolding(investment);
     }
 
     @Override
     @Transactional
     public HoldingVO createInvestment(InvestmentRequestVO request) {
-        FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid category code: " + request.getCategoryCode()));
+        FinancialCategory category = categoryRepository.require(request.getCategoryCode(), DomainType.INVESTMENT);
 
         BigDecimal quantity = quantityOf(request);
         BigDecimal unitPrice = unitPriceOf(request, quantity);
 
         Investment investment = Investment.builder()
-                .assetName(request.getAssetName().trim())
+                .assetName(request.getAssetName())
                 .category(category)
                 .buyingPrice(request.getBuyingPrice())
                 .quantity(quantity)
@@ -99,15 +99,14 @@ public class InvestmentServiceImpl implements InvestmentService {
     @Transactional
     public HoldingVO updateInvestment(String id, InvestmentRequestVO request) {
         Investment investment = investmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Investment not found: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Investment not found: " + id));
 
-        FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid category code: " + request.getCategoryCode()));
+        FinancialCategory category = categoryRepository.require(request.getCategoryCode(), DomainType.INVESTMENT);
 
         BigDecimal quantity = quantityOf(request);
         BigDecimal unitPrice = unitPriceOf(request, quantity);
 
-        investment.setAssetName(request.getAssetName().trim());
+        investment.setAssetName(request.getAssetName());
         investment.setCategory(category);
         investment.setBuyingPrice(request.getBuyingPrice());
         investment.setQuantity(quantity);
@@ -135,7 +134,7 @@ public class InvestmentServiceImpl implements InvestmentService {
     @Transactional
     public void deleteInvestment(String id) {
         if (!investmentRepository.existsById(id)) {
-            throw new IllegalArgumentException("Investment not found: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Investment not found: " + id);
         }
         investmentRepository.deleteById(id);
         log.info("Deleted investment #{}", id);
@@ -145,12 +144,15 @@ public class InvestmentServiceImpl implements InvestmentService {
     @Transactional
     public HoldingVO markAsSold(String id, MarkSoldRequestVO request) {
         Investment investment = investmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Investment not found: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Investment not found: " + id));
         if (investment.isSold()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Investment is already sold");
         }
 
         LocalDateTime soldDate = request.getSoldDate() != null ? request.getSoldDate() : LocalDateTime.now();
+        if (soldDate.isBefore(investment.getInvestmentDate())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "soldDate must not be before the investment date");
+        }
         investment.setSold(true);
         investment.setSellingPrice(request.getSellingPrice());
         investment.setSoldDate(soldDate);
@@ -182,7 +184,7 @@ public class InvestmentServiceImpl implements InvestmentService {
     @Transactional
     public HoldingVO updateCurrentPercentage(String id, UpdatePercentageRequestVO request) {
         Investment investment = investmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Investment not found: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Investment not found: " + id));
 
         BigDecimal pct = request.getPercentChange();
         investment.setPercentChange(pct);
@@ -238,11 +240,11 @@ public class InvestmentServiceImpl implements InvestmentService {
     }
 
     private static BigDecimal quantityOf(InvestmentRequestVO request) {
-        return request.getQuantity() != null && request.getQuantity().signum() > 0 ? request.getQuantity() : BigDecimal.ONE;
+        return request.getQuantity() != null ? request.getQuantity() : BigDecimal.ONE;
     }
 
     private static BigDecimal unitPriceOf(InvestmentRequestVO request, BigDecimal quantity) {
-        return request.getUnitPrice() != null && request.getUnitPrice().signum() > 0
+        return request.getUnitPrice() != null
                 ? request.getUnitPrice()
                 : request.getBuyingPrice().divide(quantity, 4, RoundingMode.HALF_UP);
     }

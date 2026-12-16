@@ -5,6 +5,11 @@ spring:
   application:
     name: mio-wealth-server
 
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:investmanDB}?currentSchema=${DB_SCHEMA:public}}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}

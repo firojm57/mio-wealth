@@ -1,5 +1,7 @@
 package com.greenboard.investman.service.category.impl;
 
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import com.greenboard.investman.model.category.FinancialCategory;
 import com.greenboard.investman.model.common.DomainType;
 import com.greenboard.investman.repository.category.FinancialCategoryRepository;
@@ -48,17 +50,17 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     public CategoryVO createCategory(CategoryRequestVO request) {
-        String normalizedCode = request.getCode().trim().toUpperCase().replaceAll("[^A-Z0-9_]", "_");
+        String normalizedCode = request.getCode().toUpperCase().replaceAll("[^A-Z0-9_]", "_");
 
         if (categoryRepository.existsById(normalizedCode)) {
-            throw new IllegalArgumentException("Category code already exists: " + normalizedCode);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Category code already exists: " + normalizedCode);
         }
 
         FinancialCategory category = FinancialCategory.builder()
                 .code(normalizedCode)
-                .name(request.getName().trim())
+                .name(request.getName())
                 .domain(request.getDomain())
-                .description(request.getDescription() != null ? request.getDescription().trim() : null)
+                .description(request.getDescription())
                 .isCustom(true)
                 .build();
 

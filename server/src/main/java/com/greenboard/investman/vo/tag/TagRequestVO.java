@@ -1,5 +1,6 @@
 package com.greenboard.investman.vo.tag;
 
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,8 +15,9 @@ import lombok.Setter;
 @Builder
 public class TagRequestVO {
 
-    @NotBlank(message = "Tag name is required")
+    @NotBlank @Size(max = 50)
     private String name;
 
+    @Size(max = 30)
     private String domain;
 }

@@ -268,6 +268,7 @@
       <input
         type="text"
         [(ngModel)]="formData.assetName"
+        maxlength="150"
         placeholder="Enter asset or holding name"
         class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm focus:outline-none transition-colors"
         [ngClass]="formSubmitted() && !formData.assetName.trim()
@@ -288,6 +289,7 @@
           type="number"
           [(ngModel)]="formData.quantity"
           min="0.00000001"
+          max="999999999999"
           step="any"
           class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
         />
@@ -301,7 +303,8 @@
         <input
           type="number"
           [(ngModel)]="formData.unitPrice"
-          min="0"
+          min="0.0001"
+          [max]="maxAmount"
           step="any"
           class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
         />
@@ -316,14 +319,15 @@
           type="number"
           [(ngModel)]="formData.buyingPrice"
           min="0.01"
+          [max]="maxAmount"
           step="any"
           class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm font-bold focus:outline-none transition-colors"
-          [ngClass]="formSubmitted() && (!formData.buyingPrice || formData.buyingPrice <= 0)
+          [ngClass]="formSubmitted() && !isValidAmount(formData.buyingPrice)
             ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20'
             : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
         />
-        @if (formSubmitted() && (!formData.buyingPrice || formData.buyingPrice <= 0)) {
-          <p class="text-[11px] font-medium text-feedback-danger mt-1">Total cost must be greater than 0.</p>
+        @if (formSubmitted() && !isValidAmount(formData.buyingPrice)) {
+          <p class="text-[11px] font-medium text-feedback-danger mt-1">Enter a total cost more than 0 and under ₹10 lakh crore.</p>
         }
       </div>
     </div>
@@ -340,6 +344,8 @@
         <input
           type="number"
           [(ngModel)]="formData.percentChange"
+          min="-100"
+          max="100000"
           step="any"
           placeholder="0.0"
           class="w-full px-4 py-2 rounded-xl border border-border bg-card text-text-primary text-sm font-bold focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
@@ -374,6 +380,7 @@
       <input
         type="text"
         [(ngModel)]="formData.remarks"
+        maxlength="255"
         placeholder="Enter notes, folio number, or transaction details (optional)"
         class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
       />
@@ -440,15 +447,16 @@
         type="number"
         [(ngModel)]="quickSoldData.sellingPrice"
         min="0.01"
+        [max]="maxAmount"
         step="any"
         placeholder="Enter total sale amount received"
         class="w-full px-4 py-2.5 rounded-xl border bg-card text-text-primary text-sm font-bold focus:outline-none transition-colors"
-        [ngClass]="quickSoldSubmitted() && (!quickSoldData.sellingPrice || quickSoldData.sellingPrice <= 0)
+        [ngClass]="quickSoldSubmitted() && !isValidAmount(quickSoldData.sellingPrice)
           ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20'
           : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
       />
-      @if (quickSoldSubmitted() && (!quickSoldData.sellingPrice || quickSoldData.sellingPrice <= 0)) {
-        <p class="text-[11px] font-medium text-feedback-danger mt-1">Selling price must be greater than 0.</p>
+      @if (quickSoldSubmitted() && !isValidAmount(quickSoldData.sellingPrice)) {
+        <p class="text-[11px] font-medium text-feedback-danger mt-1">Enter a selling price more than 0 and under ₹10 lakh crore.</p>
       }
     </div>
 
@@ -523,6 +531,8 @@
         <input
           type="number"
           [(ngModel)]="percentageData.percentage"
+          min="-100"
+          max="100000"
           step="any"
           placeholder="0.0"
           class="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-text-primary text-sm font-bold focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
@@ -591,6 +601,7 @@
       <input
         type="text"
         [(ngModel)]="newCategoryData.name"
+        maxlength="100"
         (input)="onCategoryNameInput()"
         placeholder="Enter category name"
         class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm focus:outline-none transition-colors"
@@ -609,6 +620,7 @@
       <input
         type="text"
         [(ngModel)]="newCategoryData.code"
+        maxlength="50"
         placeholder="e.g. PRIVATE_EQUITY"
         class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm font-mono focus:outline-none transition-colors"
         [ngClass]="categorySubmitted() && !newCategoryData.code.trim()
@@ -627,6 +639,7 @@
       <input
         type="text"
         [(ngModel)]="newCategoryData.description"
+        maxlength="255"
         placeholder="Enter optional description"
         class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
       />

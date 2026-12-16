@@ -14,6 +14,7 @@ import com.greenboard.investman.vo.cashflow.TransferDetailVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -32,7 +33,7 @@ class CashTransactionServiceTest {
     @Mock
     private CashTransactionRepository transactionRepository;
 
-    @Mock
+    @Mock(answer = Answers.CALLS_REAL_METHODS)
     private FinancialCategoryRepository categoryRepository;
 
     private CashTransactionService service;
@@ -50,7 +51,7 @@ class CashTransactionServiceTest {
                 .domain(DomainType.INCOME)
                 .build();
 
-        when(categoryRepository.findById("SALARY")).thenReturn(Optional.of(category));
+        when(categoryRepository.findByCodeAndDomain("SALARY", DomainType.INCOME)).thenReturn(Optional.of(category));
         when(transactionRepository.save(any(CashTransaction.class))).thenAnswer(inv -> {
             CashTransaction t = inv.getArgument(0);
             t.setId("txn-1");
@@ -84,7 +85,7 @@ class CashTransactionServiceTest {
                 .domain(DomainType.TRANSFER)
                 .build();
 
-        when(categoryRepository.findById("FAMILY_TRANSFER")).thenReturn(Optional.of(category));
+        when(categoryRepository.findByCodeAndDomain("FAMILY_TRANSFER", DomainType.TRANSFER)).thenReturn(Optional.of(category));
         when(transactionRepository.save(any(CashTransaction.class))).thenAnswer(inv -> {
             CashTransaction t = inv.getArgument(0);
             t.setId("txn-2");

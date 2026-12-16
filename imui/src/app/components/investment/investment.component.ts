@@ -13,6 +13,7 @@ import { TagInputComponent } from '../../shared/components/tag-input/tag-input.c
 import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { TableColumn, TableAction } from '../../shared/components/data-table/data-table.model';
 
+import { MAX_AMOUNT, isValidAmount } from '../../models/limits';
 @Component({
   selector: 'app-investment',
   standalone: true,
@@ -48,6 +49,8 @@ export class InvestmentComponent implements OnInit {
 
   // Form Submission Validation States (for inline error displays)
   readonly formSubmitted = signal<boolean>(false);
+  readonly maxAmount = MAX_AMOUNT;
+  readonly isValidAmount = isValidAmount;
   readonly quickSoldSubmitted = signal<boolean>(false);
   readonly categorySubmitted = signal<boolean>(false);
 
@@ -204,7 +207,7 @@ export class InvestmentComponent implements OnInit {
   saveInvestment(): void {
     this.formSubmitted.set(true);
 
-    if (!this.formData.assetName?.trim() || !this.formData.buyingPrice || this.formData.buyingPrice <= 0 || !this.formData.categoryCode) {
+    if (!this.formData.assetName?.trim() || !isValidAmount(this.formData.buyingPrice) || !this.formData.categoryCode) {
       return;
     }
 
@@ -260,7 +263,7 @@ export class InvestmentComponent implements OnInit {
   confirmQuickSold(): void {
     this.quickSoldSubmitted.set(true);
     const holding = this.quickSoldHolding();
-    if (!holding || !this.quickSoldData.sellingPrice || this.quickSoldData.sellingPrice <= 0) {
+    if (!holding || !isValidAmount(this.quickSoldData.sellingPrice)) {
       return;
     }
 

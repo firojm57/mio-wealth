@@ -424,3 +424,31 @@ Retrieves the profile information for the active tenant from `tenant_<uuid>.user
     "addressVOS": []
   }
   ```
+
+---
+
+## 7. Errors and Field Limits
+
+Every error answer is an `ErrorResponseVO` (`timestamp`, `status`, `error`, `message`, `path`). The status codes and messages are listed in [low-level-design.md section 5](low-level-design.md#5-global-exception-handling--error-envelope). Text fields are trimmed before they are checked (passwords are kept as typed), and list endpoints return at most 100 rows per page whatever `size` asks for.
+
+| Request | Field | Rule |
+|---|---|---|
+| All amounts (`buyingPrice`, `sellingPrice`, cash `amount`, debt `amount`, saving `amount`) | money | at most 13 digits before and 2 after the decimal point; more than 0, except `sellingPrice` and saving `amount`, which may be 0 |
+| Investment | `assetName` | required, up to 150 characters |
+| Investment | `quantity` | more than 0, up to 12 digits before and 8 after the point; 1 when left out |
+| Investment | `unitPrice` | more than 0, up to 15 digits before and 4 after the point; worked out from the total when left out |
+| Investment | `percentChange` | -100 to 100000, 2 decimals |
+| Investment | `investmentDate` | not in the future (India time) |
+| Investment sale | `soldDate` | not in the future and not before the investment date |
+| Cash entry | `title` | required, up to 150 characters |
+| Cash entry | `transactionDate` | required, not in the future |
+| Cash entry | `categoryCode` | must belong to the entry's type (an INCOME category for income, and so on) |
+| Cash entry | `remarks` / `tags` | up to 500 / 255 characters |
+| Cash entry transfer | `source` / `destination` | up to 100 characters; `transferKind` required |
+| Cash entry tax | `financialYear` | up to 10 characters; worked out from the date when left out |
+| Debt | `name` | required, up to 150 characters; `interestRate` 0 to 100 |
+| Saving | `name` | required, up to 150 characters; `interestRate` 0 to 100 |
+| Category | `code` | 2 to 50 capital letters, digits or underscores; an existing code answers **409** |
+| Category | `name` / `description` | up to 100 / 255 characters |
+| Tag | `name` / `domain` | up to 50 / 30 characters |
+| Debt, saving, investment | `remarks`, `tags` | up to 255 characters |

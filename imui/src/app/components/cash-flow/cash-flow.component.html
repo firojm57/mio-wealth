@@ -197,6 +197,7 @@
         [(ngModel)]="formData.title"
         name="title"
         required
+        maxlength="150"
         placeholder="e.g. Salary, Rent, Grocery, Loan"
         class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm focus:outline-none transition-colors"
         [ngClass]="formSubmitted() && !formData.title.trim()
@@ -219,16 +220,17 @@
           [(ngModel)]="formData.amount"
           name="amount"
           required
-          min="1"
+          min="0.01"
+          [max]="maxAmount"
           step="any"
           placeholder="0.00"
           class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm font-bold focus:outline-none transition-colors"
-          [ngClass]="formSubmitted() && (!formData.amount || formData.amount <= 0)
+          [ngClass]="formSubmitted() && !isValidAmount(formData.amount)
             ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20'
             : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
         />
-        @if (formSubmitted() && (!formData.amount || formData.amount <= 0)) {
-          <p class="text-[11px] font-medium text-feedback-danger mt-1">Positive amount is required.</p>
+        @if (formSubmitted() && !isValidAmount(formData.amount)) {
+          <p class="text-[11px] font-medium text-feedback-danger mt-1">Enter an amount more than 0 and under ₹10 lakh crore.</p>
         }
       </div>
 
@@ -311,6 +313,7 @@
               type="text"
               [(ngModel)]="formData.transferDetail!.source"
               name="source"
+              maxlength="100"
               placeholder="e.g. HDFC Bank"
               class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
             />
@@ -321,6 +324,7 @@
               type="text"
               [(ngModel)]="formData.transferDetail!.destination"
               name="destination"
+              maxlength="100"
               placeholder="e.g. Savings Account"
               class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
             />
@@ -348,6 +352,7 @@
         type="text"
         [(ngModel)]="formData.remarks"
         name="remarks"
+        maxlength="500"
         placeholder="Enter notes, folio number, or transaction details (optional)"
         class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
       />
@@ -378,6 +383,7 @@
                 type="text"
                 [(ngModel)]="formData.taxProfile.financialYear"
                 name="financialYear"
+                maxlength="10"
                 placeholder="e.g. 2026-2027"
                 class="w-full px-3.5 py-2 rounded-xl border border-border bg-card text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
               />

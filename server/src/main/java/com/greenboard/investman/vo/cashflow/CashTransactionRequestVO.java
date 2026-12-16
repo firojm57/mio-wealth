@@ -1,6 +1,10 @@
 package com.greenboard.investman.vo.cashflow;
 
 import com.greenboard.investman.model.cashflow.TransactionType;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -20,28 +24,34 @@ import java.time.LocalDate;
 @Builder
 public class CashTransactionRequestVO {
 
-    @NotNull(message = "Transaction type is required")
+    @NotNull
     private TransactionType transactionType;
 
-    @NotBlank(message = "Title is required")
+    @NotBlank @Size(max = 150)
     private String title;
 
-    @NotNull(message = "Amount is required")
-    @Positive(message = "Amount must be strictly positive")
+    @NotNull
+    @Positive @Digits(integer = 13, fraction = 2)
     private BigDecimal amount;
 
-    @NotNull(message = "Transaction date is required")
+    @NotNull @PastOrPresent
     private LocalDate transactionDate;
 
-    @NotBlank(message = "Category code is required")
+    @NotBlank
     private String categoryCode;
 
     private LocalDate periodStart;
     private LocalDate periodEnd;
 
+    @Size(max = 500)
     private String remarks;
+
+    @Size(max = 255)
     private String tags;
 
+    @Valid
     private TransferDetailVO transferDetail;
+
+    @Valid
     private TaxProfileVO taxProfile;
 }

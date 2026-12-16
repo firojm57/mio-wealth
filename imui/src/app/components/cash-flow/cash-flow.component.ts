@@ -19,6 +19,7 @@ import { TagInputComponent } from '../../shared/components/tag-input/tag-input.c
 import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { TableColumn, TableAction, TablePagination } from '../../shared/components/data-table/data-table.model';
 
+import { MAX_AMOUNT, isValidAmount } from '../../models/limits';
 @Component({
   selector: 'app-cash-flow',
   standalone: true,
@@ -67,6 +68,8 @@ export class CashFlowComponent implements OnInit {
   readonly isSubmitting = signal<boolean>(false);
   readonly isTaxProfileExpanded = signal<boolean>(false);
   readonly formSubmitted = signal<boolean>(false);
+  readonly maxAmount = MAX_AMOUNT;
+  readonly isValidAmount = isValidAmount;
 
   // Selected Target for Edit / Delete
   readonly editingId = signal<string | null>(null);
@@ -244,7 +247,7 @@ export class CashFlowComponent implements OnInit {
   saveTransaction(): void {
     this.formSubmitted.set(true);
 
-    if (!this.formData.title?.trim() || !this.formData.amount || this.formData.amount <= 0 || !this.formData.categoryCode) {
+    if (!this.formData.title?.trim() || !isValidAmount(this.formData.amount) || !this.formData.categoryCode) {
       this.toastService.showToast('Please fill in all required fields.', 'danger');
       return;
     }

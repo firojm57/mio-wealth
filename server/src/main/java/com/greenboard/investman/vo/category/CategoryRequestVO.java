@@ -1,6 +1,7 @@
 package com.greenboard.investman.vo.category;
 
 import com.greenboard.investman.model.common.DomainType;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -17,15 +18,16 @@ import lombok.Setter;
 @Builder
 public class CategoryRequestVO {
 
-    @NotBlank(message = "Category code is required")
-    @Pattern(regexp = "^[A-Z0-9_]{2,50}$", message = "Category code must be uppercase alphanumeric with underscores (2-50 chars)")
+    @NotBlank
+    @Pattern(regexp = "^[A-Z0-9_]{2,50}$", message = "must be 2 to 50 capital letters, digits or underscores")
     private String code;
 
-    @NotBlank(message = "Category name is required")
+    @NotBlank @Size(max = 100)
     private String name;
 
-    @NotNull(message = "Domain is required")
+    @NotNull
     private DomainType domain;
 
+    @Size(max = 255)
     private String description;
 }

@@ -3,7 +3,7 @@ import { LOCALE_ID } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeEnIn from '@angular/common/locales/en-IN';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { InvestmentComponent } from './investment.component';
 import { DashboardService } from '../../services/dashboard.service';
@@ -75,6 +75,17 @@ describe('InvestmentComponent', () => {
     const quantity = Array.from(compiled.querySelectorAll<HTMLInputElement>('input[type=number]'))
       .find(input => input.step === 'any');
     expect(quantity?.min).toBe('0.00000001');
+  });
+
+  it('shows a field error and sends nothing when the total cost is too large', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    component.isFormOpen.set(true);
+    Object.assign(component.formData, { assetName: 'Gold', categoryCode: 'GOLD', buyingPrice: 10_000_000_000_000 });
+    component.saveInvestment();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('under ₹10 lakh crore');
+    http.expectNone(r => r.method === 'POST');
   });
 
   it('should render Unrealized and Realized Profit / Loss cards with positive values', async () => {

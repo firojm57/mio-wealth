@@ -1,5 +1,8 @@
 package com.greenboard.investman.service.cashflow.impl;
 
+import com.greenboard.investman.model.common.DomainType;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import com.greenboard.investman.model.cashflow.CashTransaction;
 import com.greenboard.investman.model.cashflow.TaxProfile;
 import com.greenboard.investman.model.cashflow.TransactionType;
@@ -39,8 +42,7 @@ public class CashTransactionServiceImpl implements CashTransactionService {
 
     @Override
     public CashTransactionResponseVO createTransaction(CashTransactionRequestVO request) {
-        FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid category code: " + request.getCategoryCode()));
+        FinancialCategory category = categoryRepository.require(request.getCategoryCode(), DomainType.valueOf(request.getTransactionType().name()));
 
         CashTransaction transaction = CashTransaction.builder()
                 .transactionType(request.getTransactionType())
@@ -67,9 +69,7 @@ public class CashTransactionServiceImpl implements CashTransactionService {
         if (request.getTaxProfile() != null) {
             TaxProfile taxProfile = TaxProfile.builder()
                     .transaction(transaction)
-                    .financialYear(request.getTaxProfile().getFinancialYear() != null
-                            ? request.getTaxProfile().getFinancialYear()
-                            : deriveFinancialYear(request.getTransactionDate()))
+                    .financialYear(financialYearOf(request))
                     .taxHead(request.getTaxProfile().getTaxHead())
                     .isTaxable(request.getTaxProfile().isTaxable())
                     .build();
@@ -83,10 +83,9 @@ public class CashTransactionServiceImpl implements CashTransactionService {
     @Override
     public CashTransactionResponseVO updateTransaction(String id, CashTransactionRequestVO request) {
         CashTransaction existing = transactionRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Cash transaction not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cash transaction not found: " + id));
 
-        FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid category code: " + request.getCategoryCode()));
+        FinancialCategory category = categoryRepository.require(request.getCategoryCode(), DomainType.valueOf(request.getTransactionType().name()));
 
         existing.setTransactionType(request.getTransactionType());
         existing.setTitle(request.getTitle());
@@ -120,15 +119,13 @@ public class CashTransactionServiceImpl implements CashTransactionService {
             if (existing.getTaxProfile() == null) {
                 TaxProfile tp = TaxProfile.builder()
                         .transaction(existing)
-                        .financialYear(request.getTaxProfile().getFinancialYear() != null
-                                ? request.getTaxProfile().getFinancialYear()
-                                : deriveFinancialYear(request.getTransactionDate()))
+                        .financialYear(financialYearOf(request))
                         .taxHead(request.getTaxProfile().getTaxHead())
                         .isTaxable(request.getTaxProfile().isTaxable())
                         .build();
                 existing.setTaxProfile(tp);
             } else {
-                existing.getTaxProfile().setFinancialYear(request.getTaxProfile().getFinancialYear());
+                existing.getTaxProfile().setFinancialYear(financialYearOf(request));
                 existing.getTaxProfile().setTaxHead(request.getTaxProfile().getTaxHead());
                 existing.getTaxProfile().setTaxable(request.getTaxProfile().isTaxable());
             }
@@ -143,7 +140,7 @@ public class CashTransactionServiceImpl implements CashTransactionService {
     @Override
     public void deleteTransaction(String id) {
         if (!transactionRepository.existsById(id)) {
-            throw new IllegalArgumentException("Cash transaction not found with id: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cash transaction not found: " + id);
         }
         transactionRepository.deleteById(id);
     }
@@ -153,7 +150,7 @@ public class CashTransactionServiceImpl implements CashTransactionService {
     public CashTransactionResponseVO getTransactionById(String id) {
         return transactionRepository.findById(id)
                 .map(this::mapToResponse)
-                .orElseThrow(() -> new IllegalArgumentException("Cash transaction not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cash transaction not found: " + id));
     }
 
     @Override
@@ -232,6 +229,11 @@ public class CashTransactionServiceImpl implements CashTransactionService {
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();
+    }
+
+    private String financialYearOf(CashTransactionRequestVO request) {
+        String year = request.getTaxProfile().getFinancialYear();
+        return year != null ? year : deriveFinancialYear(request.getTransactionDate());
     }
 
     private String deriveFinancialYear(LocalDate date) {

@@ -11,6 +11,7 @@ import com.greenboard.investman.vo.balance.LiabilityRequestVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -31,7 +32,7 @@ import static org.mockito.Mockito.when;
 class LiabilityServiceTest {
 
     @Mock private LiabilityRepository liabilityRepository;
-    @Mock private FinancialCategoryRepository categoryRepository;
+    @Mock(answer = Answers.CALLS_REAL_METHODS) private FinancialCategoryRepository categoryRepository;
     private LiabilityService service;
 
     @BeforeEach
@@ -46,10 +47,10 @@ class LiabilityServiceTest {
         existing.setId("d1");
         existing.setCreatedAt(added);
         when(liabilityRepository.findById("d1")).thenReturn(Optional.of(existing));
-        when(categoryRepository.findById("HOME_LOAN")).thenReturn(Optional.of(category("HOME_LOAN", DomainType.LIABILITY)));
+        when(categoryRepository.findByCodeAndDomain("HOME_LOAN", DomainType.LIABILITY)).thenReturn(Optional.of(category("HOME_LOAN", DomainType.LIABILITY)));
         when(liabilityRepository.save(any(Liability.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        LiabilityItemVO updated = service.updateLiability("d1", request(" HDFC Home Loan ", "HOME_LOAN", "3420000"));
+        LiabilityItemVO updated = service.updateLiability("d1", request("HDFC Home Loan", "HOME_LOAN", "3420000"));
 
         assertEquals("HDFC Home Loan", updated.getName());
         assertEquals(new BigDecimal("3420000"), updated.getAmount());
@@ -59,7 +60,6 @@ class LiabilityServiceTest {
 
     @Test
     void nonDebtCategoryIsRejected() {
-        when(categoryRepository.findById("SALARY")).thenReturn(Optional.of(category("SALARY", DomainType.INCOME)));
 
         assertStatus(HttpStatus.BAD_REQUEST, () -> service.createLiability(request("x", "SALARY", "1000")));
         verify(liabilityRepository, never()).save(any());

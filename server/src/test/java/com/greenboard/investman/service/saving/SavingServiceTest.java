@@ -10,6 +10,7 @@ import com.greenboard.investman.vo.saving.SavingVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -30,7 +31,7 @@ import static org.mockito.Mockito.when;
 class SavingServiceTest {
 
     @Mock private SavingRepository savingRepository;
-    @Mock private FinancialCategoryRepository categoryRepository;
+    @Mock(answer = Answers.CALLS_REAL_METHODS) private FinancialCategoryRepository categoryRepository;
     private SavingService service;
 
     @BeforeEach
@@ -40,10 +41,10 @@ class SavingServiceTest {
 
     @Test
     void createStoresTheAccount() {
-        when(categoryRepository.findById("PPF")).thenReturn(Optional.of(category("PPF", DomainType.SAVING)));
+        when(categoryRepository.findByCodeAndDomain("PPF", DomainType.SAVING)).thenReturn(Optional.of(category("PPF", DomainType.SAVING)));
         when(savingRepository.save(any(Saving.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        SavingVO saved = service.createSaving(request("  SBI PPF ", "PPF"));
+        SavingVO saved = service.createSaving(request("SBI PPF", "PPF"));
 
         assertEquals("SBI PPF", saved.name());
         assertEquals("PPF", saved.categoryCode());
@@ -53,7 +54,6 @@ class SavingServiceTest {
 
     @Test
     void nonSavingCategoryIsRejected() {
-        when(categoryRepository.findById("STOCKS")).thenReturn(Optional.of(category("STOCKS", DomainType.INVESTMENT)));
 
         assertStatus(HttpStatus.BAD_REQUEST, () -> service.createSaving(request("x", "STOCKS")));
         verify(savingRepository, never()).save(any());
@@ -61,7 +61,6 @@ class SavingServiceTest {
 
     @Test
     void unknownCategoryIsRejected() {
-        when(categoryRepository.findById("NOPE")).thenReturn(Optional.empty());
 
         assertStatus(HttpStatus.BAD_REQUEST, () -> service.createSaving(request("x", "NOPE")));
     }

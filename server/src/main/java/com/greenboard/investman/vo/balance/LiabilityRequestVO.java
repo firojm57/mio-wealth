@@ -1,6 +1,8 @@
 package com.greenboard.investman.vo.balance;
 
 import java.math.BigDecimal;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -19,21 +21,24 @@ import lombok.Setter;
 @Builder
 public class LiabilityRequestVO {
 
-    @NotBlank(message = "name is required")
+    @NotBlank @Size(max = 150)
     private String name;
 
-    @NotBlank(message = "categoryCode is required")
+    @NotBlank
     private String categoryCode;
 
-    @NotNull(message = "amount is required")
-    @Positive(message = "amount must be positive")
+    @NotNull
+    @Positive @Digits(integer = 13, fraction = 2)
     private BigDecimal amount;
 
-    @NotNull(message = "interestRate is required")
-    @PositiveOrZero(message = "interestRate must be zero or positive")
-    @DecimalMax(value = "100", message = "interestRate must be at most 100")
+    @NotNull
+    @PositiveOrZero
+    @DecimalMax("100") @Digits(integer = 3, fraction = 2)
     private BigDecimal interestRate;
 
+    @Size(max = 255)
     private String remarks;
+
+    @Size(max = 255)
     private String tags;
 }

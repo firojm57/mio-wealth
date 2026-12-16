@@ -123,7 +123,7 @@ CREATE TABLE IF NOT EXISTS investment (
     is_sold BOOLEAN NOT NULL DEFAULT false,
     selling_price NUMERIC(15,2),
     sold_date TIMESTAMP,
-    percent_change NUMERIC(7,2) DEFAULT 0,
+    percent_change NUMERIC(9,2) DEFAULT 0,
     remarks VARCHAR(255),
     tags VARCHAR(255),
     CONSTRAINT fk_investment_category FOREIGN KEY (category_code) REFERENCES category (code)

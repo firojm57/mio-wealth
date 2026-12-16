@@ -73,11 +73,8 @@ public class LiabilityServiceImpl implements LiabilityService {
     }
 
     private Liability apply(Liability liability, LiabilityRequestVO request) {
-        FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
-                .filter(c -> c.getDomain() == DomainType.LIABILITY)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "categoryCode must be a debt category: " + request.getCategoryCode()));
-        liability.setName(request.getName().trim());
+        FinancialCategory category = categoryRepository.require(request.getCategoryCode(), DomainType.LIABILITY);
+        liability.setName(request.getName());
         liability.setCategory(category);
         liability.setAmount(request.getAmount());
         liability.setInterestRate(request.getInterestRate());
