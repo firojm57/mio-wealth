@@ -2,13 +2,13 @@
 
 ## 1. Schema
 
-- [ ] 1.1 In the tenant `V1` script's `saving` table, rename `institution_name` to `name`, add `interest_rate NUMERIC(7,2)` and `maturity_date DATE`, and remove `account_number` and `action`; verify on a recreated local database that a new user's `saving` table has these columns
+- [ ] 1.1 In the tenant `V1` script's `saving` table, rename `institution_name` to `name`, add `interest_rate NUMERIC(7,2)` and `maturity_date DATE`, change `saving_date` to `DATE NOT NULL DEFAULT CURRENT_DATE`, and remove `account_number` and `action`; verify on a recreated local database that a new user's `saving` table has these columns
 
 ## 2. Server
 
-- [ ] 2.1 Update `Saving` (rename field, add the two fields, remove the dropped ones) and `AssetServiceImpl`; verify balance totals still include savings
+- [ ] 2.1 Update `Saving` (rename field, add the two fields, `savingDate` and `maturityDate` as `LocalDate`, remove the dropped ones) and `AssetServiceImpl`; verify balance totals still include savings
 - [ ] 2.2 Add records `SavingRequestVO` (Bean Validation as in design) and `SavingVO` in `vo/saving`
-- [ ] 2.3 Add `SavingService` (list newest first, get, create, update, delete; category must be SAVING → 400; not found → 404; `ensureTagsExist` for tags); verify unit tests for each rule
+- [ ] 2.3 Add `SavingService` (list newest first, get, create, update, delete; category must be SAVING → 400; not found → 404; tags stored as given, with no tag-table lookup); verify unit tests for each rule
 - [ ] 2.4 Add `SavingController` at `/api/v1/savings` with OpenAPI annotations like the other controllers; verify with MockMvc: create, list, update, delete, wrong category 400, unknown id 404, no token 401
 
 ## 3. UI

@@ -20,6 +20,5 @@
 
 ## Risks / Trade-offs
 
-- [Existing tenants already have "Realized Capital Loss" income entries] → leave stored data alone; the release note tells users they can delete those entries. No data migration of user entries.
 - [Removing the edit-form sold toggle removes a way to fix a wrong sale price] → deleting and re-adding is acceptable for launch; revisit if users ask.
-- [API field removals] → the UI is the only client and is updated in the same change.
+- [API field removals] → nothing is released yet, so fields are removed in place and the UI changes in the same change; after release such changes follow the API rule in `openspec/config.yaml`.

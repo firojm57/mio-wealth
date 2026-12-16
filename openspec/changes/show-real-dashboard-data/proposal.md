@@ -11,7 +11,7 @@ Mio Wealth is a simple tracker of what an Indian person owns and owes, built onl
 - **Overview shows only the user's own data:**
   - Net worth, total assets (with the split between investments and savings written under it), total debts and investment return, each from an existing API.
   - "Income and spending": the last 6 months as bars from the existing `/cash-flow/trends` endpoint (already loaded, never used), plus this month's income, spending, amount saved and savings rate.
-  - "Where your money is": assets grouped by category (Stocks, Mutual Funds, PPF, FD, …) as percentage bars, from the existing balance summary.
+  - "Where your money is": assets grouped by category (Stocks, Mutual Funds, PPF, FD, …) as percentage bars, from the existing balance summary endpoint (`GET /balance/summary`), extended with totals per category.
   - "Spending by category": this month's expenses grouped by category. The cash-flow summary gains an `expenseByCategory` list.
   - "Recent activity": the latest 5 income, expense and transfer entries from the existing transactions endpoint.
   - Every card has an empty state that tells the user what to add and links to the page where they add it.
@@ -34,7 +34,7 @@ Mio Wealth is a simple tracker of what an Indian person owns and owes, built onl
 ## Impact
 
 - UI: `dashboard-viewport` (template rewritten, smaller), `balance`, `top-menu`, `side-menu`, `app.routes.ts`, `app.config.ts`, `dashboard.service.ts`, `environment*.ts`, `data-table`, `cash-flow.service.ts` (one read method), `cash-flow.model.ts`, `en.json`; delete `section-placeholder/`.
-- Server: `CashFlowSummaryVO`, `CashFlowAnalyticsServiceImpl.getSummary`, one new query in `CashTransactionRepository`.
+- Server: `CashFlowSummaryVO`, `CashFlowAnalyticsServiceImpl.getSummary`, one new query in `CashTransactionRepository`; `BalanceMetricsVO` and `PortfolioServiceImpl.getSummaryMetrics`; `GET /balance` and its VO marked deprecated for a later cleanup.
 - Docs: `docs/api-reference.md` (summary response).
 
 ## Out of scope

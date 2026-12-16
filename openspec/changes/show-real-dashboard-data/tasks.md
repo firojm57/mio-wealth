@@ -4,7 +4,9 @@
 
 - [ ] 1.1 Add a JPQL query to `CashTransactionRepository` summing EXPENSE amounts by `category.code`/`category.name` between two dates; verify with a repository or service test
 - [ ] 1.2 Add record `CategoryAmountVO(code, name, amount)` in `vo/cashflow`; extend `CashFlowSummaryVO` with `expenseByCategory` (largest first) and replace `totalTransferInflow`/`totalTransferOutflow` with `totalTransfer`; verify `CashFlowAnalyticsServiceImpl.getSummary` unit test for a month with two categories
-- [ ] 1.3 Update the summary response in `docs/api-reference.md`; verify field names match the VO
+- [ ] 1.3 Extend `BalanceMetricsVO` with `assetsByCategory` (reusing `CategoryAmountVO`, largest first) filled in `PortfolioServiceImpl.getSummaryMetrics`; verify a unit test with two categories
+- [ ] 1.4 Mark `GET /balance`, `PortfolioService.getFullBalance`, `BalanceSummaryVO` and `BalanceService.loadBalanceSummary()` deprecated (`@Deprecated`, JSDoc `@deprecated`, and `deprecated = true` on the OpenAPI operation); verify the build has no new callers of them
+- [ ] 1.5 Update the summary responses in `docs/api-reference.md` and mark `GET /balance` deprecated there; verify field names match the VOs
 
 ## 2. Money format
 
@@ -14,7 +16,7 @@
 
 ## 3. Overview
 
-- [ ] 3.1 In `DashboardViewportComponent` load `balanceService.loadBalanceSummary()`, `cashFlowService.loadSummary(year, month)` for the current month, `loadTrends(6)`, the investment summary and recent entries; add `computed()` values for the asset split, assets by category, bar heights and savings figures; delete getters no longer used
+- [ ] 3.1 In `DashboardViewportComponent` load `balanceService.loadSummary()`, `cashFlowService.loadSummary(year, month)` for the current month, `loadTrends(6)`, the investment summary and recent entries (no holdings list); add `computed()` values for the asset split, bar heights and savings figures; delete getters no longer used
 - [ ] 3.2 Add `CashFlowService.recent(size)` returning `GET /cash-flow/transactions?size={size}` without setting the Cash Flow page's signals; verify a unit test
 - [ ] 3.3 Rewrite the template: headline cards, 6-month income/spending bars with real month labels and this month's saved amount and rate, "Where your money is", "Spending by category", "Recent activity"; each card with an empty state linking to its page; verify with a seeded user and with an empty user
 - [ ] 3.4 Delete the SVG chart, the always-on tooltip, the donut, the Goals card, the "Live"/"vs last month" badges and the header buttons; verify no `<button>` without `(click)` or `routerLink` remains in the template

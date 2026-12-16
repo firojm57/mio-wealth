@@ -8,6 +8,7 @@ On a phone every page looks empty after sign-in. The side menu's host element ke
 
 - The side menu takes no space on phones: its host is a block only from the `md` breakpoint. The slide-in drawer (already `position: fixed`) keeps working.
 - Delete `side-menu.component.css`; its only rule is the one that causes the bug, and the host classes in `app.html` express the same thing per breakpoint.
+- The side menu's own code is not production grade, so it is rewritten rather than reused: it marks the current page by substring match on the URL plus a second hand-kept `activeTab` signal, recomputes that several times per item on every change check, and never ends its router subscription. Menu items become router links (`routerLink`, `routerLinkActive`, `aria-current="page"`), which deletes that tracking. The markup and classes stay. This moves the side-menu part of `a11y-basics` here, since the same file is being fixed.
 - Check every signed-in page at 360 px and 390 px wide: content visible at the top, no sideways scroll of the page, tables scroll inside their card, dialogs fit the screen with their buttons reachable. Fix only what that check finds, using Tailwind classes on the existing elements.
 
 ## Capabilities
@@ -20,11 +21,11 @@ On a phone every page looks empty after sign-in. The side menu's host element ke
 
 ## Impact
 
-- UI only: `app.html`, `side-menu.component.ts` (drop `styleUrl`), delete `side-menu.component.css`; small class changes in page templates if the width check finds overflow.
+- UI only: `app.html`, `side-menu` component and template (router links; delete `isActive`, `selectItem`, `selectTab`, `syncActiveRoute`, `getDesktopIconClass`, the router subscription and `NavItem.tab`/`name`), `DashboardService` (`activeTab`/`setActiveTab` deleted once `show-real-dashboard-data` removes the Settings caller), delete `side-menu.component.css`; small class changes in page templates if the width check finds overflow.
 - No API or schema change.
 
 ## Out of scope
 
-- Turning navigation buttons into links: `a11y-basics`.
+- Other accessibility work (labels, focus, contrast): `a11y-basics`.
 - A bottom tab bar or any new mobile navigation pattern: the existing drawer is enough.
 - Page content changes (dead buttons, fake data): `show-real-dashboard-data`.

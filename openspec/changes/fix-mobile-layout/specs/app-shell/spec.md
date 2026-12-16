@@ -38,3 +38,14 @@ No signed-in page SHALL scroll sideways as a whole from 360 px wide. Wide tables
 #### Scenario: Dialog on a phone
 - **WHEN** a phone user opens Add Investment
 - **THEN** the dialog fits the screen width and its Save and Cancel buttons can be reached
+
+### Requirement: Navigation marks the current page
+The navigation SHALL show exactly one item as current, the one for the page that is open, using links that the browser and screen readers treat as navigation, so the current item is right after a reload, a direct link or the back button.
+
+#### Scenario: Reload on a page
+- **WHEN** a signed-in user reloads the browser on Cash Flow
+- **THEN** only Cash Flow is shown as the current page in the navigation
+
+#### Scenario: Open in a new tab
+- **WHEN** a laptop user middle-clicks Investments in the navigation
+- **THEN** Investments opens in a new browser tab

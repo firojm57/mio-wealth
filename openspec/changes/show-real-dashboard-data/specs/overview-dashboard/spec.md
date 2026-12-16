@@ -40,7 +40,7 @@ The Overview SHALL show income and spending for each of the last 6 calendar mont
 - **THEN** the Overview shows ₹30,000 saved and a 37.5% savings rate
 
 ### Requirement: Where the money is
-The Overview SHALL show the user's assets grouped by category (for example Stocks, Mutual Funds, PPF, FD) with each group's amount and share of total assets.
+The Overview SHALL show the user's assets grouped by category (for example Stocks, Mutual Funds, PPF, FD) with each group's amount and share of total assets. The balance summary API SHALL return these groups so a client does not need to download every holding.
 
 #### Scenario: Two categories
 - **WHEN** a user owns ₹75,000 in Mutual Funds and ₹25,000 in an FD
