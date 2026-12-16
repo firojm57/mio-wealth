@@ -47,7 +47,7 @@ describe('InvestmentComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelectorAll('tbody tr').length).toBe(1);
+    expect(compiled.querySelector('table')).toBeNull();
     expect(compiled.textContent).toContain('No investment records found');
   });
 

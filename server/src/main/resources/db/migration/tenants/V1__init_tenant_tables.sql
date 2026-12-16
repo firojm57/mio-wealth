@@ -132,13 +132,13 @@ CREATE TABLE IF NOT EXISTS investment (
 -- 6. Tenant Savings & Schemes
 CREATE TABLE IF NOT EXISTS saving (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
-    institution_name VARCHAR(150) NOT NULL,
-    account_number VARCHAR(100),
+    name VARCHAR(150) NOT NULL,
     amount NUMERIC(15,2) NOT NULL DEFAULT 0,
-    saving_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    interest_rate NUMERIC(7,2),
+    saving_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    maturity_date DATE,
     remarks VARCHAR(255),
     tags VARCHAR(255),
-    action VARCHAR(50) NOT NULL DEFAULT 'DEPOSIT',
     category_code VARCHAR(50) NOT NULL,
     CONSTRAINT fk_saving_category FOREIGN KEY (category_code) REFERENCES category (code)
 );

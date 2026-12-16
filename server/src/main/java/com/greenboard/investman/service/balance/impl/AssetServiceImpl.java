@@ -35,7 +35,7 @@ public class AssetServiceImpl implements AssetService {
         for (Saving saving : savings) {
             assets.add(AssetItemVO.builder()
                     .id(saving.getId())
-                    .name(saving.getInstitutionName())
+                    .name(saving.getName())
                     .symbol(saving.getCategory() != null ? saving.getCategory().getCode() : "SAVINGS")
                     .domain("SAVING")
                     .categoryCode(saving.getCategory() != null ? saving.getCategory().getCode() : "SAVINGS_ACCOUNT")
@@ -44,7 +44,7 @@ public class AssetServiceImpl implements AssetService {
                     .quantity(BigDecimal.ONE)
                     .unitPrice(saving.getAmount())
                     .tags(saving.getTags())
-                    .date(saving.getSavingDate())
+                    .date(saving.getSavingDate().atStartOfDay())
                     .build());
         }
 

@@ -5,6 +5,7 @@
   "NAV": {
     "OVERVIEW": "Overview",
     "INVESTMENTS": "Investments",
+    "SAVINGS": "Savings",
     "CASH_FLOW": "Cash Flow",
     "DEBT": "Debt",
     "BALANCE": "Balance"
@@ -31,5 +32,34 @@
     "ADD_ENTRY": "Add an entry",
     "RECENT_ACTIVITY": "Recent activity",
     "NO_ACTIVITY": "No income, expenses or transfers yet."
+  },
+  "SAVINGS": {
+    "TITLE": "Saving accounts",
+    "TOTAL": "Total savings",
+    "ACCOUNTS": "Across {{count}} account(s)",
+    "THIS_MONTH": "Saved this month",
+    "THIS_MONTH_HINT": "This month's income minus spending",
+    "ADD_CASH_FLOW": "Add income and spending in Cash Flow",
+    "ADD": "Add saving",
+    "EDIT": "Edit saving",
+    "TYPE": "Type",
+    "NAME": "Account name",
+    "NAME_HINT": "For example, SBI PPF or HDFC FD",
+    "NAME_REQUIRED": "Account name is required.",
+    "BALANCE": "Balance",
+    "AMOUNT_REQUIRED": "Balance must be 0 or more.",
+    "INTEREST": "Interest rate",
+    "SINCE": "Since",
+    "MATURES": "Matures on",
+    "DATE_INVALID": "Pick a date that is not in the future.",
+    "TAGS": "Tags",
+    "REMARKS": "Remarks",
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "DELETE": "Delete",
+    "DELETE_TITLE": "Delete saving",
+    "DELETE_MESSAGE": "Delete '{{name}}'? This can't be undone.",
+    "EMPTY_TITLE": "No saving accounts yet",
+    "EMPTY_SUBTITLE": "Add your PPF, EPF, FDs, savings account or cash to see your full net worth."
   }
 }

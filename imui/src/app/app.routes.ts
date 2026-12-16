@@ -7,6 +7,7 @@ import { InvestmentComponent } from './components/investment/investment.componen
 import { BalanceComponent } from './components/balance/balance.component';
 import { CashFlowComponent } from './components/cash-flow/cash-flow.component';
 import { DebtComponent } from './components/debt/debt.component';
+import { SavingsComponent } from './components/savings/savings.component';
 
 export const routes: Routes = [
   {
@@ -25,6 +26,11 @@ export const routes: Routes = [
   {
     path: 'investments',
     component: InvestmentComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'savings',
+    component: SavingsComponent,
     canActivate: [authGuard]
   },
   {

@@ -76,13 +76,13 @@ erDiagram
 
     tenant_saving {
         varchar(36) id PK "UUID v4 Primary Key"
-        varchar(150) institution_name "Bank / Fund Provider Name"
-        varchar(100) account_number "Account Reference"
+        varchar(150) name "Account Name"
         numeric(15_2) amount "Balance"
-        timestamp saving_date "Date Recorded"
+        numeric(7_2) interest_rate "Interest Rate %"
+        date saving_date "Since"
+        date maturity_date "Matures On"
         varchar(255) remarks "Notes"
         varchar(255) tags "Tags"
-        varchar(50) action "DEPOSIT / WITHDRAW"
         varchar(50) category_code FK "Category"
     }
 
@@ -221,13 +221,13 @@ Tracks liquid cash, bank deposits, provident funds, and emergency balances.
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `institution_name`| `VARCHAR(150)`| `NOT NULL` | — | Bank or provider name. |
-| `account_number` | `VARCHAR(100)` | `NULL` | — | Account reference. |
+| `name`| `VARCHAR(150)`| `NOT NULL` | — | Account name, e.g. "SBI PPF". |
 | `amount` | `NUMERIC(15,2)` | `NOT NULL` | `DEFAULT 0` | Balance in rupees. |
-| `saving_date` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Date recorded. |
+| `interest_rate` | `NUMERIC(7,2)` | `NULL` | — | Annual interest rate in percent. |
+| `saving_date` | `DATE` | `NOT NULL` | `DEFAULT CURRENT_DATE` | Day the account was opened or first recorded. |
+| `maturity_date` | `DATE` | `NULL` | — | Day it matures, if it does. |
 | `remarks` | `VARCHAR(255)` | `NULL` | — | Notes. |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Tags. |
-| `action` | `VARCHAR(50)` | `NOT NULL` | `DEFAULT 'DEPOSIT'` | `DEPOSIT` or `WITHDRAW`. |
+| `tags` | `VARCHAR(255)` | `NULL` | — | Comma-separated tags. |
 | `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (category)` | Saving category (e.g. `PPF`). |
 
 * **Foreign Key**: `CONSTRAINT fk_saving_category FOREIGN KEY (category_code) REFERENCES category(code)`

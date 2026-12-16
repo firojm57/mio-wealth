@@ -369,9 +369,61 @@ All `/api/v1/investments` endpoints need `Bearer <JWT_TOKEN>` and return [`Holdi
 
 ---
 
-## 5. User Profile Endpoints
+## 5. Savings Endpoints
 
-### 5.1 Get Current User Profile
+All `/api/v1/savings` endpoints need `Bearer <JWT_TOKEN>` and return [`SavingVO`](../server/src/main/java/com/greenboard/investman/vo/saving/SavingVO.java) (a list for 5.1). Dates are `yyyy-MM-dd`; amounts are plain JSON numbers in rupees. Savings count toward total assets in 3.1 and 3.2.
+
+### 5.1 List Savings
+`GET /api/v1/savings`, newest `savingDate` first.
+
+* **HTTP 200 OK**:
+  ```json
+  [
+    {
+      "id": "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+      "name": "SBI PPF",
+      "categoryCode": "PPF",
+      "categoryName": "Public Provident Fund (PPF)",
+      "amount": 200000.00,
+      "interestRate": 7.10,
+      "savingDate": "2026-04-01",
+      "maturityDate": "2041-03-31",
+      "remarks": null,
+      "tags": "Tax-saving"
+    }
+  ]
+  ```
+
+### 5.2 Get Saving
+`GET /api/v1/savings/{id}`. **HTTP 404** if it does not exist.
+
+### 5.3 Create Saving
+`POST /api/v1/savings` with [`SavingRequestVO`](../server/src/main/java/com/greenboard/investman/vo/saving/SavingRequestVO.java):
+```json
+{
+  "name": "SBI PPF",
+  "categoryCode": "PPF",
+  "amount": 200000.00,
+  "interestRate": 7.10,
+  "savingDate": "2026-04-01",
+  "maturityDate": "2041-03-31",
+  "remarks": null,
+  "tags": "Tax-saving"
+}
+```
+`name` (up to 150 characters), `categoryCode`, `amount` (0 to 9,999,999,999,999.99) and `savingDate` (not in the future, India time) are required; `interestRate` is 0 to 100; `remarks` and `tags` are up to 255 characters. **HTTP 201 Created**; **HTTP 400** with `ErrorResponseVO` if a rule fails or the category is not a SAVING category.
+
+### 5.4 Update Saving
+`PUT /api/v1/savings/{id}` with the same body and rules. **HTTP 200 OK**; **HTTP 404** if it does not exist.
+
+### 5.5 Delete Saving
+`DELETE /api/v1/savings/{id}`. **HTTP 204 No Content**; **HTTP 404** if it does not exist.
+
+---
+
+## 6. User Profile Endpoints
+
+### 6.1 Get Current User Profile
 Retrieves the profile information for the active tenant from `tenant_<uuid>.user_profile`.
 
 * **Method**: `GET`
