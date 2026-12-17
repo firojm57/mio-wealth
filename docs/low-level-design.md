@@ -236,6 +236,15 @@ Every new page, form or dialog meets these before it merges:
 - **Names**: a button or link that shows only an icon has an `aria-label` saying what it does; a row action in `app-data-table` gets the row's name from `rowLabelKey` (default `name`). Icon SVGs carry `aria-hidden="true"`. Links say where they go.
 - **Dialogs**: use [`app-modal-dialog`](../imui/src/app/shared/components/modal-dialog/modal-dialog.component.ts) (or `app-confirm-dialog`, which wraps it) with a `title`. It names itself from that title, focuses the first field, keeps Tab inside, closes on Escape and gives focus back to the opener.
 - **Messages**: show results with `ToastService`. The toast region is announced politely, and `danger` toasts as alerts, without moving focus.
+- **Scan**: add the page to `PAGES` in [`imui/e2e/fixtures.ts`](../imui/e2e/fixtures.ts) so the smoke tests scan it.
+
+### 4.7 End-to-End Smoke Tests
+
+[`imui/e2e/`](../imui/e2e) holds Playwright tests that run in Chromium against the started app and its real database (CI job `e2e`; locally `npm run e2e`, see the README):
+
+- **Main journey** (`journey.spec.ts`): signs up and signs in through the pages, adds an investment (₹10,000), a saving (₹5,000), a debt (₹2,000) and an income entry, checks the overview's assets, split, debts, net worth and recent activity, and signs out.
+- **Every page** (`pages.spec.ts`, one shared signed-in user): each page in `PAGES` survives a reload of its URL, fits 360×740 and 390×844 with no sideways scrolling, and has no axe violation of serious or critical impact; the phone menu opens and closes; login and sign-up fit a phone and pass the scan signed out.
+- Selectors use roles and labels only, so a missing label fails a test. Each test waits on what it expects to see, never a fixed sleep; CI retries a failed test once and keeps the HTML report and the server log for 14 days.
 
 ---
 

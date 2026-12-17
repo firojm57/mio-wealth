@@ -35,7 +35,7 @@
     <!-- User Profile Avatar with Click Dropdown -->
     <div class="relative">
       <button (click)="toggleProfileDropdown()"
-        aria-label="Account menu" aria-haspopup="menu" [attr.aria-expanded]="showProfileDropdown"
+        [attr.aria-label]="getUserInitials() + ' account menu'" aria-haspopup="menu" [attr.aria-expanded]="showProfileDropdown"
         class="flex items-center justify-center p-0.5 rounded-full border border-border hover:ring-2 hover:ring-accent-secondary transition-all duration-300 cursor-pointer">
         <div
           class="w-8 h-8 rounded-full bg-gradient-to-tr from-accent-primary to-accent-primary/80 text-card font-bold text-xs flex items-center justify-center shadow-sm">

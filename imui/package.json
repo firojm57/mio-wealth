@@ -8,7 +8,8 @@
     "build": "ng build",
     "build:static": "ng build && node -e \"const fs=require('fs'),d='../server/src/main/resources/static';fs.rmSync(d,{recursive:true,force:true});fs.cpSync('dist/imui/browser',d,{recursive:true})\"",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "e2e": "playwright test"
   },
   "private": true,
   "packageManager": "npm@11.12.1",
@@ -31,6 +32,8 @@
     "@angular/build": "^21.2.11",
     "@angular/cli": "^21.2.11",
     "@angular/compiler-cli": "^21.2.0",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
     "jsdom": "^28.0.0",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",

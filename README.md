@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/firojm57/mio-wealth/actions/workflows/ci.yml/badge.svg)](https://github.com/firojm57/mio-wealth/actions/workflows/ci.yml)
 
-Every pull request and push to `main` runs three checks: server tests against a throwaway Postgres, UI tests plus a production build, and a Docker image build that is never pushed anywhere.
+Every pull request and push to `main` runs four checks: server tests against a throwaway Postgres, UI tests plus a production build, end-to-end smoke tests in Chromium against the started app, and a Docker image build that is never pushed anywhere.
 
 Welcome to **Mio Wealth** (Investman), a cloud-native, enterprise-grade personal finance, wealth portfolio, and investment management platform built with modern **Angular 21** and **Spring Boot 4.2 (Java 21)**.
 
@@ -127,6 +127,14 @@ From the project root, with PostgreSQL running on port `5432` (for example `dock
 run.bat       # Windows
 ```
 Both scripts install UI packages on first run, compile the Angular UI, embed it into `server/src/main/resources/static/`, and start the Spring Boot server with the `local` profile on `http://localhost:8080`.
+
+### 5. End-to-End Smoke Tests (Playwright)
+With the app running on `http://localhost:8080` (for example from `run.sh`), from `imui/`:
+```bash
+npx playwright install chromium   # first time only
+npm run e2e                       # E2E_BASE_URL=http://localhost:4200 npm run e2e to test the dev server instead
+```
+The suite signs up two new users, so a third run within 15 minutes meets the sign-up limit (5 per address); restart the server to clear it. Test users stay in your local database; drop and recreate `investmanDB` to clear them. On a failure, `npx playwright show-report` opens the report with a trace of each failed test.
 
 ---
 
