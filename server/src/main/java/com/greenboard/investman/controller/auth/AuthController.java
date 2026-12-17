@@ -1,6 +1,6 @@
 package com.greenboard.investman.controller.auth;
 
-import com.greenboard.investman.security.JwtAuthenticationFilter;
+import com.greenboard.investman.security.SessionCookie;
 import com.greenboard.investman.service.auth.AuthService;
 import com.greenboard.investman.service.auth.PasswordResetService;
 import com.greenboard.investman.vo.auth.AuthRequestVO;
@@ -17,17 +17,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.time.Duration;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -38,16 +34,12 @@ public class AuthController {
 
     private final AuthService authService;
     private final PasswordResetService passwordResetService;
-    private final Duration sessionLifetime;
-    private final boolean secureCookie;
+    private final SessionCookie sessionCookie;
 
-    public AuthController(AuthService authService, PasswordResetService passwordResetService,
-                          @Value("${app.jwt.expiration-ms}") long expirationMs,
-                          @Value("${app.session-cookie.secure:true}") boolean secureCookie) {
+    public AuthController(AuthService authService, PasswordResetService passwordResetService, SessionCookie sessionCookie) {
         this.authService = authService;
         this.passwordResetService = passwordResetService;
-        this.sessionLifetime = Duration.ofMillis(expirationMs);
-        this.secureCookie = secureCookie;
+        this.sessionCookie = sessionCookie;
     }
 
     @PostMapping("/login")
@@ -60,20 +52,14 @@ public class AuthController {
     public ResponseEntity<AuthResponseVO> login(@Valid @RequestBody AuthRequestVO request, HttpServletRequest http) {
         log.info("Processing login request for user '{}'", request.getUserId());
         AuthResponseVO response = authService.login(request, http.getRemoteAddr());
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, sessionCookie(response.getToken(), sessionLifetime)).body(response);
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, sessionCookie.issue(response.getToken())).body(response);
     }
 
     @PostMapping("/logout")
     @Operation(summary = "Sign out", description = "Clears the session cookie. Works with or without a valid session.")
     @ApiResponse(responseCode = "204", description = "Signed out")
     public ResponseEntity<Void> logout() {
-        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, sessionCookie("", Duration.ZERO)).build();
-    }
-
-    private String sessionCookie(String value, Duration maxAge) {
-        return ResponseCookie.from(JwtAuthenticationFilter.SESSION_COOKIE, value)
-                .httpOnly(true).secure(secureCookie).sameSite("Strict").path("/api").maxAge(maxAge)
-                .build().toString();
+        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, sessionCookie.clear()).build();
     }
 
     @PostMapping("/register")

@@ -54,6 +54,14 @@
           }
         </div>
 
+        <a routerLink="/account" (click)="closeDropdown()"
+          class="w-full text-left px-4 py-2 font-semibold text-xs text-text-primary hover:bg-background transition-colors duration-200 flex items-center space-x-2">
+          <svg class="w-4 h-4" aria-hidden="true">
+            <use href="assets/icons.svg#icon-settings"></use>
+          </svg>
+          <span>Account</span>
+        </a>
+
         <button (click)="signOut()"
           class="w-full text-left px-4 py-2 font-semibold text-xs text-feedback-danger hover:bg-background transition-colors duration-200 flex items-center space-x-2 cursor-pointer">
           <svg class="w-4 h-4 text-feedback-danger">

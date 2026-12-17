@@ -26,7 +26,6 @@ erDiagram
     }
 
     %% Tenant Schema Entities
-    tenant_user_profile ||--o{ tenant_user_address : "has addresses (1:N)"
     tenant_category ||--o{ tenant_investment : "classifies"
     tenant_category ||--o{ tenant_saving : "classifies"
     tenant_category ||--o{ tenant_liability : "classifies"
@@ -47,21 +46,9 @@ erDiagram
         varchar(100) last_name "Required Last Name"
         varchar(150) email_id "Email Address"
         varchar(30) mobile_number "Phone Number"
-        varchar(255) profile_picture "Avatar URL / Path"
         timestamp created_on "Audit Creation Timestamp"
         timestamp updated_on "Audit Last Modified Timestamp"
         timestamp last_login "Audit Last Login Timestamp"
-    }
-
-    tenant_user_address {
-        varchar(36) address_id PK "UUID v4 Primary Key"
-        varchar(36) user_profile_id FK "Foreign Key to user_profile"
-        varchar(255) line1 "Street Address Line 1"
-        varchar(255) line2 "Apartment / Suite"
-        varchar(100) city "City"
-        varchar(100) state "State / Province"
-        varchar(100) country "Country"
-        varchar(20) postal_code "ZIP / Postal Code"
     }
 
     tenant_investment {
@@ -143,33 +130,13 @@ Stores personal details for the tenant account holder.
 | `last_name` | `VARCHAR(100)` | `NOT NULL` | — | Last name / surname. |
 | `email_id` | `VARCHAR(150)` | `NOT NULL` | — | Primary contact email address. |
 | `mobile_number` | `VARCHAR(30)` | `NULL` | — | Telephone number. |
-| `profile_picture`| `VARCHAR(255)` | `NULL` | — | Profile avatar URL or storage path. |
 | `created_on` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Creation timestamp. |
 | `updated_on` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Last profile update timestamp. |
 | `last_login` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Most recent login timestamp. |
 
 ---
 
-### 3.2 `user_address`
-Stores physical residential or billing addresses for the tenant.
-* **JPA Entity**: [`com.greenboard.investman.model.user.Address`](../server/src/main/java/com/greenboard/investman/model/user/Address.java)
-
-| Column | SQL Type | Modifiers | Constraints | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `address_id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `user_profile_id`| `VARCHAR(36)` | `NOT NULL` | `FK (user_profile)` | Foreign key to `user_profile`. |
-| `line1` | `VARCHAR(255)` | `NULL` | — | Primary street address line. |
-| `line2` | `VARCHAR(255)` | `NULL` | — | Suite, apartment, or flat number. |
-| `city` | `VARCHAR(100)` | `NULL` | — | Municipality / city. |
-| `state` | `VARCHAR(100)` | `NULL` | — | State or province. |
-| `country` | `VARCHAR(100)` | `NULL` | — | Country name or ISO code. |
-| `postal_code` | `VARCHAR(20)` | `NULL` | — | Postal / ZIP code. |
-
-* **Foreign Key**: `CONSTRAINT fk_user_address_profile FOREIGN KEY (user_profile_id) REFERENCES user_profile(user_profile_id) ON DELETE CASCADE`
-
----
-
-### 3.3 `investment`
+### 3.2 `investment`
 Stores portfolio holdings, equities, funds, real estate, and bonds owned by the tenant.
 * **JPA Entity**: [`com.greenboard.investman.model.investment.Investment`](../server/src/main/java/com/greenboard/investman/model/investment/Investment.java)
 
@@ -192,7 +159,7 @@ Stores portfolio holdings, equities, funds, real estate, and bonds owned by the 
 
 ---
 
-### 3.4 `saving`
+### 3.3 `saving`
 Tracks liquid cash, bank deposits, provident funds, and emergency balances.
 * **JPA Entity**: [`com.greenboard.investman.model.saving.Saving`](../server/src/main/java/com/greenboard/investman/model/saving/Saving.java)
 
@@ -211,7 +178,7 @@ Tracks liquid cash, bank deposits, provident funds, and emergency balances.
 
 ---
 
-### 3.5 `liability`
+### 3.4 `liability`
 Tracks debt obligations, mortgages, vehicle loans, and credit card balances.
 * **JPA Entity**: [`com.greenboard.investman.model.liability.Liability`](../server/src/main/java/com/greenboard/investman/model/liability/Liability.java)
 

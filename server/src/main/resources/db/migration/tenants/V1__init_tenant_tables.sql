@@ -10,26 +10,12 @@ CREATE TABLE IF NOT EXISTS user_profile (
     last_name VARCHAR(100) NOT NULL,
     email_id VARCHAR(150) NOT NULL,
     mobile_number VARCHAR(30),
-    profile_picture VARCHAR(255),
     created_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     last_login TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
--- 2. Tenant Addresses
-CREATE TABLE IF NOT EXISTS user_address (
-    id VARCHAR(36) NOT NULL PRIMARY KEY,
-    line1 VARCHAR(255),
-    line2 VARCHAR(255),
-    city VARCHAR(100),
-    state VARCHAR(100),
-    country VARCHAR(100),
-    postal_code VARCHAR(20),
-    user_profile_id VARCHAR(36) NOT NULL,
-    CONSTRAINT fk_user_address_profile FOREIGN KEY (user_profile_id) REFERENCES user_profile (id) ON DELETE CASCADE
-);
-
--- 3. Tenant Categories (Dynamic Catalog per Tenant)
+-- 2. Tenant Categories (Dynamic Catalog per Tenant)
 CREATE TABLE IF NOT EXISTS category (
     code VARCHAR(50) NOT NULL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -92,7 +78,7 @@ INSERT INTO category (code, name, domain, description, is_custom) VALUES
 ('REMITTANCE', 'Remittance', 'TRANSFER', 'Inward or outward remittance', false)
 ON CONFLICT (code) DO NOTHING;
 
--- 4. Tenant Investments
+-- 3. Tenant Investments
 CREATE TABLE IF NOT EXISTS investment (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     asset_name VARCHAR(150) NOT NULL,
@@ -109,7 +95,7 @@ CREATE TABLE IF NOT EXISTS investment (
     CONSTRAINT fk_investment_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 5. Tenant Savings & Schemes
+-- 4. Tenant Savings & Schemes
 CREATE TABLE IF NOT EXISTS saving (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -122,7 +108,7 @@ CREATE TABLE IF NOT EXISTS saving (
     CONSTRAINT fk_saving_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 6. Tenant Liabilities & Debts
+-- 5. Tenant Liabilities & Debts
 CREATE TABLE IF NOT EXISTS liability (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -134,7 +120,7 @@ CREATE TABLE IF NOT EXISTS liability (
     CONSTRAINT fk_liability_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 7. Tenant Cash Flow Ledger (Core)
+-- 6. Tenant Cash Flow Ledger (Core)
 CREATE TABLE IF NOT EXISTS cash_transaction (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     transaction_type VARCHAR(20) NOT NULL, -- 'INCOME', 'EXPENSE', 'TRANSFER'
@@ -150,7 +136,7 @@ CREATE TABLE IF NOT EXISTS cash_transaction (
     CONSTRAINT fk_cash_txn_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 8. Transfer Detail Extension (TRANSFER transactions only)
+-- 7. Transfer Detail Extension (TRANSFER transactions only)
 CREATE TABLE IF NOT EXISTS transfer_detail (
     transaction_id VARCHAR(36) NOT NULL PRIMARY KEY,
     source VARCHAR(100),
@@ -159,7 +145,7 @@ CREATE TABLE IF NOT EXISTS transfer_detail (
     CONSTRAINT fk_transfer_cash_txn FOREIGN KEY (transaction_id) REFERENCES cash_transaction (id) ON DELETE CASCADE
 );
 
--- 9. Tax Profile Extension (Fiscal reporting and future tax calculations)
+-- 8. Tax Profile Extension (Fiscal reporting and future tax calculations)
 CREATE TABLE IF NOT EXISTS tax_profile (
     transaction_id VARCHAR(36) NOT NULL PRIMARY KEY,
     financial_year VARCHAR(10) NOT NULL,

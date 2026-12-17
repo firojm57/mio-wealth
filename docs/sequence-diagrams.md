@@ -41,7 +41,7 @@ sequenceDiagram
     Svc->>ProvSvc: provisionTenant(tenantSchema)
     ProvSvc->>DB: CREATE SCHEMA IF NOT EXISTS "tenant_uuid"
     ProvSvc->>Flyway: Programmatically execute migrations from db/migration/tenants
-    Flyway->>DB: Creates user_profile, user_address, investment, saving, liability, expense in tenant schema
+    Flyway->>DB: Creates user_profile, category, investment, saving, liability, cash_transaction and their extension tables in tenant schema
 
     Svc->>ProvSvc: initTenantProfile(tenantSchema, firstName, ...)
     ProvSvc->>DB: INSERT INTO "tenant_uuid".user_profile (...) VALUES (...)

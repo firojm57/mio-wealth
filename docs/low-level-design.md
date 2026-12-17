@@ -190,7 +190,7 @@ public class InvestmentServiceImpl implements InvestmentService {
 | [`BalanceController`](../server/src/main/java/com/greenboard/investman/controller/balance/BalanceController.java) | `/api/v1/balance` | Balance resources: `GET /summary` (totals, net worth, equity ratio, assets by category), `GET /assets`, and `GET/POST/PUT/DELETE /liabilities`. |
 | [`InvestmentController`](../server/src/main/java/com/greenboard/investman/controller/investment/InvestmentController.java) | `/api/v1/investments` | Full CRUD operations (`GET`, `POST`, `PUT`, `DELETE`) for tenant investment assets. |
 | [`CategoryController`](../server/src/main/java/com/greenboard/investman/controller/category/CategoryController.java) | `/api/v1/categories` | Retrieves the user's categories (built-in and their own) by domain. |
-| [`UserController`](../server/src/main/java/com/greenboard/investman/controller/user/UserController.java) | `/api/v1/users` | Retrieves the authenticated user's profile from their isolated tenant schema. |
+| [`UserController`](../server/src/main/java/com/greenboard/investman/controller/user/UserController.java) | `/api/v1/users` | The signed-in user's profile (read and correct), the download of all their data, and deleting the account. |
 | [`SpaController`](../server/src/main/java/com/greenboard/investman/controller/spa/SpaController.java) | Direct routes | Intercepts SPA route entries (`/overview`, `/investments`, `/login`, etc.) and forwards to `/index.html`. |
 
 ### 4.2 Services & Implementations
@@ -202,7 +202,8 @@ public class InvestmentServiceImpl implements InvestmentService {
 | [`AssetService`](../server/src/main/java/com/greenboard/investman/service/balance/AssetService.java) | `AssetServiceImpl` | Aggregates investment and saving assets from the tenant schema. |
 | [`LiabilityService`](../server/src/main/java/com/greenboard/investman/service/balance/LiabilityService.java) | `LiabilityServiceImpl` | Manages tenant debt obligations and loan records. |
 | [`InvestmentService`](../server/src/main/java/com/greenboard/investman/service/investment/InvestmentService.java) | `InvestmentServiceImpl` | Full CRUD operations for portfolio holdings in the tenant schema. |
-| [`UserProfileService`](../server/src/main/java/com/greenboard/investman/service/user/UserProfileService.java) | `UserProfileServiceImpl` | Retrieves personal profile information from the active tenant schema. |
+| [`UserProfileService`](../server/src/main/java/com/greenboard/investman/service/user/UserProfileService.java) | `UserProfileServiceImpl` | Reads and corrects the profile in the tenant schema; a new e-mail is also written to `user_login` and must be unused (409). |
+| [`AccountDataService`](../server/src/main/java/com/greenboard/investman/service/user/AccountDataService.java) | (concrete) | `export`: one `AccountExportVO` built from the other services' own VOs. `delete`: checks the password (wrong ones count toward the sign-in limit), deletes `user_login`, then `TenantProvisioningService.dropTenant`. |
 
 ### 4.3 Spring Data JPA Repositories
 

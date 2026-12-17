@@ -63,7 +63,7 @@ graph TB
             SavingA[("saving")]
             LiabA[("liability")]
             ExpA[("expense")]
-            ProfA[("user_profile & user_address")]
+            ProfA[("user_profile")]
         end
 
         subgraph TenantB["Tenant Schema: tenant_uuid_b"]
@@ -71,7 +71,7 @@ graph TB
             SavingB[("saving")]
             LiabB[("liability")]
             ExpB[("expense")]
-            ProfB[("user_profile & user_address")]
+            ProfB[("user_profile")]
         end
     end
 
@@ -111,7 +111,7 @@ The Spring Boot line is upgraded before its open-source support ends, so the fra
      - `public.user_login`: Master identity table containing credentials (BCrypt password hash), user status, role, and the assigned `tenant_schema` identifier.
 2. **Isolated Per-Tenant Schemas (`tenant_<uuid>`)**:
    - Each registered user owns a private PostgreSQL schema named using a cryptographically random UUID v4 string (sanitized with alphanumeric underscores, e.g., `tenant_a1b2c3d4e5f64a1b8c2d3e4f5a6b7c8d`).
-   - Tenant tables include: `user_profile`, `user_address`, `category`, `investment`, `saving`, `liability`, `cash_transaction`, `transfer_detail`, `tax_profile`.
+   - Tenant tables include: `user_profile`, `category`, `investment`, `saving`, `liability`, `cash_transaction`, `transfer_detail`, `tax_profile`.
    - **Zero User ID Foreign Keys**: Because all records reside in a strictly dedicated schema, tables do not store `user_id` foreign keys. This eliminates cross-tenant data leakage vulnerabilities at the database engine level.
 3. **Dynamic Connection Routing via PostgreSQL `search_path`**:
    - The application maintains a single, high-performance HikariCP connection pool.

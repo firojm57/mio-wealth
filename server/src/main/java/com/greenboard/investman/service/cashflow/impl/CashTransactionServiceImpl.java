@@ -19,6 +19,7 @@ import com.greenboard.investman.vo.common.PageResponseVO;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -149,6 +150,13 @@ public class CashTransactionServiceImpl implements CashTransactionService {
         return transactionRepository.findById(id)
                 .map(this::mapToResponse)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cash transaction not found: " + id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CashTransactionResponseVO> getAllTransactions() {
+        return transactionRepository.findAll(Sort.by(Sort.Direction.DESC, "transactionDate")).stream()
+                .map(this::mapToResponse).toList();
     }
 
     @Override

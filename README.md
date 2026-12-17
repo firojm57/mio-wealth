@@ -14,7 +14,7 @@ Mio Wealth follows strict **Clean Code Architecture**, high-cohesion/low-couplin
 
 - **Enterprise Schema-per-Tenant Multi-Tenancy**: Isolated PostgreSQL schemas per tenant (`tenant_<uuid>`) dynamically routed via `search_path` over a shared HikariCP pool. Global authentication and category catalog reside in the shared `public` schema.
 - **Investment Full CRUD Operations**: End-to-end holdings lifecycle management (`GET`, `POST`, `PUT`, `DELETE`) with accessible custom modals, dynamic category selection from database, and reactive Angular signals.
-- **UUID v4 Auto-Generated Primary Keys**: Every transactional entity (`user_login`, `user_profile`, `user_address`, `investment`, `saving`, `liability`, `expense`) uses standard `VARCHAR(36)` UUID v4 keys.
+- **UUID v4 Auto-Generated Primary Keys**: Every transactional entity (`user_login`, `user_profile`, `investment`, `saving`, `liability`, `cash_transaction`) uses standard `VARCHAR(36)` UUID v4 keys.
 - **Natural Primary Key Category Catalog**: A normalized `financial_category` table with `code VARCHAR(50) PRIMARY KEY` partitioned into 4 macro domains (`INVESTMENT`, `SAVING`, `EXPENSE`, `LIABILITY`), avoiding artificial numeric surrogate keys.
 - **Independent REST Resource Endpoints**: Decomposed legacy monolithic responses into decoupled, single-responsibility micro-APIs (`/balance/summary`, `/balance/assets`, `/balance/liabilities`, `/categories`, `/investments`).
 - **Zero UI Leakage & Pure Numeric API**: Java DTOs/VOs transmit raw numeric values (`double`, `long`, `int`). Presentation formatting (currency symbols like `₹`, icon resolution, percentages) is handled strictly in the Angular presentation layer.

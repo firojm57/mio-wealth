@@ -433,11 +433,24 @@ Retrieves the profile information for the active tenant from `tenant_<uuid>.user
     "middleName": "J",
     "lastName": "Smith",
     "email": "alex.smith@example.com",
-    "mobile": "+1-555-0199",
-    "addressVOS": []
+    "mobile": "+91 98765 43210"
   }
   ```
 * **HTTP 204 No Content**: nobody is signed in.
+
+### 6.2 Correct Profile Details
+* **Method / Path**: `PUT /api/v1/users/profile`, session cookie
+* **Body** ([`UserProfileUpdateVO`](../server/src/main/java/com/greenboard/investman/vo/user/UserProfileUpdateVO.java)): `firstName`, `middleName`, `lastName`, `email`, `mobile`, with the sign-up rules. The e-mail also becomes the password-reset address.
+* **Responses**: **200** the saved profile; **400** a rule fails; **409** `"That e-mail is already used by another account."`
+
+### 6.3 Download All My Data
+* **Method / Path**: `GET /api/v1/users/me/export`, session cookie
+* **Response 200**: `Content-Disposition: attachment; filename="mio-wealth-<userId>-<yyyy-MM-dd>.json"`, body `{exportedAt, userId, profile, investments, savings, debts, transactions, categories}`, each list in the same format as its own endpoint.
+
+### 6.4 Delete My Account
+* **Method / Path**: `POST /api/v1/users/me/delete`, session cookie
+* **Body**: `{"password": "..."}`
+* **Responses**: **204** the sign-in record and the user's schema are gone and the session cookie is cleared; **403** `"That password is wrong."`, nothing deleted; **429** too many wrong passwords (they count with failed sign-ins, 5 per 15 minutes).
 
 ---
 

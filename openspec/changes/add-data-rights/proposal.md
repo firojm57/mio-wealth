@@ -12,6 +12,7 @@ The privacy notice from `add-legal-and-consent` promises users can get their dat
   - **Delete account:** after typing the password again, the user's schema and sign-in record are removed for good, and they are signed out.
 - New endpoints: `PUT /api/v1/users/profile`, `GET /api/v1/users/me/export`, `POST /api/v1/users/me/delete`.
 - The privacy notice states that deleted data also leaves the backups within 14 days.
+- The unused `user_address` table and `profile_picture` column go (nothing ever wrote them), so the profile and the download hold only real data.
 
 ## Capabilities
 

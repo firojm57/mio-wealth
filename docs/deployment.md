@@ -104,6 +104,8 @@ Migrations only move forward. If the bad release changed or removed data, also r
 
 `deploy/restore.sh <dump>` asks you to type `RESTORE`, stops the app, recreates the database from the dump and starts the app again.
 
+**Accounts deleted since the dump come back with it.** Users were promised that deleted data is gone, so after every restore find each deletion made after the dump's time in the app log (`logs/`, kept 30 days), which has a line `Deleted account '<user ID>' and schema '<schema>'`, and remove it again in `psql`: `DELETE FROM user_login WHERE user_id = '<user ID>'; DROP SCHEMA "<schema>" CASCADE;`.
+
 **On a new server** (the old one is lost): set it up with sections 1 to 3 using the same `.env` values (keep a copy of `.env` somewhere safe and private; without the same `JWT_SECRET` everyone just signs in again), copy the latest dump back with `rclone copy "$BACKUP_REMOTE/<dump>" backups/`, then run `deploy/restore.sh backups/<dump>`.
 
 **Restore drill (Dec 2026):** two test users with investments, savings, debts and transactions; dump, delete one saving, restore into a fresh database, sign in. Every user's summary and lists matched the dump exactly. Backup, restore and the app answering ready again took 13 seconds for a small database. On a new server, allow about an hour, most of it for sections 2 and 3. Repeat the drill before launch on the real server, and after any change to the backup scripts.

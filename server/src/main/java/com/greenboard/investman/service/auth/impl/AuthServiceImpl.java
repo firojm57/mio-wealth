@@ -37,7 +37,6 @@ public class AuthServiceImpl implements AuthService {
     static final int MAX_SIGN_UPS_PER_IP = 5;
     private static final String BAD_CREDENTIALS = "Invalid user ID or password.";
     private static final String TAKEN = "That user ID is already taken.";
-    private static final String EMAIL_TAKEN = "That e-mail is already used by another account.";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;

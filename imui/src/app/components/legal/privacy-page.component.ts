@@ -32,9 +32,9 @@ import { GRIEVANCE_EMAIL } from './legal';
 
       <h2>Your rights</h2>
       <ul>
-        <li><strong>See your data:</strong> everything you entered is shown in the app.</li>
-        <li><strong>Correct it:</strong> edit any record in the app.</li>
-        <li><strong>Erase it and withdraw consent:</strong> deleting your account removes your data and ends your consent.</li>
+        <li><strong>See your data:</strong> everything you entered is shown in the app, and Download your data on the Account page gives you all of it in one file.</li>
+        <li><strong>Correct it:</strong> edit any record in the app, and your name, e-mail and mobile on the Account page.</li>
+        <li><strong>Erase it and withdraw consent:</strong> Delete account on the Account page removes your data and ends your consent.</li>
         <li><strong>Nominate someone:</strong> you can name a person to use these rights for you if you die or cannot act; write to the contact below.</li>
       </ul>
 

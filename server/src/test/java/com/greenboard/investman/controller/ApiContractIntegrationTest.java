@@ -122,7 +122,7 @@ class ApiContractIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$.middleName").value(nullValue()))
                 .andReturn().getResponse().getContentAsString();
         assertThat(keys(profile, "$")).containsExactlyInAnyOrder("firstName", "middleName", "lastName", "email",
-                "mobile", "addressVOS");
+                "mobile");
         String categories = getWith(token, "/api/v1/categories?domain=SAVING").andReturn().getResponse().getContentAsString();
         assertThat(keys(categories, "$[0]")).containsExactlyInAnyOrder("code", "name", "domain", "description", "custom");
     }
