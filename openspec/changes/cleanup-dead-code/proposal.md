@@ -30,5 +30,4 @@ The repository still carries pieces from the template it started from and from e
 
 ## Out of scope
 
-- Creating a tag that already exists answers 201 instead of 200: the UI treats both the same, and telling them apart needs new service code for no user benefit.
 - `tax_profile` and `user_address` tables: used by code today; whether the product needs them is a separate decision.

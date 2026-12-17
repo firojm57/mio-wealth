@@ -31,6 +31,13 @@ The code SHALL NOT contain endpoints, classes or methods marked deprecated, incl
 - **WHEN** a developer searches the server and UI code for deprecation markers
 - **THEN** none is found
 
+### Requirement: No tag leftovers
+The server, UI, SQL scripts, translations and docs SHALL NOT refer to the removed tags feature.
+
+#### Scenario: Tag search
+- **WHEN** a developer searches the code, SQL, translations and docs for tag service, tag VO, tag fields, the tag input or tag translation keys
+- **THEN** nothing is found, apart from Swagger's unrelated `@Tag` annotation
+
 ### Requirement: No unused UI assets or scripts
 The UI project SHALL NOT contain the `ref-images` folder, the GitHub Pages deploy scripts or the `gh-pages` dependency.
 

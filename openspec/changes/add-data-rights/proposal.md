@@ -8,7 +8,7 @@ The privacy notice from `add-legal-and-consent` promises users can get their dat
 
 - An **Account** page, opened from the profile menu, with three parts:
   - **Your details:** edit first, middle and last name, e-mail and mobile number.
-  - **Download your data:** one file (JSON) with the profile and every investment, saving, debt, cash flow entry, category and tag the user has.
+  - **Download your data:** one file (JSON) with the profile and every investment, saving, debt, cash flow entry and category the user has.
   - **Delete account:** after typing the password again, the user's schema and sign-in record are removed for good, and they are signed out.
 - New endpoints: `PUT /api/v1/users/profile`, `GET /api/v1/users/me/export`, `POST /api/v1/users/me/delete`.
 - The privacy notice states that deleted data also leaves the backups within 14 days.
@@ -23,7 +23,7 @@ The privacy notice from `add-legal-and-consent` promises users can get their dat
 
 ## Impact
 
-- Server: `UserController` (three endpoints), `UserProfileService` (update), new concrete `AccountDataService` (export and delete), new records `UserProfileUpdateVO`, `AccountExportVO`, `DeleteAccountRequestVO`; reuses `TenantProvisioningService.dropTenant` (from `harden-auth`), `InvestmentService.getInvestments`, `SavingService` (from `add-savings`), `LiabilityService.getLiabilities`, `CategoryService.getAllCategories`, `TagService`, and `CashTransactionService` (gains `getAllTransactions()`, reusing its `mapToResponse`).
+- Server: `UserController` (three endpoints), `UserProfileService` (update), new concrete `AccountDataService` (export and delete), new records `UserProfileUpdateVO`, `AccountExportVO`, `DeleteAccountRequestVO`; reuses `TenantProvisioningService.dropTenant` (from `harden-auth`), `InvestmentService.getInvestments`, `SavingService` (from `add-savings`), `LiabilityService.getLiabilities`, `CategoryService.getAllCategories`, and `CashTransactionService` (gains `getAllTransactions()`, reusing its `mapToResponse`).
 - UI: new `account-page` component and route, top-menu profile link, `AuthService` (sign-out after delete), i18n.
 - Docs: `docs/low-level-design.md` (endpoints), privacy notice text (backup retention).
 - Builds on `harden-auth` (`dropTenant`), `add-savings`, `add-legal-and-consent` and `move-token-to-httponly-cookie` (clearing the session).

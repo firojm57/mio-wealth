@@ -25,8 +25,20 @@ Built JavaScript, CSS and font files whose names contain a content hash SHALL be
 - **THEN** the browser loads the JavaScript and CSS from its cache
 
 #### Scenario: After a release
-- **WHEN** a new version is released and the user reloads
+- **WHEN** a new version is released and the user opens or reloads the app
 - **THEN** the browser fetches the new `index.html` and the new hashed files
+
+#### Scenario: Every later release
+- **WHEN** any later release changes a JavaScript or CSS file
+- **THEN** that file has a new name, so no browser uses the old cached copy, with no manual step at release time
+
+#### Scenario: App left open during a release
+- **WHEN** a user who had the app open before a release opens a page whose file is no longer on the server
+- **THEN** the app reloads once and shows that page from the new release
+
+#### Scenario: No reload loop
+- **WHEN** the page file still fails to load after that one reload
+- **THEN** the app does not reload again and shows the usual error
 
 #### Scenario: API responses
 - **WHEN** the UI calls any `/api/` endpoint

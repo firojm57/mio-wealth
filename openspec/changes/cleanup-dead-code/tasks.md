@@ -9,7 +9,8 @@
 ## 2. API and UI
 
 - [ ] 2.1 Delete everything marked deprecated by the launch changes: `GET /balance`, `PortfolioService.getFullBalance`, `BalanceSummaryVO`, `BalanceService.loadBalanceSummary()`, `InvestmentVO`, and anything else `grep -rn "@Deprecated\|@deprecated" server/src imui/src` finds; verify that grep is empty, `GET /balance` answers 404, and the Balance page and its spec still pass
-- [ ] 2.2 Delete the `predeploy`/`deploy` scripts, the `gh-pages` dependency and `imui/ref-images/`; verify `npm ci && npm run build` succeed
+- [ ] 2.2 Search server, UI, SQL, i18n and docs for leftover tag references (`TagService`, `TagVO`, `tags`, `tag-input`, `TAGS`; Swagger's `@Tag` excluded) and delete any found; verify the search is empty, `./mvnw verify`, `npx ng test --watch=false` and `npm run build` pass
+- [ ] 2.3 Delete the `predeploy`/`deploy` scripts, the `gh-pages` dependency and `imui/ref-images/`; verify `npm ci && npm run build` succeed
 
 ## 3. Docs
 

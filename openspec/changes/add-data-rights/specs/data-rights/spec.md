@@ -18,7 +18,7 @@ A signed-in user SHALL be able to change their first, middle and last name, e-ma
 - **THEN** the change is refused with a message that the e-mail is already in use
 
 ### Requirement: Download all data
-A signed-in user SHALL be able to download one file containing their profile and every investment, saving, debt, cash flow entry, category and tag in their account, in the same format the API uses.
+A signed-in user SHALL be able to download one file containing their profile and every investment, saving, debt, cash flow entry and category in their account, in the same format the API uses.
 
 #### Scenario: Export
 - **WHEN** a user with 3 investments and 10 cash flow entries selects Download your data
