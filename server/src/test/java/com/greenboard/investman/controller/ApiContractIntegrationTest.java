@@ -166,7 +166,7 @@ class ApiContractIntegrationTest extends ApiIntegrationTest {
     void signInAndTooManyAttemptsResponses() throws Exception {
         String id = "ct" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         mockMvc.perform(auth("/api/v1/auth/register", """
-                {"userId":"%s","password":"%s","firstName":"A","lastName":"B","email":"%s@example.com"}""".formatted(id, PASSWORD, id)))
+                {"userId":"%s","password":"%s","firstName":"A","lastName":"B","email":"%s@example.com","consent":true}""".formatted(id, PASSWORD, id)))
                 .andExpect(status().isCreated());
         String login = "{\"userId\":\"%s\",\"password\":\"%s\"}";
         String ok = mockMvc.perform(auth("/api/v1/auth/login", login.formatted(id, PASSWORD)))

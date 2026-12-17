@@ -33,7 +33,7 @@ class SessionCookieIntegrationTest extends ApiIntegrationTest {
     void signInSetsAnHttpOnlyStrictCookieScopedToTheApi() throws Exception {
         String id = "sc" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         mockMvc.perform(auth("/api/v1/auth/register", """
-                {"userId":"%s","password":"%s","firstName":"A","lastName":"B","email":"%s@example.com"}""".formatted(id, PASSWORD, id)))
+                {"userId":"%s","password":"%s","firstName":"A","lastName":"B","email":"%s@example.com","consent":true}""".formatted(id, PASSWORD, id)))
                 .andExpect(status().isCreated());
         mockMvc.perform(auth("/api/v1/auth/login", "{\"userId\":\"%s\",\"password\":\"%s\"}".formatted(id, PASSWORD)))
                 .andExpect(status().isOk())

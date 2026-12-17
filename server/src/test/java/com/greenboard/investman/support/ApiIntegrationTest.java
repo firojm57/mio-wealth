@@ -54,7 +54,7 @@ public abstract class ApiIntegrationTest {
     protected Cookie signUpAndLogin() throws Exception {
         String userId = "it" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         mockMvc.perform(auth("/api/v1/auth/register", """
-                {"userId":"%s","password":"%s","firstName":"Test","lastName":"User","email":"%s@example.com"}
+                {"userId":"%s","password":"%s","firstName":"Test","lastName":"User","email":"%s@example.com","consent":true}
                 """.formatted(userId, PASSWORD, userId)));
         return mockMvc.perform(auth("/api/v1/auth/login",
                         "{\"userId\":\"%s\",\"password\":\"%s\"}".formatted(userId, PASSWORD)))

@@ -20,6 +20,8 @@ erDiagram
         timestamptz password_changed_at "Tokens issued before this are refused"
         char(64) reset_token_hash UK "SHA-256 of the open reset link's secret"
         timestamptz reset_token_expires_at "Reset link expiry"
+        timestamptz consented_at "When the terms were accepted"
+        varchar(20) consent_version "Which version of the texts"
         timestamp created_at "Account Creation Timestamp"
     }
 
@@ -119,6 +121,8 @@ Represents authentication credentials and tenant routing assignments.
 | `password_changed_at` | `TIMESTAMPTZ` | — | — | Last password reset; tokens issued before it are refused. |
 | `reset_token_hash` | `CHAR(64)` | — | `UNIQUE` | SHA-256 hex of the one open reset link's secret; never the secret. |
 | `reset_token_expires_at` | `TIMESTAMPTZ` | — | — | When that link stops working (30 minutes). |
+| `consented_at` | `TIMESTAMPTZ` | `NOT NULL` | — | When the user accepted the terms and privacy notice at sign-up. |
+| `consent_version` | `VARCHAR(20)` | `NOT NULL` | — | Version of those texts accepted (`app.legal.version`). |
 | `created_at` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Account registration timestamp. |
 
 ---

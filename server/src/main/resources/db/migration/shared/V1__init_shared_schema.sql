@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS user_login (
     password_changed_at TIMESTAMPTZ,        -- tokens issued before this moment are refused
     reset_token_hash CHAR(64) UNIQUE,       -- SHA-256 hex of the one open reset link's secret
     reset_token_expires_at TIMESTAMPTZ,
+    consented_at TIMESTAMPTZ NOT NULL,      -- when the user accepted the terms and privacy notice at sign-up
+    consent_version VARCHAR(20) NOT NULL,   -- which version of those texts (app.legal.version)
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 

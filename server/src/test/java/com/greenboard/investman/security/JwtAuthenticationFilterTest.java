@@ -69,7 +69,7 @@ class JwtAuthenticationFilterTest {
         when(tokenProvider.getUsernameFromToken(token)).thenReturn("john_doe");
         when(tokenProvider.getTenantFromToken(token)).thenReturn("tenant_123");
 
-        User user = new User("john_doe", "hashed_pass", "tenant_123", "john@example.com");
+        User user = new User("john_doe", "hashed_pass", "tenant_123", "john@example.com", "2026-12-17");
         when(userRepository.findByUserId("john_doe")).thenReturn(Optional.of(user));
 
         filter.doFilter(request, response, filterChain);
@@ -115,7 +115,7 @@ class JwtAuthenticationFilterTest {
         when(tokenProvider.getUsernameFromToken(token)).thenReturn("john_doe");
         when(tokenProvider.getTenantFromToken(token)).thenReturn("tenant_attacker");
 
-        User user = new User("john_doe", "hashed_pass", "tenant_real", "john@example.com");
+        User user = new User("john_doe", "hashed_pass", "tenant_real", "john@example.com", "2026-12-17");
         when(userRepository.findByUserId("john_doe")).thenReturn(Optional.of(user));
 
         filter.doFilter(request, response, filterChain);
@@ -134,7 +134,7 @@ class JwtAuthenticationFilterTest {
         when(tokenProvider.getTenantFromToken(token)).thenReturn("tenant_123");
         when(tokenProvider.getIssuedAt(token)).thenReturn(Instant.parse("2026-12-01T10:00:00Z"));
 
-        User user = new User("john_doe", "hashed_pass", "tenant_123", "john@example.com");
+        User user = new User("john_doe", "hashed_pass", "tenant_123", "john@example.com", "2026-12-17");
         user.setPasswordChangedAt(Instant.parse("2026-12-01T10:00:01.500Z"));
         when(userRepository.findByUserId("john_doe")).thenReturn(Optional.of(user));
 

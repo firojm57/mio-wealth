@@ -141,6 +141,20 @@ import { AuthService } from '../../services/auth.service';
             }
           </div>
 
+          <!-- Consent -->
+          <div>
+            <label class="flex items-start gap-2 text-xs text-text-secondary">
+              <input type="checkbox" name="consent" [(ngModel)]="consent" class="mt-0.5 accent-accent-secondary" />
+              <span>
+                I agree to the <a routerLink="/terms" class="font-semibold text-accent-secondary hover:underline">terms of use</a>
+                and have read the <a routerLink="/privacy" class="font-semibold text-accent-secondary hover:underline">privacy notice</a>.
+              </span>
+            </label>
+            @if (formSubmitted() && !consent) {
+              <p class="text-[11px] font-medium text-feedback-danger mt-1">You must accept the terms to create an account</p>
+            }
+          </div>
+
           <!-- Submit Button -->
           <button
             type="submit"
@@ -166,6 +180,11 @@ import { AuthService } from '../../services/auth.service';
               Sign In
             </a>
           </p>
+          <p class="text-[11px] text-text-secondary mt-3">
+            <a routerLink="/privacy" class="hover:underline">Privacy notice</a>
+            <span class="mx-1.5" aria-hidden="true">·</span>
+            <a routerLink="/terms" class="hover:underline">Terms of use</a>
+          </p>
         </div>
       </div>
     </div>
@@ -181,6 +200,7 @@ export class SignupComponent {
   userId = '';
   password = '';
   confirmPassword = '';
+  consent = false;
 
   readonly isLoading = signal<boolean>(false);
   readonly formSubmitted = signal<boolean>(false);
@@ -208,7 +228,8 @@ export class SignupComponent {
       this.isValidEmail(this.email) &&
       this.isValidUserId() &&
       !this.passwordProblem() &&
-      this.password === this.confirmPassword
+      this.password === this.confirmPassword &&
+      this.consent
     );
   }
 
@@ -227,7 +248,8 @@ export class SignupComponent {
         password: this.password,
         firstName: this.firstName.trim(),
         lastName: this.lastName.trim(),
-        email: this.email.trim()
+        email: this.email.trim(),
+        consent: true
       })
       .subscribe({
         next: () => {

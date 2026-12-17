@@ -182,3 +182,22 @@ sequenceDiagram
     AuthService->>Server: POST /api/v1/auth/logout (clears the cookie)
     AuthService->>AngularApp: Clears the user, goes to /login, shows the message
 ```
+
+---
+
+## 7. Personal Data and Consent
+
+The privacy notice (`/privacy`) and terms of use (`/terms`) are public Angular pages under [`imui/src/app/components/legal/`](../imui/src/app/components/legal/). What they promise, and where the code keeps it:
+
+| Data | Where it lives | Kept for |
+| :--- | :--- | :--- |
+| User ID, password hash (BCrypt), e-mail, consent time and version | shared `user_login` | while the account exists |
+| Name, e-mail, mobile | the user's schema, `user_profile` | while the account exists |
+| Investments, savings, debts, cash-flow entries with tax details, categories | the user's schema | while the account exists |
+| IP address | memory only (`LoginAttemptLimiter`, reset limiter) | minutes; never stored |
+| Request and error logs | `logs/` (`logback-spring.xml`, `maxHistory` 30) | 30 days |
+| Database backups | `backups/` and the off-host bucket (`docs/deployment.md` section 4) | 14 days |
+
+**Consent at sign-up:** `UserRegisterVO.consent` must be `true` (`@AssertTrue`), so a registration without it answers 400 before anything is created. `AuthServiceImpl.register` stores `user_login.consented_at` (the sign-up time) and `user_login.consent_version` (`app.legal.version`). The pages show the same version from `LEGAL_VERSION` in `legal.ts`; `AuthIntegrationTest` fails if the two differ. Change both, in one pull request, whenever either text changes.
+
+**Cookies:** only `mio_session` and `XSRF-TOKEN`, both strictly necessary (section 5), so there is no cookie banner.

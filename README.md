@@ -79,6 +79,10 @@ The server stays on a Spring Boot line that still gets free security fixes: upgr
 
 Changes are planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): specs live in [`openspec/specs`](openspec/specs/), proposals in [`openspec/changes`](openspec/changes/), and project rules in [`openspec/config.yaml`](openspec/config.yaml). In Claude Code, start with `/openspec-propose "your idea"`, then apply and archive the change.
 
+## ⚖️ Privacy Notice and Terms
+
+The texts users agree to at sign-up live in [`imui/src/app/components/legal/`](imui/src/app/components/legal/) (`/privacy` and `/terms`). When either changes, set the new date in both `LEGAL_VERSION` (`legal.ts`) and `app.legal.version` (`server/src/main/resources/application.yml`); a test fails if they differ. What data is kept and where is in [`docs/security-architecture.md`](docs/security-architecture.md#7-personal-data-and-consent).
+
 ---
 
 ## ⚡ Deployment & Running Modes

@@ -89,6 +89,11 @@ import { ToastService } from '../../services/toast.service';
               Create an Account
             </a>
           </p>
+          <p class="text-[11px] text-text-secondary mt-3">
+            <a routerLink="/privacy" class="hover:underline">Privacy notice</a>
+            <span class="mx-1.5" aria-hidden="true">·</span>
+            <a routerLink="/terms" class="hover:underline">Terms of use</a>
+          </p>
         </div>
       </div>
     </div>

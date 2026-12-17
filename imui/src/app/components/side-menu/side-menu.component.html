@@ -19,6 +19,9 @@
     </a>
     }
   </div>
+  <div class="mt-auto pt-4 px-1.5 text-center text-[10px] leading-snug">
+    <ng-container [ngTemplateOutlet]="legal" />
+  </div>
 </aside>
 
 <!-- 2. Mobile Sidebar Sliding Drawer Overlay (only visible on Mobile (< 768px) when active) -->
@@ -77,5 +80,17 @@
       </a>
       }
     </div>
+    <div class="pt-4 border-t border-border/60 text-[11px] leading-snug">
+      <ng-container [ngTemplateOutlet]="legal" />
+    </div>
   </aside>
 </div>
+
+<!-- Shown in both menus: the no-advice note and the legal pages -->
+<ng-template #legal>
+  <p class="text-text-secondary">Mio Wealth does not give investment advice.</p>
+  <p class="mt-1.5 space-x-2">
+    <a routerLink="/privacy" (click)="dashboardService.closeMobileMenu()" class="text-text-secondary hover:text-text-primary hover:underline">Privacy</a>
+    <a routerLink="/terms" (click)="dashboardService.closeMobileMenu()" class="text-text-secondary hover:text-text-primary hover:underline">Terms</a>
+  </p>
+</ng-template>

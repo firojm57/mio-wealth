@@ -42,4 +42,5 @@ export interface UserRegisterRequest {
   lastName: string;
   email: string;
   mobile?: string;
+  consent: boolean;
 }

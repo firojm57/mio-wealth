@@ -34,7 +34,8 @@ Creates the user's own tenant schema (Flyway), seeds the profile, then saves the
   "middleName": "J",
   "lastName": "Smith",
   "email": "alex.smith@example.com",
-  "mobile": "+1-555-0199"
+  "mobile": "+91 98765 43210",
+  "consent": true
 }
 ```
 
@@ -47,6 +48,7 @@ Creates the user's own tenant schema (Flyway), seeds the profile, then saves the
 | `lastName` | `String` | Yes | up to 100 characters | Surname. |
 | `email` | `String` | Yes | valid e-mail, up to 150 characters | E-mail address. |
 | `mobile` | `String` | No | up to 30 characters | Phone number. |
+| `consent` | `boolean` | Yes | must be `true` | The user accepted the terms and read the privacy notice; the time and `app.legal.version` are stored. |
 
 #### Responses:
 * **HTTP 201 Created**:
@@ -56,7 +58,7 @@ Creates the user's own tenant schema (Flyway), seeds the profile, then saves the
     "message": null
   }
   ```
-* **HTTP 400 Bad Request**: a rule fails, e.g. `"password: must be 8 to 72 characters"`.
+* **HTTP 400 Bad Request**: a rule fails, e.g. `"password: must be 8 to 72 characters"` or `"consent: you must accept the terms to create an account"`; nothing is created.
 * **HTTP 409 Conflict**: `"That user ID is already taken."` or `"That e-mail is already used by another account."` (letter case ignored for both).
 * **HTTP 429 Too Many Requests**: more than 5 sign-ups from one IP address in 15 minutes; see `Retry-After`.
 

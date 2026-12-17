@@ -31,7 +31,7 @@ class AccountRecoveryIntegrationTest extends ApiIntegrationTest {
     void resetWithTheEmailedLinkChangesThePasswordAndEndsOldSessions() throws Exception {
         String id = "r" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         mockMvc.perform(auth("/api/v1/auth/register", """
-                {"userId":"%s","password":"%s","firstName":"Test","lastName":"User","email":"%s@Example.com"}
+                {"userId":"%s","password":"%s","firstName":"Test","lastName":"User","email":"%s@Example.com","consent":true}
                 """.formatted(id, PASSWORD, id))).andExpect(status().isCreated());
         Cookie oldSession = login(id, PASSWORD, null);
         Thread.sleep(1100); // tokens carry whole seconds; the reset must land in a later second
@@ -72,7 +72,7 @@ class AccountRecoveryIntegrationTest extends ApiIntegrationTest {
     @Test
     void secondAccountWithTheSameEmailIs409() throws Exception {
         String email = UUID.randomUUID() + "@example.com";
-        String json = "{\"userId\":\"%s\",\"password\":\"%s\",\"firstName\":\"T\",\"lastName\":\"U\",\"email\":\"%s\"}";
+        String json = "{\"userId\":\"%s\",\"password\":\"%s\",\"firstName\":\"T\",\"lastName\":\"U\",\"email\":\"%s\",\"consent\":true}";
         mockMvc.perform(auth("/api/v1/auth/register", json.formatted("a" + UUID.randomUUID().toString().substring(0, 8), PASSWORD, email)))
                 .andExpect(status().isCreated());
         mockMvc.perform(auth("/api/v1/auth/register", json.formatted("b" + UUID.randomUUID().toString().substring(0, 8), PASSWORD, email.toUpperCase())))

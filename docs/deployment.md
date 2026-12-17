@@ -68,7 +68,7 @@ Never publish the app's port 8080 in production: the app takes the client IP and
 
 `deploy/backup.sh` writes a compressed dump of the whole database (the shared tables and every user's schema) to `backups/` with owner-only permissions, deletes local dumps older than 14 days, and copies the new dump to `BACKUP_REMOTE` when it is set.
 
-1. Create the bucket (private, in India, provider-side encryption on), then `rclone config` to add a remote for it, e.g. named `backups`. Set `BACKUP_REMOTE=backups:<bucket name>` in `.env`.
+1. Create the bucket (private, in India, provider-side encryption on) with a lifecycle rule that deletes objects after 14 days, because the privacy notice promises deleted accounts leave backups within 14 days. Then `rclone config` to add a remote for it, e.g. named `backups`. Set `BACKUP_REMOTE=backups:<bucket name>` in `.env`.
 2. Run it once by hand: `deploy/backup.sh`, then `rclone ls "$BACKUP_REMOTE"` should list the dump.
 3. Schedule it daily with `crontab -e` (server cron usually runs in UTC; 21:00 UTC is 02:30 in India):
 

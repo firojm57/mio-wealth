@@ -19,6 +19,14 @@ export const routes: Routes = [
     loadComponent: () => import('./components/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
   },
   {
+    path: 'privacy',
+    loadComponent: () => import('./components/legal/privacy-page.component').then(m => m.PrivacyPageComponent)
+  },
+  {
+    path: 'terms',
+    loadComponent: () => import('./components/legal/terms-page.component').then(m => m.TermsPageComponent)
+  },
+  {
     path: 'overview',
     loadComponent: () => import('./components/dashboard-viewport/dashboard-viewport.component').then(m => m.DashboardViewportComponent),
     canActivate: [authGuard]

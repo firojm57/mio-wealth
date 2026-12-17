@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class WebRoutingIntegrationTest extends ApiIntegrationTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/debt", "/nope", "/a/b", "/savings"})
+    @ValueSource(strings = {"/", "/debt", "/nope", "/a/b", "/savings", "/privacy", "/terms"})
     void appPathsForwardToIndexWithoutToken(String path) throws Exception {
         mockMvc.perform(get(path)).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
     }
