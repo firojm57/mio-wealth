@@ -1,7 +1,4 @@
 export const environment = {
   production: true,
-  apiPrefix: '/api/v1',
-  appName: 'Mio Wealth',
-  currencyCode: 'INR',
-  currencySymbol: '₹'
+  apiPrefix: '/api/v1'
 };

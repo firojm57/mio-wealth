@@ -1,10 +1,14 @@
 package com.greenboard.investman.vo.balance;
 
+import java.math.BigDecimal;
+import com.greenboard.investman.vo.cashflow.CategoryAmountVO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -12,8 +16,9 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class BalanceMetricsVO {
-    private double totalAssets;
-    private double totalLiabilities;
-    private double netWorth;
-    private double equityRatio;
+    private BigDecimal totalAssets;
+    private BigDecimal totalLiabilities;
+    private BigDecimal netWorth;
+    private BigDecimal equityRatio;
+    private List<CategoryAmountVO> assetsByCategory;
 }

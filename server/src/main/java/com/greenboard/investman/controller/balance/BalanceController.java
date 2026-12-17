@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -83,19 +84,43 @@ public class BalanceController {
     @Operation(summary = "Create Liability", description = "Records a new loan or liability obligation in the active tenant's schema.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Liability created successfully"),
-            @ApiResponse(responseCode = "400", description = "Validation error"),
+            @ApiResponse(responseCode = "400", description = "Validation error or not a debt category"),
             @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     public ResponseEntity<LiabilityItemVO> createLiability(@Valid @RequestBody LiabilityRequestVO request) {
-        log.info("Creating liability (name: {}, amount: {})", request.getName(), request.getAmount());
+        log.info("Creating liability (category: {})", request.getCategoryCode());
         return ResponseEntity.status(HttpStatus.CREATED).body(liabilityService.createLiability(request));
+    }
+
+    @GetMapping("/liabilities/{id}")
+    @Operation(summary = "Get Liability", description = "Retrieves one debt by its UUID.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liability found"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "404", description = "Liability not found")
+    })
+    public ResponseEntity<LiabilityItemVO> getLiability(@PathVariable String id) {
+        return ResponseEntity.ok(liabilityService.getLiability(id));
+    }
+
+    @PutMapping("/liabilities/{id}")
+    @Operation(summary = "Update Liability", description = "Updates a debt's name, category, outstanding amount, interest rate and remarks.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liability updated"),
+            @ApiResponse(responseCode = "400", description = "Validation error or not a debt category"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "404", description = "Liability not found")
+    })
+    public ResponseEntity<LiabilityItemVO> updateLiability(@PathVariable String id, @Valid @RequestBody LiabilityRequestVO request) {
+        return ResponseEntity.ok(liabilityService.updateLiability(id, request));
     }
 
     @DeleteMapping("/liabilities/{id}")
     @Operation(summary = "Delete Liability", description = "Deletes a liability obligation by its UUID from the active tenant's schema.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Liability deleted successfully"),
-            @ApiResponse(responseCode = "401", description = "Unauthorized")
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "404", description = "Liability not found")
     })
     public ResponseEntity<Void> deleteLiability(@PathVariable String id) {
         log.info("Deleting liability '{}'", id);
@@ -103,8 +128,10 @@ public class BalanceController {
         return ResponseEntity.noContent().build();
     }
 
+    /** @deprecated fat response; use GET /summary, /assets and /liabilities. */
+    @Deprecated
     @GetMapping
-    @Operation(summary = "Get Full Composite Balance", description = "Composite endpoint returning summary metrics, assets list, and liabilities list in a single response.")
+    @Operation(summary = "Get Full Composite Balance", deprecated = true, description = "Deprecated: use GET /summary, /assets and /liabilities.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Composite balance summary"),
             @ApiResponse(responseCode = "401", description = "Unauthorized")

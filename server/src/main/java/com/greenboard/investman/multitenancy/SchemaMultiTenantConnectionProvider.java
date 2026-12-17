@@ -62,5 +62,7 @@ public class SchemaMultiTenantConnectionProvider extends AbstractDataSourceBased
     @Override
     public void customize(Map<String, Object> hibernateProperties) {
         hibernateProperties.put(AvailableSettings.MULTI_TENANT_CONNECTION_PROVIDER, this);
+        // Flyway owns the schema; no environment variable may turn on runtime DDL.
+        hibernateProperties.put(AvailableSettings.HBM2DDL_AUTO, "none");
     }
 }

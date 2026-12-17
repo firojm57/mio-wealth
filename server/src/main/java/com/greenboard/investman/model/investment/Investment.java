@@ -1,5 +1,7 @@
 package com.greenboard.investman.model.investment;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import com.greenboard.investman.model.category.FinancialCategory;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -40,15 +42,15 @@ public class Investment {
     private FinancialCategory category;
 
     @Column(name = "buying_price", nullable = false)
-    private double buyingPrice;
+    private BigDecimal buyingPrice;
 
     @Builder.Default
     @Column(name = "quantity", nullable = false)
-    private int quantity = 1;
+    private BigDecimal quantity = BigDecimal.ONE;
 
     @Builder.Default
     @Column(name = "unit_price", nullable = false)
-    private double unitPrice = 0.0;
+    private BigDecimal unitPrice = BigDecimal.ZERO;
 
     @Column(name = "investment_date", nullable = false)
     private LocalDateTime investmentDate;
@@ -58,7 +60,7 @@ public class Investment {
     private boolean isSold = false;
 
     @Column(name = "selling_price")
-    private Double sellingPrice;
+    private BigDecimal sellingPrice;
 
     @Column(name = "sold_date")
     private LocalDateTime soldDate;
@@ -66,18 +68,13 @@ public class Investment {
     @Column(name = "remarks", length = 255)
     private String remarks;
 
-    @Column(name = "tags", length = 255)
-    private String tags;
-
     @Builder.Default
     @Column(name = "percent_change")
-    private Double percentChange = 0.0;
+    private BigDecimal percentChange = BigDecimal.ZERO;
 
-    public Double getCurrentPercentageChange() {
-        return this.percentChange;
-    }
-
-    public void setCurrentPercentageChange(Double percentChange) {
-        this.percentChange = percentChange;
+    /** Cost x (1 + % change / 100), to the paisa. */
+    public BigDecimal currentValue() {
+        BigDecimal pct = percentChange != null ? percentChange : BigDecimal.ZERO;
+        return buyingPrice.multiply(BigDecimal.ONE.add(pct.movePointLeft(2))).setScale(2, RoundingMode.HALF_UP);
     }
 }

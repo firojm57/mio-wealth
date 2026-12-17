@@ -12,11 +12,14 @@ Mio Wealth uses an enterprise **Schema-per-Tenant** architecture in PostgreSQL. 
 erDiagram
     %% Master Public Schema
     public_user_login {
-        varchar(36) user_id PK "UUID v4 Primary Key"
-        varchar(100) username UK "Unique Account Username"
+        varchar(36) id PK "UUID v4 Primary Key"
+        varchar(100) user_id UK "Sign-in ID, unique ignoring case"
         varchar(255) password "BCrypt Encrypted Hash"
         varchar(64) tenant_schema UK "Dedicated Schema Name (tenant_<uuid>)"
-        varchar(50) role "Security Role (ROLE_USER)"
+        varchar(150) email UK "Unique ignoring case"
+        timestamptz password_changed_at "Tokens issued before this are refused"
+        char(64) reset_token_hash UK "SHA-256 of the open reset link's secret"
+        timestamptz reset_token_expires_at "Reset link expiry"
         timestamp created_at "Account Creation Timestamp"
     }
 
@@ -60,38 +63,38 @@ erDiagram
 
     tenant_investment {
         varchar(36) id PK "UUID v4 Primary Key"
-        varchar(30) symbol "Ticker / Code (e.g. AAPL, VTI, INFY)"
-        varchar(150) asset_name "Descriptive Holding Name"
-        varchar(50) category_code FK "Foreign Key to public.financial_category"
-        double_precision amount "Total Valuation or Invested Principal"
-        int quantity "Units / Shares Count"
-        double_precision unit_price "Purchase / Market Unit Price"
-        timestamp investment_date "Transaction Timestamp"
-        varchar(50) action "Portfolio Action (BUY, SELL, HOLD)"
-        varchar(255) remarks "Notes or Description"
-        varchar(255) tags "Tax & Categorization Tags"
+        varchar(150) asset_name "Holding Name"
+        varchar(50) category_code FK "Category"
+        numeric(15_2) buying_price "Total Cost"
+        numeric(20_8) quantity "Units (fractional allowed)"
+        numeric(19_4) unit_price "Cost per Unit"
+        timestamp investment_date "Bought At"
+        boolean is_sold "Sold Flag"
+        numeric(15_2) selling_price "Sale Proceeds"
+        timestamp sold_date "Sold At"
+        numeric(7_2) percent_change "Value Change %"
+        varchar(255) remarks "Notes"
     }
 
     tenant_saving {
         varchar(36) id PK "UUID v4 Primary Key"
-        varchar(150) institution_name "Bank / Fund Provider Name"
-        varchar(50) category_code FK "Foreign Key to public.financial_category"
-        double_precision amount "Liquid Savings Balance"
-        timestamp saving_date "Date Recorded"
-        varchar(50) account_number "Masked Account Identifier"
-        varchar(255) remarks "Deposit Description"
-        varchar(255) tags "Categorization Tags"
-        varchar(50) action "DEPOSIT / WITHDRAW"
+        varchar(150) name "Account Name"
+        numeric(15_2) amount "Balance"
+        numeric(7_2) interest_rate "Interest Rate %"
+        date saving_date "Since"
+        date maturity_date "Matures On"
+        varchar(255) remarks "Notes"
+        varchar(50) category_code FK "Category"
     }
 
     tenant_liability {
         varchar(36) id PK "UUID v4 Primary Key"
         varchar(150) name "Debt / Loan Label"
-        varchar(50) category_code FK "Foreign Key to public.financial_category"
-        double_precision amount "Outstanding Balance"
-        double_precision interest_rate "Annual Percentage Rate (APR %)"
+        numeric(15_2) amount "Outstanding Balance"
+        numeric(7_2) interest_rate "Annual Interest Rate %"
         timestamp created_at "Creation Timestamp"
-        varchar(255) tags "Planning Tags"
+        varchar(255) remarks "Notes"
+        varchar(50) category_code FK "Category"
     }
 
     tenant_expense {
@@ -101,7 +104,6 @@ erDiagram
         double_precision amount "Expenditure Amount"
         timestamp expense_date "Transaction Date"
         varchar(50) payment_method "Payment Channel (UPI, CARD, CASH)"
-        varchar(255) tags "Expense Tags"
     }
 ```
 
@@ -136,11 +138,14 @@ Represents authentication credentials and tenant routing assignments.
 
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `user_id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `username` | `VARCHAR(100)` | `NOT NULL` | `UNIQUE` | Unique account login username. |
+| `id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
+| `user_id` | `VARCHAR(100)` | `NOT NULL` | `UNIQUE`, unique on `lower(user_id)` | Sign-in ID, stored as typed. |
 | `password` | `VARCHAR(255)` | `NOT NULL` | — | BCrypt-hashed password string. |
 | `tenant_schema` | `VARCHAR(64)` | `NOT NULL` | `UNIQUE` | Assigned schema name (e.g., `tenant_<uuid>`). |
-| `role` | `VARCHAR(50)` | `NOT NULL` | `DEFAULT 'ROLE_USER'` | User authorization role. |
+| `email` | `VARCHAR(150)` | `NOT NULL` | unique on `lower(email)` | Address for password reset links. |
+| `password_changed_at` | `TIMESTAMPTZ` | — | — | Last password reset; tokens issued before it are refused. |
+| `reset_token_hash` | `CHAR(64)` | — | `UNIQUE` | SHA-256 hex of the one open reset link's secret; never the secret. |
+| `reset_token_expires_at` | `TIMESTAMPTZ` | — | — | When that link stops working (30 minutes). |
 | `created_at` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Account registration timestamp. |
 
 ---
@@ -194,18 +199,19 @@ Stores portfolio holdings, equities, funds, real estate, and bonds owned by the 
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `symbol` | `VARCHAR(30)` | `NOT NULL` | — | Asset ticker or code (e.g., `AAPL`, `INFY`, `VTI`). |
-| `asset_name` | `VARCHAR(150)` | `NOT NULL` | — | Descriptive holding name. |
-| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (public.financial_category)` | Link to canonical category. |
-| `amount` | `DOUBLE PRECISION`| `NOT NULL` | — | Total monetary valuation or cost basis. |
-| `quantity` | `INT` | `NOT NULL` | — | Units / shares held. |
-| `unit_price` | `DOUBLE PRECISION`| `NOT NULL` | — | Purchase or unit price. |
-| `investment_date`| `TIMESTAMP` | `NOT NULL` | — | Date and time recorded. |
-| `remarks` | `VARCHAR(255)` | `NULL` | — | Optional notes or annotations. |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Categorization tags (e.g. `#tech`, `#equity`). |
-| `action` | `VARCHAR(50)` | `NOT NULL` | `DEFAULT 'BUY'` | Portfolio action (`BUY`, `SELL`). |
+| `asset_name` | `VARCHAR(150)` | `NOT NULL` | — | Holding name. |
+| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (category)` | Investment category. |
+| `buying_price` | `NUMERIC(15,2)` | `NOT NULL` | `DEFAULT 0` | Total cost in rupees. |
+| `quantity` | `NUMERIC(20,8)` | `NOT NULL` | `DEFAULT 1` | Units held; fractional mutual fund units allowed. |
+| `unit_price` | `NUMERIC(19,4)` | `NOT NULL` | `DEFAULT 0` | Cost per unit. |
+| `investment_date`| `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | When it was bought. |
+| `is_sold` | `BOOLEAN` | `NOT NULL` | `DEFAULT false` | Whether it was sold. |
+| `selling_price` | `NUMERIC(15,2)` | `NULL` | — | Sale proceeds. |
+| `sold_date` | `TIMESTAMP` | `NULL` | — | When it was sold. |
+| `percent_change` | `NUMERIC(7,2)` | `NULL` | `DEFAULT 0` | Change in value since purchase, in percent. |
+| `remarks` | `VARCHAR(255)` | `NULL` | — | Notes. |
 
-* **Foreign Key**: `CONSTRAINT fk_investment_category FOREIGN KEY (category_code) REFERENCES public.financial_category(code)`
+* **Foreign Key**: `CONSTRAINT fk_investment_category FOREIGN KEY (category_code) REFERENCES category(code)`
 
 ---
 
@@ -216,16 +222,15 @@ Tracks liquid cash, bank deposits, provident funds, and emergency balances.
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `institution_name`| `VARCHAR(150)`| `NOT NULL` | — | Bank or financial institution name. |
-| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (public.financial_category)` | Link to category (e.g. `PF`, `SAVINGS_ACCOUNT`). |
-| `amount` | `DOUBLE PRECISION`| `NOT NULL` | — | Liquid balance amount. |
-| `saving_date` | `TIMESTAMP` | `NOT NULL` | — | Date recorded. |
-| `account_number` | `VARCHAR(50)` | `NULL` | — | Masked account reference. |
-| `remarks` | `VARCHAR(255)` | `NULL` | — | Notes or deposit context. |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Categorization tags. |
-| `action` | `VARCHAR(50)` | `NOT NULL` | `DEFAULT 'DEPOSIT'` | Action (`DEPOSIT`, `WITHDRAW`). |
+| `name`| `VARCHAR(150)`| `NOT NULL` | — | Account name, e.g. "SBI PPF". |
+| `amount` | `NUMERIC(15,2)` | `NOT NULL` | `DEFAULT 0` | Balance in rupees. |
+| `interest_rate` | `NUMERIC(7,2)` | `NULL` | — | Annual interest rate in percent. |
+| `saving_date` | `DATE` | `NOT NULL` | `DEFAULT CURRENT_DATE` | Day the account was opened or first recorded. |
+| `maturity_date` | `DATE` | `NULL` | — | Day it matures, if it does. |
+| `remarks` | `VARCHAR(255)` | `NULL` | — | Notes. |
+| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (category)` | Saving category (e.g. `PPF`). |
 
-* **Foreign Key**: `CONSTRAINT fk_saving_category FOREIGN KEY (category_code) REFERENCES public.financial_category(code)`
+* **Foreign Key**: `CONSTRAINT fk_saving_category FOREIGN KEY (category_code) REFERENCES category(code)`
 
 ---
 
@@ -236,14 +241,14 @@ Tracks debt obligations, mortgages, vehicle loans, and credit card balances.
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `name` | `VARCHAR(150)` | `NOT NULL` | — | Liability or loan label. |
-| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (public.financial_category)` | Link to category (e.g. `HOME_LOAN`). |
-| `amount` | `DOUBLE PRECISION`| `NOT NULL` | — | Outstanding balance amount. |
-| `interest_rate`| `DOUBLE PRECISION`| `NULL` | `DEFAULT 0.0` | Annual interest rate (APR %). |
-| `created_at` | `TIMESTAMP` | `NOT NULL` | — | Creation timestamp. |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Planning tags (e.g. `#tax_deductible`). |
+| `name` | `VARCHAR(150)` | `NOT NULL` | — | Loan label. |
+| `amount` | `NUMERIC(15,2)` | `NOT NULL` | `DEFAULT 0` | Outstanding balance in rupees. |
+| `interest_rate`| `NUMERIC(7,2)` | `NOT NULL` | `DEFAULT 0` | Annual interest rate in percent. |
+| `created_at` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Creation timestamp. |
+| `remarks` | `VARCHAR(255)` | `NULL` | — | Notes. |
+| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (category)` | Liability category (e.g. `HOME_LOAN`). |
 
-* **Foreign Key**: `CONSTRAINT fk_liability_category FOREIGN KEY (category_code) REFERENCES public.financial_category(code)`
+* **Foreign Key**: `CONSTRAINT fk_liability_category FOREIGN KEY (category_code) REFERENCES category(code)`
 
 ---
 
@@ -259,7 +264,6 @@ Tracks recurring and ad-hoc expenditures.
 | `amount` | `DOUBLE PRECISION`| `NOT NULL` | — | Outflow expenditure. |
 | `expense_date` | `TIMESTAMP` | `NOT NULL` | — | Date of transaction. |
 | `payment_method`| `VARCHAR(50)` | `NULL` | — | Payment channel (`UPI`, `CARD`, `CASH`). |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Budget tags. |
 
 * **Foreign Key**: `CONSTRAINT fk_expense_category FOREIGN KEY (category_code) REFERENCES public.financial_category(code)`
 
@@ -276,7 +280,12 @@ Database evolution is structured into shared and tenant-scoped migration paths:
 2. **Tenant Schema Migration**:
    - Path: `server/src/main/resources/db/migration/tenants/`
    - File: `V1__init_tenant_tables.sql`
-   - Executed programmatically by [`TenantProvisioningService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) whenever a new user registers an account.
+   - Executed programmatically by [`TenantProvisioningService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) when a user signs up, and for every existing tenant schema at start-up, before the web server opens. A failure in any schema stops start-up (see `high-level-architecture.md`, start-up order).
 3. **Safety & Integrity**:
-   - `spring.jpa.hibernate.ddl-auto: validate` ensures Hibernate never mutates schemas at runtime.
-   - All migrations execute within transactional boundaries.
+   - Hibernate's `hbm2ddl.auto` is forced to `none` in `SchemaMultiTenantConnectionProvider`, so no setting or environment variable lets Hibernate change a schema at runtime. Flyway alone owns the schema.
+   - Flyway validates applied migrations on every migrate, for the shared schema and each tenant schema. A changed applied migration stops that schema; nothing repairs it automatically.
+   - All migrations execute within transactional boundaries. **Tenant migrations must be transactional**: no `CREATE INDEX CONCURRENTLY` or other statement PostgreSQL cannot run in a transaction, so a failed script leaves the schema at its previous version.
+4. **Schema change rule**:
+   - Until the first release, every schema change edits the `CREATE` statements in the existing `V1` scripts. No `V2`, no `ALTER`.
+   - Because `V1`'s checksum then changes, recreate your local database after pulling such a change (`docker compose down -v`, or drop and recreate `investmanDB`).
+   - From the first release on, `V1` is frozen and every schema change is a new versioned migration.

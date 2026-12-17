@@ -28,7 +28,6 @@ public class CashTransactionResponseVO {
     private LocalDate periodStart;
     private LocalDate periodEnd;
     private String remarks;
-    private String tags;
     private TransferDetailVO transferDetail;
     private TaxProfileVO taxProfile;
     private LocalDateTime createdAt;

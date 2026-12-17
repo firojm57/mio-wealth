@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Optional;
@@ -67,7 +68,7 @@ class JwtAuthenticationFilterTest {
         when(tokenProvider.getUsernameFromToken(token)).thenReturn("john_doe");
         when(tokenProvider.getTenantFromToken(token)).thenReturn("tenant_123");
 
-        User user = new User("john_doe", "hashed_pass", "tenant_123");
+        User user = new User("john_doe", "hashed_pass", "tenant_123", "john@example.com");
         when(userRepository.findByUserId("john_doe")).thenReturn(Optional.of(user));
 
         filter.doFilter(request, response, filterChain);
@@ -113,7 +114,7 @@ class JwtAuthenticationFilterTest {
         when(tokenProvider.getUsernameFromToken(token)).thenReturn("john_doe");
         when(tokenProvider.getTenantFromToken(token)).thenReturn("tenant_attacker");
 
-        User user = new User("john_doe", "hashed_pass", "tenant_real");
+        User user = new User("john_doe", "hashed_pass", "tenant_real", "john@example.com");
         when(userRepository.findByUserId("john_doe")).thenReturn(Optional.of(user));
 
         filter.doFilter(request, response, filterChain);
@@ -121,6 +122,26 @@ class JwtAuthenticationFilterTest {
         verify(response).setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         verify(filterChain, never()).doFilter(request, response);
         assertTrue(responseWriter.toString().contains("Unauthorized session"));
+    }
+
+    @Test
+    void shouldRejectTokenIssuedBeforePasswordChange() throws ServletException, IOException {
+        String token = "old.jwt.token";
+        when(request.getHeader("Authorization")).thenReturn("Bearer " + token);
+        when(tokenProvider.validateToken(token)).thenReturn(true);
+        when(tokenProvider.getUsernameFromToken(token)).thenReturn("john_doe");
+        when(tokenProvider.getTenantFromToken(token)).thenReturn("tenant_123");
+        when(tokenProvider.getIssuedAt(token)).thenReturn(Instant.parse("2026-12-01T10:00:00Z"));
+
+        User user = new User("john_doe", "hashed_pass", "tenant_123", "john@example.com");
+        user.setPasswordChangedAt(Instant.parse("2026-12-01T10:00:01.500Z"));
+        when(userRepository.findByUserId("john_doe")).thenReturn(Optional.of(user));
+
+        filter.doFilter(request, response, filterChain);
+
+        verify(response).setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        verify(filterChain, never()).doFilter(request, response);
+        assertTrue(responseWriter.toString().contains("Your password was changed"));
     }
 
     @Test

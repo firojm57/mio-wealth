@@ -9,6 +9,7 @@ import com.greenboard.investman.vo.balance.AssetItemVO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,16 +35,15 @@ public class AssetServiceImpl implements AssetService {
         for (Saving saving : savings) {
             assets.add(AssetItemVO.builder()
                     .id(saving.getId())
-                    .name(saving.getInstitutionName())
+                    .name(saving.getName())
                     .symbol(saving.getCategory() != null ? saving.getCategory().getCode() : "SAVINGS")
                     .domain("SAVING")
                     .categoryCode(saving.getCategory() != null ? saving.getCategory().getCode() : "SAVINGS_ACCOUNT")
                     .categoryName(saving.getCategory() != null ? saving.getCategory().getName() : "Savings")
                     .amount(saving.getAmount())
-                    .quantity(1)
+                    .quantity(BigDecimal.ONE)
                     .unitPrice(saving.getAmount())
-                    .tags(saving.getTags())
-                    .date(saving.getSavingDate())
+                    .date(saving.getSavingDate().atStartOfDay())
                     .build());
         }
 
@@ -56,23 +56,14 @@ public class AssetServiceImpl implements AssetService {
                         .domain("INVESTMENT")
                         .categoryCode(inv.getCategory() != null ? inv.getCategory().getCode() : "STOCKS")
                         .categoryName(inv.getCategory() != null ? inv.getCategory().getName() : "Investment")
-                        .amount(inv.getBuyingPrice())
+                        .amount(inv.currentValue())
                         .quantity(inv.getQuantity())
                         .unitPrice(inv.getUnitPrice())
-                        .tags(inv.getTags())
                         .date(inv.getInvestmentDate())
                         .build());
             }
         }
 
         return assets;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public double calculateTotalAssets() {
-        return getAssets().stream()
-                .mapToDouble(AssetItemVO::getAmount)
-                .sum();
     }
 }

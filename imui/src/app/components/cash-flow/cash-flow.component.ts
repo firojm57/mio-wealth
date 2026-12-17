@@ -2,7 +2,6 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
-import { DashboardService } from '../../services/dashboard.service';
 import { CashFlowService } from '../../services/cash-flow.service';
 import { CategoryService } from '../../services/category.service';
 import { ToastService } from '../../services/toast.service';
@@ -16,10 +15,10 @@ import {
 import { FinancialDomain, getDomainIcon } from '../../models/category.model';
 import { ModalDialogComponent } from '../../shared/components/modal-dialog/modal-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
-import { TagInputComponent } from '../../shared/components/tag-input/tag-input.component';
 import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { TableColumn, TableAction, TablePagination } from '../../shared/components/data-table/data-table.model';
 
+import { MAX_AMOUNT, isValidAmount } from '../../models/limits';
 @Component({
   selector: 'app-cash-flow',
   standalone: true,
@@ -29,14 +28,12 @@ import { TableColumn, TableAction, TablePagination } from '../../shared/componen
     TranslateModule,
     ModalDialogComponent,
     ConfirmDialogComponent,
-    TagInputComponent,
     DataTableComponent
   ],
   templateUrl: './cash-flow.component.html',
   styleUrl: './cash-flow.component.css'
 })
 export class CashFlowComponent implements OnInit {
-  protected readonly dashboardService = inject(DashboardService);
   protected readonly cashFlowService = inject(CashFlowService);
   protected readonly categoryService = inject(CategoryService);
   private readonly toastService = inject(ToastService);
@@ -69,6 +66,8 @@ export class CashFlowComponent implements OnInit {
   readonly isSubmitting = signal<boolean>(false);
   readonly isTaxProfileExpanded = signal<boolean>(false);
   readonly formSubmitted = signal<boolean>(false);
+  readonly maxAmount = MAX_AMOUNT;
+  readonly isValidAmount = isValidAmount;
 
   // Selected Target for Edit / Delete
   readonly editingId = signal<string | null>(null);
@@ -195,7 +194,6 @@ export class CashFlowComponent implements OnInit {
       periodStart: item.periodStart ?? null,
       periodEnd: item.periodEnd ?? null,
       remarks: item.remarks ?? null,
-      tags: item.tags ?? undefined,
       transferDetail: item.transferDetail
         ? {
             source: item.transferDetail.source,
@@ -246,7 +244,7 @@ export class CashFlowComponent implements OnInit {
   saveTransaction(): void {
     this.formSubmitted.set(true);
 
-    if (!this.formData.title?.trim() || !this.formData.amount || this.formData.amount <= 0 || !this.formData.categoryCode) {
+    if (!this.formData.title?.trim() || !isValidAmount(this.formData.amount) || !this.formData.categoryCode) {
       this.toastService.showToast('Please fill in all required fields.', 'danger');
       return;
     }
@@ -313,7 +311,6 @@ export class CashFlowComponent implements OnInit {
       periodStart: type === 'INCOME' ? today.slice(0, 8) + '01' : null,
       periodEnd: type === 'INCOME' ? today : null,
       remarks: '',
-      tags: '',
       transferDetail: type === 'TRANSFER' ? { source: '', destination: '', transferKind: 'FAMILY' } : null,
       taxProfile: null
     };

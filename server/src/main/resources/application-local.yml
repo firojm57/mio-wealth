@@ -1,0 +1,21 @@
+# LOCAL DEVELOPMENT ONLY. Never activate this profile in production:
+# the JWT secret below is public. Use: -Dspring-boot.run.profiles=local
+spring:
+  datasource:
+    username: postgres
+    password: root
+
+app:
+  base-url: http://localhost:4200
+  mail:
+    log-reset-links: true
+  jwt:
+    secret: local-dev-only-jwt-secret-not-for-production-use-0001
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+LOG_LEVEL: DEBUG

@@ -11,6 +11,8 @@ public class JacksonConfiguration {
 
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer jackson2ObjectMapperBuilderCustomizer() {
-        return builder -> builder.deserializerByType(LocalDateTime.class, new FlexibleLocalDateTimeDeserializer());
+        return builder -> builder
+                .deserializerByType(LocalDateTime.class, new FlexibleLocalDateTimeDeserializer())
+                .deserializerByType(String.class, new TrimmingStringDeserializer());
     }
 }

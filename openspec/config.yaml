@@ -3,8 +3,8 @@ skillsScope: project
 
 context: |
   docs/ is the architecture reference (multi-tenancy, schema, security, API). Read the relevant doc instead of restating it, and update it in the same change when behaviour it describes changes.
-  Multi-tenancy is schema-per-tenant: shared tables live in db/migration/shared, per-tenant tables in db/migration/tenants. Never edit an applied Flyway migration; add a new version.
-  APIs return raw numeric values only; currency symbols, icons and percentages are formatted in the Angular layer.
+  Multi-tenancy is schema-per-tenant: shared tables live in db/migration/shared, per-tenant tables in db/migration/tenants. Until the first release, schema changes edit the CREATE statements in the V1 scripts (no ALTER migrations); after it, V1 is frozen and every change is a new versioned migration.
+  The REST API under /api/v1 is a client-neutral contract: any client (this UI, a mobile app, a script) must be able to use it from the OpenAPI document alone. Responses carry raw values (no currency symbols, icons or formatted percentages; those belong in each client), only the fields a client needs, no duplicate or UI-only fields, and errors use the shared error body from GlobalExceptionHandler. Before the first release fields may change in place; after it, changes are additive, or the old endpoint or field is marked deprecated and removed in a later cleanup.
   Minimal code: reuse existing code first, extend it second, write new code last (SOLID, KISS, YAGNI). Delete dead or stale code you find in the touched area.
 
 rules:

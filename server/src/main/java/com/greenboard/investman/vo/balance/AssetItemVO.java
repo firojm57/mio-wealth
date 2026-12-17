@@ -1,5 +1,6 @@
 package com.greenboard.investman.vo.balance;
 
+import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -20,9 +21,8 @@ public class AssetItemVO {
     private String domain; // "INVESTMENT" or "SAVING"
     private String categoryCode;
     private String categoryName;
-    private double amount;
-    private int quantity;
-    private double unitPrice;
-    private String tags;
+    private BigDecimal amount;
+    private BigDecimal quantity;
+    private BigDecimal unitPrice;
     private LocalDateTime date;
 }

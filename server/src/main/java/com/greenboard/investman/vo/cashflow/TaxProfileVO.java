@@ -1,5 +1,6 @@
 package com.greenboard.investman.vo.cashflow;
 
+import jakarta.validation.constraints.Size;
 import com.greenboard.investman.model.cashflow.TaxHead;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,6 +14,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class TaxProfileVO {
+    @Size(max = 10)
     private String financialYear;
     private TaxHead taxHead;
     private boolean isTaxable;

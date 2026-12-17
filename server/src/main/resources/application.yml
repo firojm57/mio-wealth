@@ -1,14 +1,21 @@
 server:
   port: ${PORT:8080}
+  # Behind Caddy: take scheme and client IP from its forwarded headers. Safe only while the app port is reachable from Caddy alone.
+  forward-headers-strategy: framework
 
 spring:
   application:
     name: mio-wealth-server
 
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:investmanDB}?currentSchema=${DB_SCHEMA:public}}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:root}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.postgresql.Driver}
     hikari:
       connection-timeout: 20000
@@ -16,25 +23,58 @@ spring:
       minimum-idle: 2
 
   jpa:
-    hibernate:
-      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:none}
     show-sql: ${SPRING_JPA_SHOW_SQL:false}
     open-in-view: false
     properties:
       hibernate:
         format_sql: true
 
+  # Mail is on only when SPRING_MAIL_HOST is set (with SPRING_MAIL_PORT, SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD)
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+
   flyway:
     enabled: ${SPRING_FLYWAY_ENABLED:true}
     baseline-on-migrate: true
-    validate-on-migrate: ${SPRING_FLYWAY_VALIDATE_ON_MIGRATE:false}
     locations: classpath:db/migration/shared
 
+# Only /actuator/health (+ /liveness, /readiness) over HTTP, status only; readiness is DOWN without the database
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+  health:
+    mail:
+      enabled: false # a mail outage must not take the app out of service
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+
 app:
+  # Public address of the app, used in e-mailed links, e.g. https://miowealth.in
+  base-url: ${APP_BASE_URL:}
+  mail:
+    from: ${MAIL_FROM:}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
   jwt:
-    secret: ${JWT_SECRET:9a4f2c8d3e7b1a5f6c8d2e4b7a9c1d3f5e7a9b1c3d5e7f9a1b3c5d7e9f1a3b5c}
+    secret: ${JWT_SECRET}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
 
 logging:
@@ -43,7 +83,7 @@ logging:
     path: ${LOG_PATH:logs}
   level:
     root: INFO
-    com.greenboard.investman: ${LOG_LEVEL:DEBUG}
+    com.greenboard.investman: ${LOG_LEVEL:INFO}
     org.springframework.web: INFO
     org.springframework.security: INFO
     org.hibernate.SQL: ${HIBERNATE_SQL_LOG_LEVEL:INFO}

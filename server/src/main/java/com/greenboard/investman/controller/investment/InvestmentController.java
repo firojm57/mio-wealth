@@ -3,7 +3,7 @@ package com.greenboard.investman.controller.investment;
 import com.greenboard.investman.service.investment.InvestmentService;
 import com.greenboard.investman.vo.investment.InvestmentRequestVO;
 import com.greenboard.investman.vo.investment.InvestmentSummaryVO;
-import com.greenboard.investman.vo.investment.InvestmentVO;
+import com.greenboard.investman.vo.investment.HoldingVO;
 import com.greenboard.investman.vo.investment.MarkSoldRequestVO;
 import com.greenboard.investman.vo.investment.UpdatePercentageRequestVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,7 +46,7 @@ public class InvestmentController {
             @ApiResponse(responseCode = "200", description = "List of investments retrieved successfully"),
             @ApiResponse(responseCode = "401", description = "Unauthorized - Valid JWT Bearer token required")
     })
-    public ResponseEntity<List<InvestmentVO>> getInvestments() {
+    public ResponseEntity<List<HoldingVO>> getInvestments() {
         log.info("Fetching investments");
         return ResponseEntity.ok(investmentService.getInvestments());
     }
@@ -69,7 +69,7 @@ public class InvestmentController {
             @ApiResponse(responseCode = "400", description = "Investment not found"),
             @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
-    public ResponseEntity<InvestmentVO> getInvestmentById(@PathVariable String id) {
+    public ResponseEntity<HoldingVO> getInvestmentById(@PathVariable String id) {
         log.info("Fetching investment #{}", id);
         return ResponseEntity.ok(investmentService.getInvestmentById(id));
     }
@@ -81,8 +81,8 @@ public class InvestmentController {
             @ApiResponse(responseCode = "400", description = "Validation failure or invalid category code"),
             @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
-    public ResponseEntity<InvestmentVO> createInvestment(@Valid @RequestBody InvestmentRequestVO request) {
-        log.info("Creating investment '{}' (category: {}, buyingPrice: {})", request.getAssetName(), request.getCategoryCode(), request.getBuyingPrice());
+    public ResponseEntity<HoldingVO> createInvestment(@Valid @RequestBody InvestmentRequestVO request) {
+        log.info("Creating investment (category: {})", request.getCategoryCode());
         return ResponseEntity.status(HttpStatus.CREATED).body(investmentService.createInvestment(request));
     }
 
@@ -93,9 +93,9 @@ public class InvestmentController {
             @ApiResponse(responseCode = "400", description = "Investment not found or validation error"),
             @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
-    public ResponseEntity<InvestmentVO> updateInvestment(@PathVariable String id,
+    public ResponseEntity<HoldingVO> updateInvestment(@PathVariable String id,
                                                          @Valid @RequestBody InvestmentRequestVO request) {
-        log.info("Updating investment #{} ('{}', buyingPrice: {})", id, request.getAssetName(), request.getBuyingPrice());
+        log.info("Updating investment #{}", id);
         return ResponseEntity.ok(investmentService.updateInvestment(id, request));
     }
 
@@ -117,11 +117,12 @@ public class InvestmentController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Investment marked as sold successfully"),
             @ApiResponse(responseCode = "400", description = "Investment not found or validation error"),
-            @ApiResponse(responseCode = "401", description = "Unauthorized")
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "409", description = "Investment is already sold")
     })
-    public ResponseEntity<InvestmentVO> markAsSold(@PathVariable String id,
+    public ResponseEntity<HoldingVO> markAsSold(@PathVariable String id,
                                                    @Valid @RequestBody MarkSoldRequestVO request) {
-        log.info("Marking investment #{} as sold for price {}", id, request.getSellingPrice());
+        log.info("Marking investment #{} as sold", id);
         return ResponseEntity.ok(investmentService.markAsSold(id, request));
     }
 
@@ -132,9 +133,9 @@ public class InvestmentController {
             @ApiResponse(responseCode = "400", description = "Investment not found or validation error"),
             @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
-    public ResponseEntity<InvestmentVO> updateCurrentPercentage(@PathVariable String id,
+    public ResponseEntity<HoldingVO> updateCurrentPercentage(@PathVariable String id,
                                                                 @Valid @RequestBody UpdatePercentageRequestVO request) {
-        log.info("Updating % change for investment #{} to {}%", id, request.getCurrentPercentageChange());
+        log.info("Updating % change for investment #{}", id);
         return ResponseEntity.ok(investmentService.updateCurrentPercentage(id, request));
     }
 }

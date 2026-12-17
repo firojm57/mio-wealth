@@ -1,7 +1,9 @@
 package com.greenboard.investman;
 
+import com.greenboard.investman.config.RequestIdFilter;
 import com.greenboard.investman.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,6 +26,10 @@ import java.util.Collections;
 @EnableWebSecurity
 public class SecurityConfiguration {
 
+    // Scripts only from our own origin; Angular component styles are inline, so styles allow 'unsafe-inline'.
+    static final String CONTENT_SECURITY_POLICY = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            + "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final String allowedOrigins;
 
@@ -44,26 +50,22 @@ public class SecurityConfiguration {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(AbstractHttpConfigurer::disable)
+            .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY)))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint((request, response, authException) -> {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     response.setContentType("application/json;charset=UTF-8");
-                    response.getWriter().write("{\"status\":401,\"message\":\"Authentication required. Please sign in to access this resource.\"}");
+                    response.getWriter().write("{\"status\":401,\"message\":\"Authentication required. Please sign in to access this resource.\",\"requestId\":\""
+                            + MDC.get(RequestIdFilter.MDC_KEY) + "\"}");
                     response.getWriter().flush();
                 })
             )
             .authorizeHttpRequests(auth -> auth
-                // Public authentication (Registration & Login)
+                // User data lives only under /api; everything else is the public app shell and static files.
                 .requestMatchers("/api/v1/auth/**").permitAll()
-                // Interactive Swagger UI & OpenAPI Specification discovery
-                .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
-                // Static assets & SPA routes (for single-artifact / fat JAR deployment)
-                .requestMatchers("/", "/index.html", "/favicon.ico", "/*.js", "/*.css", "/assets/**", "/static/**", "/error").permitAll()
-                .requestMatchers("/overview", "/investments", "/balance", "/cash-flow", "/expenses", "/performance", "/goals", "/settings", "/login", "/signup").permitAll()
-                // Financial and user profile endpoints require authenticated session
-                .requestMatchers("/api/v1/investments/**", "/api/v1/savings/**", "/api/v1/balance/**", "/api/v1/portfolio/**", "/api/v1/users/**").authenticated()
-                .anyRequest().authenticated()
+                .requestMatchers("/api/**").authenticated()
+                .anyRequest().permitAll()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

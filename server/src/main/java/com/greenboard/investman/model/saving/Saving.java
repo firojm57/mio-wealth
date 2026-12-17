@@ -1,5 +1,6 @@
 package com.greenboard.investman.model.saving;
 
+import java.math.BigDecimal;
 import com.greenboard.investman.model.category.FinancialCategory;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +15,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -28,26 +29,23 @@ public class Saving {
     @Column(name = "id", length = 36, nullable = false, updatable = false)
     private String id;
 
-    @Column(name = "institution_name", length = 150, nullable = false)
-    private String institutionName;
-
-    @Column(name = "account_number", length = 100)
-    private String accountNumber;
+    @Column(name = "name", length = 150, nullable = false)
+    private String name;
 
     @Column(name = "amount", nullable = false)
-    private double amount;
+    private BigDecimal amount;
+
+    @Column(name = "interest_rate")
+    private BigDecimal interestRate;
 
     @Column(name = "saving_date", nullable = false)
-    private LocalDateTime savingDate;
+    private LocalDate savingDate;
+
+    @Column(name = "maturity_date")
+    private LocalDate maturityDate;
 
     @Column(name = "remarks", length = 255)
     private String remarks;
-
-    @Column(name = "tags", length = 255)
-    private String tags;
-
-    @Column(name = "action", length = 50, nullable = false)
-    private String action;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_code", nullable = false)

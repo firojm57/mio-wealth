@@ -2,13 +2,14 @@ import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
 import { LoginComponent } from './components/login/login.component';
 import { SignupComponent } from './components/signup/signup.component';
+import { ForgotPasswordComponent } from './components/forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 import { DashboardViewportComponent } from './components/dashboard-viewport/dashboard-viewport.component';
 import { InvestmentComponent } from './components/investment/investment.component';
 import { BalanceComponent } from './components/balance/balance.component';
-import { SectionPlaceholderComponent } from './components/section-placeholder/section-placeholder.component';
-
 import { CashFlowComponent } from './components/cash-flow/cash-flow.component';
 import { DebtComponent } from './components/debt/debt.component';
+import { SavingsComponent } from './components/savings/savings.component';
 
 export const routes: Routes = [
   {
@@ -20,6 +21,14 @@ export const routes: Routes = [
     component: SignupComponent
   },
   {
+    path: 'forgot-password',
+    component: ForgotPasswordComponent
+  },
+  {
+    path: 'reset-password',
+    component: ResetPasswordComponent
+  },
+  {
     path: 'overview',
     component: DashboardViewportComponent,
     canActivate: [authGuard]
@@ -27,6 +36,11 @@ export const routes: Routes = [
   {
     path: 'investments',
     component: InvestmentComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'savings',
+    component: SavingsComponent,
     canActivate: [authGuard]
   },
   {
@@ -40,28 +54,8 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
-    path: 'expenses',
-    redirectTo: 'cash-flow',
-    pathMatch: 'full'
-  },
-  {
     path: 'debt',
     component: DebtComponent,
-    canActivate: [authGuard]
-  },
-  {
-    path: 'performance',
-    redirectTo: 'debt',
-    pathMatch: 'full'
-  },
-  {
-    path: 'goals',
-    component: SectionPlaceholderComponent,
-    canActivate: [authGuard]
-  },
-  {
-    path: 'settings',
-    component: SectionPlaceholderComponent,
     canActivate: [authGuard]
   },
   {

@@ -35,7 +35,6 @@ export interface CashTransaction {
   periodStart?: string | null;
   periodEnd?: string | null;
   remarks?: string | null;
-  tags?: string | null;
   transferDetail?: TransferDetail | null;
   taxProfile?: TaxProfile | null;
   createdAt?: string;
@@ -51,7 +50,6 @@ export interface CashTransactionRequest {
   periodStart?: string | null;
   periodEnd?: string | null;
   remarks?: string | null;
-  tags?: string;
   transferDetail?: TransferDetail | null;
   taxProfile?: TaxProfile | null;
 }
@@ -61,8 +59,14 @@ export interface CashFlowSummary {
   totalExpense: number;
   netCashFlow: number;
   savingsRate: number;
-  totalTransferInflow: number;
-  totalTransferOutflow: number;
+  totalTransfer: number;
+  expenseByCategory: CategoryAmount[];
+}
+
+export interface CategoryAmount {
+  code: string;
+  name: string;
+  amount: number;
 }
 
 export interface CashFlowTrendItem {

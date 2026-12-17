@@ -1,42 +1,53 @@
-import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { Component } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { SideMenuComponent } from './side-menu.component';
 import { DashboardService } from '../../services/dashboard.service';
-import { routes } from '../../app.routes';
+
+@Component({ template: '' })
+class BlankComponent {}
 
 describe('SideMenuComponent', () => {
-  let component: SideMenuComponent;
-  let fixture: ComponentFixture<SideMenuComponent>;
-  let dashboardService: DashboardService;
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SideMenuComponent, TranslateModule.forRoot()],
       providers: [
-        DashboardService,
-        provideRouter(routes)
+        provideRouter([
+          { path: 'cash-flow', component: BlankComponent },
+          { path: 'investments', component: BlankComponent }
+        ])
       ]
     }).compileComponents();
+  });
 
-    fixture = TestBed.createComponent(SideMenuComponent);
-    component = fixture.componentInstance;
-    dashboardService = TestBed.inject(DashboardService);
+  async function renderAt(url: string) {
+    await TestBed.inject(Router).navigateByUrl(url);
+    const fixture = TestBed.createComponent(SideMenuComponent);
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('renders navigation entries as links', async () => {
+    const el = await renderAt('/cash-flow');
+    const hrefs = Array.from(el.querySelectorAll('aside a')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('/investments');
   });
 
-  it('should create the SideMenu component', () => {
-    expect(component).toBeTruthy();
+  it('marks only the current page with aria-current in each menu', async () => {
+    const el = await renderAt('/cash-flow');
+    const current = Array.from(el.querySelectorAll('a[aria-current="page"]')).map((a) => a.getAttribute('href'));
+    expect(current).toEqual(['/cash-flow', '/cash-flow']);
   });
 
-  it('should select correct tab on calling selectTab', () => {
-    component.selectTab('Accounts');
-    expect(dashboardService.activeTab()).toBe('Accounts');
-  });
-
-  it('should evaluate active tabs correctly', () => {
-    dashboardService.setActiveTab('Overview');
-    expect(component.isActive('Overview')).toBe(true);
-    expect(component.isActive('Investments')).toBe(false);
+  it('closes the phone drawer when a link is chosen', async () => {
+    const el = await renderAt('/cash-flow');
+    const dashboard = TestBed.inject(DashboardService);
+    dashboard.toggleMobileMenu();
+    const drawerLinks = el.querySelectorAll('div.md\\:hidden aside a');
+    (drawerLinks[1] as HTMLAnchorElement).click();
+    expect(dashboard.mobileMenuOpen()).toBe(false);
   });
 });

@@ -7,15 +7,15 @@
     <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="mio-wealth-server" />
     <springProperty scope="context" name="logPath" source="logging.file.path" defaultValue="logs" />
     <springProperty scope="context" name="logFile" source="logging.file.name" defaultValue="logs/mio-wealth.log" />
-    <springProperty scope="context" name="logLevelApp" source="logging.level.com.greenboard.investman" defaultValue="DEBUG" />
+    <springProperty scope="context" name="logLevelApp" source="logging.level.com.greenboard.investman" defaultValue="INFO" />
 
     <!-- Custom Colored Console Pattern -->
     <property name="CONSOLE_LOG_PATTERN"
-              value="%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n%wEx" />
+              value="%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr([%X{requestId:-}]){faint} %clr(:){faint} %m%n%wEx" />
 
     <!-- File Pattern (No ANSI colors for files) -->
     <property name="FILE_LOG_PATTERN"
-              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %5p ${PID:- } --- [%15.15t] %-40.40logger{39} : %m%n%wEx" />
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %5p ${PID:- } --- [%15.15t] %-40.40logger{39} [%X{requestId:-}] : %m%n%wEx" />
 
     <!-- 1. Console Appender -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">

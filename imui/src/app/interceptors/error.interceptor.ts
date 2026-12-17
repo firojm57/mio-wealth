@@ -5,10 +5,10 @@ import { ToastService } from '../services/toast.service';
 import { AuthService } from '../services/auth.service';
 
 const STATUS_MESSAGES: Record<number, string> = {
-  0: 'Unable to connect to backend server. Operating in offline resilient mode.',
-  403: 'Access denied: You do not have permission for this resource.',
-  404: 'Requested financial resource was not found.',
-  500: 'Server connection error. Please try again later.'
+  0: "Can't reach Mio Wealth right now. Check your internet connection and try again.",
+  403: "You don't have access to this.",
+  404: "We couldn't find that. It may have been deleted.",
+  500: 'Something went wrong. Please try again.'
 };
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
@@ -21,15 +21,18 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       if (error.status === 401) {
         if (req.url.includes('/auth/login')) {
-          errorMessage = errorMessage || 'Invalid user ID or password. Please verify your credentials.';
+          errorMessage = errorMessage || 'Wrong user ID or password.';
           toastService.showToast(errorMessage, 'danger');
         } else {
-          errorMessage = errorMessage || 'Invalid or expired session. You have been signed out for security.';
+          errorMessage = errorMessage || 'Your session has ended. Please sign in again.';
           authService.logout(errorMessage, 'danger');
         }
       } else {
         if (!errorMessage) {
-          errorMessage = STATUS_MESSAGES[error.status] || (error.status >= 500 ? STATUS_MESSAGES[500] : 'An unexpected server error occurred.');
+          errorMessage = STATUS_MESSAGES[error.status] ?? STATUS_MESSAGES[500];
+        }
+        if (error.status >= 500 && error.error?.requestId) {
+          errorMessage += ` Reference: ${error.error.requestId}`;
         }
         toastService.showToast(errorMessage, 'danger');
       }
