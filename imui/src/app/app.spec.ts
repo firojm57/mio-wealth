@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
@@ -47,8 +47,6 @@ describe('App', () => {
     // Authenticate session
     (authService as any)['tokenSignal'].set('mock-test-token');
     const fixture = TestBed.createComponent(App);
-    const translate = TestBed.inject(TranslateService);
-    translate.use('en');
 
     fixture.detectChanges();
     await fixture.whenStable();

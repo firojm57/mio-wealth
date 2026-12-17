@@ -215,6 +215,12 @@ public class InvestmentServiceImpl implements InvestmentService {
 | [`SavingRepository`](../server/src/main/java/com/greenboard/investman/repository/saving/SavingRepository.java) | `Saving` (Tenant) | `findAll()`, `findById(String id)` |
 | [`LiabilityRepository`](../server/src/main/java/com/greenboard/investman/repository/liability/LiabilityRepository.java) | `Liability` (Tenant) | `findAll()`, `save(Liability l)`, `deleteById(String id)` |
 
+### 4.4 UI Routes & Static Files
+
+- **Lazy pages**: every route in [`app.routes.ts`](../imui/src/app/app.routes.ts) uses `loadComponent`, so the first download holds the app shell and the page being opened; other pages download when first opened.
+- **Stale page files**: `reloadOnStalePage` in [`app.config.ts`](../imui/src/app/app.config.ts) handles a tab left open across a release. When opening a page fails because its file is gone, it loads that URL afresh once (a `sessionStorage` flag, cleared after the next successful navigation, stops a reload loop); other navigation errors are left alone.
+- **Caching**: [`StaticResourceConfiguration`](../server/src/main/java/com/greenboard/investman/config/StaticResourceConfiguration.java) serves `/*.js`, `/*.css` and `/media/**` with `Cache-Control: max-age=31536000, public, immutable`. Their names carry a content hash (`"outputHashing": "all"`), so only hashed files may be put under `/media/`. `index.html` and `/api/**` keep `no-store`.
+
 ---
 
 ## 5. Global Exception Handling & Error Envelope

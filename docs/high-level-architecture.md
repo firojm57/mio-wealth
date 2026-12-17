@@ -262,3 +262,12 @@ public class SpaController {
 }
 ```
 All client-side route entries are intercepted and transparently dispatched to `/index.html` server-side, enabling full deep-linking and browser navigation resilience.
+
+---
+
+## 7. Page Loading & Caching
+
+- **First visit**: pages load on demand, so a phone opening the login page downloads about 95 kB (compressed) instead of every screen.
+- **Repeat visits**: JavaScript, CSS and font files are cached for a year, because the build gives each one a new name whenever its content changes. `index.html` and API responses are never cached.
+- **Every release**: nothing to do by hand. A release changes file names, and `index.html` is always fetched fresh, so browsers pick up the new files at once. A UI test fails the build if content hashing is ever turned off, and a server test checks the cache headers. A tab left open across a release reloads once when it asks for a page file that no longer exists.
+

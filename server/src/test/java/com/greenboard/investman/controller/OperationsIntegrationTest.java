@@ -65,6 +65,21 @@ class OperationsIntegrationTest extends ApiIntegrationTest {
         mockMvc.perform(get("/api/v1/investments")).andExpect(status().isUnauthorized());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/chunk-TESTHASH.js", "/media/font-TESTHASH.woff2"})
+    void hashedUiFilesAreCachedForAYear(String path) throws Exception {
+        mockMvc.perform(get(path))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/", "/investments"})
+    void theAppPageIsNeverCached(String path) throws Exception {
+        mockMvc.perform(get(path))
+                .andExpect(header().string("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate"));
+    }
+
     @Test
     void hstsIsSentWhenTheProxySaysTheRequestCameOverHttps() throws Exception {
         mockMvc.perform(get("/login"))
