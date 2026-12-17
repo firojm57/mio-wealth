@@ -27,7 +27,7 @@ export class BalanceService {
         this.summary.set(data);
       }),
       catchError(() => {
-        const fallback = { totalAssets: 0, totalLiabilities: 0, netWorth: 0, equityRatio: 0 };
+        const fallback = { totalAssets: 0, totalLiabilities: 0, netWorth: 0, equityRatio: 0, assetsByCategory: [] };
         this.summary.set(fallback);
         return of(fallback);
       })
@@ -70,6 +70,16 @@ export class BalanceService {
     );
   }
 
+  updateLiability(id: string, payload: LiabilityRequest): Observable<LiabilityItem> {
+    const url = `${environment.apiPrefix}/balance/liabilities/${id}`;
+    return this.http.put<LiabilityItem>(url, payload).pipe(
+      tap(() => {
+        this.loadLiabilities().subscribe();
+        this.loadSummary().subscribe();
+      })
+    );
+  }
+
   deleteLiability(id: string): Observable<void> {
     const url = `${environment.apiPrefix}/balance/liabilities/${id}`;
     return this.http.delete<void>(url).pipe(
@@ -80,6 +90,7 @@ export class BalanceService {
     );
   }
 
+  /** @deprecated fat GET /balance; use loadSummary(), loadAssets() and loadLiabilities(). */
   loadBalanceSummary(): Observable<BalanceSummary> {
     this.isLoading.set(true);
     const url = `${environment.apiPrefix}/balance`;
@@ -92,7 +103,8 @@ export class BalanceService {
           totalAssets: data?.totalAssets ?? 0,
           totalLiabilities: data?.totalLiabilities ?? 0,
           netWorth: data?.netWorth ?? 0,
-          equityRatio: data?.equityRatio ?? 0
+          equityRatio: data?.equityRatio ?? 0,
+          assetsByCategory: []
         });
         this.isLoading.set(false);
       }),
@@ -100,7 +112,7 @@ export class BalanceService {
         this.isLoading.set(false);
         this.assets.set([]);
         this.liabilities.set([]);
-        this.summary.set({ totalAssets: 0, totalLiabilities: 0, netWorth: 0, equityRatio: 0 });
+        this.summary.set({ totalAssets: 0, totalLiabilities: 0, netWorth: 0, equityRatio: 0, assetsByCategory: [] });
         return of({
           totalAssets: 0,
           totalLiabilities: 0,

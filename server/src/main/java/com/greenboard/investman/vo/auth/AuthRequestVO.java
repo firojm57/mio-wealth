@@ -1,6 +1,8 @@
 package com.greenboard.investman.vo.auth;
 
 import jakarta.validation.constraints.NotBlank;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.deser.std.StringDeserializer;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -9,9 +11,10 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class AuthRequestVO {
-    @NotBlank(message = "userId is required")
+    @NotBlank
     private String userId;
 
-    @NotBlank(message = "password is required")
+    @NotBlank
+    @JsonDeserialize(using = StringDeserializer.class)
     private String password;
 }

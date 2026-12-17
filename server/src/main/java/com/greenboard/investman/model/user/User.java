@@ -10,6 +10,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -31,9 +33,22 @@ public class User {
     @Column(name = "tenant_schema", length = 64, nullable = false, unique = true)
     private String tenantSchema;
 
-    public User(String userId, String password, String tenantSchema) {
+    @Column(name = "email", length = 150, nullable = false)
+    private String email;
+
+    @Column(name = "password_changed_at")
+    private Instant passwordChangedAt;
+
+    @Column(name = "reset_token_hash", length = 64)
+    private String resetTokenHash;
+
+    @Column(name = "reset_token_expires_at")
+    private Instant resetTokenExpiresAt;
+
+    public User(String userId, String password, String tenantSchema, String email) {
         this.userId = userId;
         this.password = password;
         this.tenantSchema = tenantSchema;
+        this.email = email;
     }
 }

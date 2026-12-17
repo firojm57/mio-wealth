@@ -1,5 +1,8 @@
 package com.greenboard.investman.service.cashflow.impl;
 
+import com.greenboard.investman.model.common.DomainType;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import com.greenboard.investman.model.cashflow.CashTransaction;
 import com.greenboard.investman.model.cashflow.TaxProfile;
 import com.greenboard.investman.model.cashflow.TransactionType;
@@ -39,8 +42,7 @@ public class CashTransactionServiceImpl implements CashTransactionService {
 
     @Override
     public CashTransactionResponseVO createTransaction(CashTransactionRequestVO request) {
-        FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid category code: " + request.getCategoryCode()));
+        FinancialCategory category = categoryRepository.require(request.getCategoryCode(), DomainType.valueOf(request.getTransactionType().name()));
 
         CashTransaction transaction = CashTransaction.builder()
                 .transactionType(request.getTransactionType())
@@ -51,7 +53,6 @@ public class CashTransactionServiceImpl implements CashTransactionService {
                 .periodStart(request.getPeriodStart())
                 .periodEnd(request.getPeriodEnd())
                 .remarks(request.getRemarks())
-                .tags(request.getTags())
                 .build();
 
         if (request.getTransferDetail() != null) {
@@ -67,9 +68,7 @@ public class CashTransactionServiceImpl implements CashTransactionService {
         if (request.getTaxProfile() != null) {
             TaxProfile taxProfile = TaxProfile.builder()
                     .transaction(transaction)
-                    .financialYear(request.getTaxProfile().getFinancialYear() != null
-                            ? request.getTaxProfile().getFinancialYear()
-                            : deriveFinancialYear(request.getTransactionDate()))
+                    .financialYear(financialYearOf(request))
                     .taxHead(request.getTaxProfile().getTaxHead())
                     .isTaxable(request.getTaxProfile().isTaxable())
                     .build();
@@ -83,10 +82,9 @@ public class CashTransactionServiceImpl implements CashTransactionService {
     @Override
     public CashTransactionResponseVO updateTransaction(String id, CashTransactionRequestVO request) {
         CashTransaction existing = transactionRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Cash transaction not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cash transaction not found: " + id));
 
-        FinancialCategory category = categoryRepository.findById(request.getCategoryCode())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid category code: " + request.getCategoryCode()));
+        FinancialCategory category = categoryRepository.require(request.getCategoryCode(), DomainType.valueOf(request.getTransactionType().name()));
 
         existing.setTransactionType(request.getTransactionType());
         existing.setTitle(request.getTitle());
@@ -96,7 +94,6 @@ public class CashTransactionServiceImpl implements CashTransactionService {
         existing.setPeriodStart(request.getPeriodStart());
         existing.setPeriodEnd(request.getPeriodEnd());
         existing.setRemarks(request.getRemarks());
-        existing.setTags(request.getTags());
 
         if (request.getTransferDetail() != null) {
             if (existing.getTransferDetail() == null) {
@@ -120,15 +117,13 @@ public class CashTransactionServiceImpl implements CashTransactionService {
             if (existing.getTaxProfile() == null) {
                 TaxProfile tp = TaxProfile.builder()
                         .transaction(existing)
-                        .financialYear(request.getTaxProfile().getFinancialYear() != null
-                                ? request.getTaxProfile().getFinancialYear()
-                                : deriveFinancialYear(request.getTransactionDate()))
+                        .financialYear(financialYearOf(request))
                         .taxHead(request.getTaxProfile().getTaxHead())
                         .isTaxable(request.getTaxProfile().isTaxable())
                         .build();
                 existing.setTaxProfile(tp);
             } else {
-                existing.getTaxProfile().setFinancialYear(request.getTaxProfile().getFinancialYear());
+                existing.getTaxProfile().setFinancialYear(financialYearOf(request));
                 existing.getTaxProfile().setTaxHead(request.getTaxProfile().getTaxHead());
                 existing.getTaxProfile().setTaxable(request.getTaxProfile().isTaxable());
             }
@@ -143,7 +138,7 @@ public class CashTransactionServiceImpl implements CashTransactionService {
     @Override
     public void deleteTransaction(String id) {
         if (!transactionRepository.existsById(id)) {
-            throw new IllegalArgumentException("Cash transaction not found with id: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cash transaction not found: " + id);
         }
         transactionRepository.deleteById(id);
     }
@@ -153,7 +148,7 @@ public class CashTransactionServiceImpl implements CashTransactionService {
     public CashTransactionResponseVO getTransactionById(String id) {
         return transactionRepository.findById(id)
                 .map(this::mapToResponse)
-                .orElseThrow(() -> new IllegalArgumentException("Cash transaction not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cash transaction not found: " + id));
     }
 
     @Override
@@ -185,8 +180,7 @@ public class CashTransactionServiceImpl implements CashTransactionService {
                 String pattern = "%" + search.toLowerCase().trim() + "%";
                 Predicate titleMatch = cb.like(cb.lower(root.get("title")), pattern);
                 Predicate remarksMatch = cb.like(cb.lower(root.get("remarks")), pattern);
-                Predicate tagsMatch = cb.like(cb.lower(root.get("tags")), pattern);
-                predicates.add(cb.or(titleMatch, remarksMatch, tagsMatch));
+                predicates.add(cb.or(titleMatch, remarksMatch));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -226,12 +220,16 @@ public class CashTransactionServiceImpl implements CashTransactionService {
                 .periodStart(entity.getPeriodStart())
                 .periodEnd(entity.getPeriodEnd())
                 .remarks(entity.getRemarks())
-                .tags(entity.getTags())
                 .transferDetail(transferVO)
                 .taxProfile(taxVO)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();
+    }
+
+    private String financialYearOf(CashTransactionRequestVO request) {
+        String year = request.getTaxProfile().getFinancialYear();
+        return year != null ? year : deriveFinancialYear(request.getTransactionDate());
     }
 
     private String deriveFinancialYear(LocalDate date) {

@@ -1,5 +1,9 @@
 # Mio Wealth (Investman) — Master Architecture & Documentation
 
+[![CI](https://github.com/firojm57/mio-wealth/actions/workflows/ci.yml/badge.svg)](https://github.com/firojm57/mio-wealth/actions/workflows/ci.yml)
+
+Every pull request and push to `main` runs three checks: server tests against a throwaway Postgres, UI tests plus a production build, and a Docker image build that is never pushed anywhere.
+
 Welcome to **Mio Wealth** (Investman), a cloud-native, enterprise-grade personal finance, wealth portfolio, and investment management platform built with modern **Angular 21** and **Spring Boot 3.4 (Java 21)**.
 
 ---
@@ -12,7 +16,6 @@ Mio Wealth follows strict **Clean Code Architecture**, high-cohesion/low-couplin
 - **Investment Full CRUD Operations**: End-to-end holdings lifecycle management (`GET`, `POST`, `PUT`, `DELETE`) with accessible custom modals, dynamic category selection from database, and reactive Angular signals.
 - **UUID v4 Auto-Generated Primary Keys**: Every transactional entity (`user_login`, `user_profile`, `user_address`, `investment`, `saving`, `liability`, `expense`) uses standard `VARCHAR(36)` UUID v4 keys.
 - **Natural Primary Key Category Catalog**: A normalized `financial_category` table with `code VARCHAR(50) PRIMARY KEY` partitioned into 4 macro domains (`INVESTMENT`, `SAVING`, `EXPENSE`, `LIABILITY`), avoiding artificial numeric surrogate keys.
-- **Multi-Dimensional Tagging**: Core financial entities support customizable search and tax planning tags (e.g. `#80C`, `#retirement`, `#emergency_fund`, `#tax_exempt`).
 - **Independent REST Resource Endpoints**: Decomposed legacy monolithic responses into decoupled, single-responsibility micro-APIs (`/balance/summary`, `/balance/assets`, `/balance/liabilities`, `/categories`, `/investments`).
 - **Zero UI Leakage & Pure Numeric API**: Java DTOs/VOs transmit raw numeric values (`double`, `long`, `int`). Presentation formatting (currency symbols like `₹`, icon resolution, percentages) is handled strictly in the Angular presentation layer.
 - **Efficient UI State & Domain Icons**: $O(1)$ macro domain icon lookup (`getDomainIcon(domain)`) and compact dictionary error handling.
@@ -33,6 +36,7 @@ The complete architectural specifications, database schema, security filters, an
 | [**5. REST API Reference**](docs/api-reference.md) | Specification | Complete API catalog for independent endpoints (`/categories`, `/balance/summary`, `/balance/assets`, `/balance/liabilities`, `/investments` full CRUD), payloads, validation rules, and status codes. |
 | [**6. Sequence Diagrams**](docs/sequence-diagrams.md) | Workflows | Step-by-step Mermaid sequence flows for registration & tenant provisioning, login, dynamic schema connection routing, investment CRUD, and session expiration. |
 | [**7. API URL Design & Swagger Guide**](docs/api-design-and-swagger.md) | Standards & Tooling | REST URL conventions, View vs Data routing architecture, and how to generate interactive Swagger UI & OpenAPI 3 specs. |
+| [**8. Production Deployment**](docs/deployment.md) | Operations | Choosing a server in India, server set-up, HTTPS with Caddy, backups and restore, releases and rollback. |
 
 ---
 
@@ -91,7 +95,9 @@ docker compose up -d --build
 ```
 `docker compose` refuses to start while either value is missing.
 * **Application URL**: `http://localhost:8080`
-* **PostgreSQL Port**: `localhost:5432`
+* **PostgreSQL Port**: `localhost:5432` (both ports are published on `127.0.0.1` only)
+
+For a real server (HTTPS through Caddy, nothing else reachable from outside, daily off-host backups, releases and rollback), follow the [production deployment guide](docs/deployment.md).
 
 ### 2. Standalone Fat JAR Execution
 ```bash

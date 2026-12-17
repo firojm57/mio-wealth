@@ -1,65 +1,55 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { DashboardService } from '../../services/dashboard.service';
 import { BalanceService } from '../../services/balance.service';
 import { InvestmentService } from '../../services/investment.service';
 import { CashFlowService } from '../../services/cash-flow.service';
-import { InvestmentHolding } from '../../models/investment.model';
-import { CashFlowSummary, CashFlowTrendItem } from '../../models/cash-flow.model';
-import { getDomainIcon } from '../../models/category.model';
+import { CashTransaction } from '../../models/cash-flow.model';
+
+/** Share of a total as a percentage, 0 when the total is 0. */
+const share = (part: number, total: number) => (total > 0 ? (part / total) * 100 : 0);
 
 @Component({
   selector: 'app-dashboard-viewport',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
-  templateUrl: './dashboard-viewport.component.html',
-  styleUrl: './dashboard-viewport.component.css'
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink, TranslateModule],
+  templateUrl: './dashboard-viewport.component.html'
 })
 export class DashboardViewportComponent implements OnInit {
-  protected readonly dashboardService = inject(DashboardService);
-  protected readonly balanceService = inject(BalanceService);
-  protected readonly investmentService = inject(InvestmentService);
-  protected readonly cashFlowService = inject(CashFlowService);
+  private readonly balanceService = inject(BalanceService);
+  private readonly investmentService = inject(InvestmentService);
+  private readonly cashFlowService = inject(CashFlowService);
 
-  readonly getDomainIcon = getDomainIcon;
+  protected readonly balance = this.balanceService;
+  protected readonly investments = this.investmentService.summary;
+  protected readonly month = this.cashFlowService.summary;
+  protected readonly recent = signal<CashTransaction[]>([]);
+
+  protected readonly investedValue = computed(() => this.investments().currentPortfolioValue);
+  protected readonly savingsValue = computed(() => Math.max(0, this.balance.totalAssets() - this.investedValue()));
+
+  protected readonly assetGroups = computed(() =>
+    (this.balance.summary()?.assetsByCategory ?? []).map(g => ({ ...g, share: share(g.amount, this.balance.totalAssets()) })));
+
+  protected readonly spendingGroups = computed(() =>
+    (this.month()?.expenseByCategory ?? []).map(g => ({ ...g, share: share(g.amount, this.month()?.totalExpense ?? 0) })));
+
+  protected readonly bars = computed(() => {
+    const trends = this.cashFlowService.trends();
+    const max = Math.max(0, ...trends.flatMap(t => [t.income, t.expense]));
+    return trends.map(t => {
+      const [year, month] = t.month.split('-').map(Number);
+      return { ...t, date: new Date(year, month - 1, 1), incomeHeight: share(t.income, max), expenseHeight: share(t.expense, max) };
+    });
+  });
 
   ngOnInit(): void {
+    const now = new Date();
     this.balanceService.loadSummary().subscribe();
-    this.investmentService.loadHoldings().subscribe();
-    this.cashFlowService.loadSummary().subscribe();
+    this.investmentService.loadSummary().subscribe();
+    this.cashFlowService.loadSummary(now.getFullYear(), now.getMonth() + 1).subscribe();
     this.cashFlowService.loadTrends(6).subscribe();
-  }
-
-  get netWorth(): number {
-    return this.balanceService.netWorth();
-  }
-
-  get totalAssets(): number {
-    return this.balanceService.totalAssets();
-  }
-
-  get totalLiabilities(): number {
-    return this.balanceService.totalLiabilities();
-  }
-
-  get cashReserves(): number {
-    return this.cashFlowSummary?.netCashFlow ?? 0;
-  }
-
-  get holdings(): InvestmentHolding[] {
-    return this.investmentService.holdings();
-  }
-
-  get cashFlowSummary(): CashFlowSummary | null {
-    return this.cashFlowService.summary();
-  }
-
-  get trends(): CashFlowTrendItem[] {
-    return this.cashFlowService.trends();
-  }
-
-  get currentMonthLabel(): string {
-    return new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    this.cashFlowService.recent(5).subscribe(page => this.recent.set(page.content));
   }
 }

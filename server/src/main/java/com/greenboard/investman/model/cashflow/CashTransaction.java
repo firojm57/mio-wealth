@@ -66,9 +66,6 @@ public class CashTransaction {
     @Column(name = "remarks", length = 500)
     private String remarks;
 
-    @Column(name = "tags", length = 255)
-    private String tags;
-
     @OneToOne(mappedBy = "transaction", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private TransferDetail transferDetail;
 

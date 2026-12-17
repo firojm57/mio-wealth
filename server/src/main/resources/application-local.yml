@@ -6,7 +6,16 @@ spring:
     password: root
 
 app:
+  base-url: http://localhost:4200
+  mail:
+    log-reset-links: true
   jwt:
     secret: local-dev-only-jwt-secret-not-for-production-use-0001
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
 
 LOG_LEVEL: DEBUG

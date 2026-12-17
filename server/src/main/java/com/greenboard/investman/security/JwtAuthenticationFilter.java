@@ -1,5 +1,6 @@
 package com.greenboard.investman.security;
 
+import com.greenboard.investman.config.RequestIdFilter;
 import com.greenboard.investman.model.user.User;
 import com.greenboard.investman.multitenancy.TenantContext;
 import com.greenboard.investman.repository.user.UserRepository;
@@ -10,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -19,6 +21,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.Optional;
 
@@ -65,7 +69,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     return;
                 }
 
-                // 3. Establish tenant context and Spring Security authentication
+                // 3. Refuse sessions that began before the last password change
+                Instant changedAt = userOpt.get().getPasswordChangedAt();
+                if (changedAt != null && tokenProvider.getIssuedAt(jwt).isBefore(changedAt.truncatedTo(ChronoUnit.SECONDS))) {
+                    sendUnauthorizedResponse(response, "Your password was changed. Please sign in again.");
+                    return;
+                }
+
+                // 4. Establish tenant context and Spring Security authentication
                 TenantContext.setTenantId(tenant);
                 log.debug("Authenticated user '{}' on tenant '{}' for [{} {}]",
                         username, tenant, request.getMethod(), request.getRequestURI());
@@ -92,7 +103,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private void sendUnauthorizedResponse(HttpServletResponse response, String message) throws IOException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json;charset=UTF-8");
-        String json = String.format("{\"status\":401,\"message\":\"%s\"}", message);
+        String json = String.format("{\"status\":401,\"message\":\"%s\",\"requestId\":\"%s\"}",
+                message, MDC.get(RequestIdFilter.MDC_KEY));
         response.getWriter().write(json);
         response.getWriter().flush();
     }

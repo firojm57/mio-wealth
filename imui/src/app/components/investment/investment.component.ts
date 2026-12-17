@@ -2,7 +2,6 @@ import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
-import { DashboardService } from '../../services/dashboard.service';
 import { InvestmentService } from '../../services/investment.service';
 import { CategoryService } from '../../services/category.service';
 import { ToastService } from '../../services/toast.service';
@@ -10,10 +9,10 @@ import { InvestmentDTO, InvestmentHolding, MarkSoldDTO } from '../../models/inve
 import { CategoryDTO, getDomainIcon } from '../../models/category.model';
 import { ModalDialogComponent } from '../../shared/components/modal-dialog/modal-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
-import { TagInputComponent } from '../../shared/components/tag-input/tag-input.component';
 import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { TableColumn, TableAction } from '../../shared/components/data-table/data-table.model';
 
+import { MAX_AMOUNT, isValidAmount } from '../../models/limits';
 @Component({
   selector: 'app-investment',
   standalone: true,
@@ -23,14 +22,12 @@ import { TableColumn, TableAction } from '../../shared/components/data-table/dat
     TranslateModule,
     ModalDialogComponent,
     ConfirmDialogComponent,
-    TagInputComponent,
     DataTableComponent
   ],
   templateUrl: './investment.component.html',
   styleUrl: './investment.component.css'
 })
 export class InvestmentComponent implements OnInit {
-  protected readonly dashboardService = inject(DashboardService);
   protected readonly investmentService = inject(InvestmentService);
   protected readonly categoryService = inject(CategoryService);
   private readonly toastService = inject(ToastService);
@@ -50,6 +47,8 @@ export class InvestmentComponent implements OnInit {
 
   // Form Submission Validation States (for inline error displays)
   readonly formSubmitted = signal<boolean>(false);
+  readonly maxAmount = MAX_AMOUNT;
+  readonly isValidAmount = isValidAmount;
   readonly quickSoldSubmitted = signal<boolean>(false);
   readonly categorySubmitted = signal<boolean>(false);
 
@@ -80,16 +79,12 @@ export class InvestmentComponent implements OnInit {
     return this.investmentService.summary();
   }
 
-  isHoldingSold(h?: InvestmentHolding | null): boolean {
-    return Boolean(h?.isSold || h?.sold);
-  }
-
   // Filtered Holdings
   readonly filteredHoldings = computed(() => {
     const list = this.holdings;
     const filter = this.tableFilter();
-    if (filter === 'ACTIVE') return list.filter(h => !this.isHoldingSold(h));
-    if (filter === 'SOLD') return list.filter(h => this.isHoldingSold(h));
+    if (filter === 'ACTIVE') return list.filter(h => !h.sold);
+    if (filter === 'SOLD') return list.filter(h => h.sold);
     return list;
   });
 
@@ -107,14 +102,14 @@ export class InvestmentComponent implements OnInit {
       id: 'update-percent',
       label: 'Update %',
       variant: 'button',
-      visible: (row) => !this.isHoldingSold(row)
+      visible: (row) => !row.sold
     },
     {
       id: 'mark-sold',
       label: 'Mark Sold',
       variant: 'button',
       tone: 'success',
-      visible: (row) => !this.isHoldingSold(row)
+      visible: (row) => !row.sold
     },
     {
       id: 'edit',
@@ -182,22 +177,15 @@ export class InvestmentComponent implements OnInit {
     this.editingId.set(holding.id);
     this.formSubmitted.set(false);
     this.selectedCategoryTab.set(holding.categoryCode);
-    const pct = holding.percentChange ?? holding.currentPercentageChange ?? 0;
     this.formData = {
-      id: holding.id,
       assetName: holding.name,
       categoryCode: holding.categoryCode,
       buyingPrice: holding.buyingPrice,
       quantity: holding.quantity,
       unitPrice: holding.unitPrice,
       investmentDate: holding.investmentDate ? holding.investmentDate.split('T')[0] : this.getTodayDate(),
-      isSold: this.isHoldingSold(holding),
-      sellingPrice: holding.sellingPrice ?? null,
-      soldDate: holding.soldDate ? holding.soldDate.split('T')[0] : null,
-      percentChange: pct,
-      currentPercentageChange: pct,
-      remarks: holding.remarks || '',
-      tags: holding.tags || ''
+      percentChange: holding.percentChange,
+      remarks: holding.remarks || ''
     };
     this.isFormOpen.set(true);
   }
@@ -213,37 +201,23 @@ export class InvestmentComponent implements OnInit {
     this.formData.categoryCode = categoryCode;
   }
 
-  toggleSoldInForm(): void {
-    this.formData.isSold = !this.formData.isSold;
-    if (this.formData.isSold && !this.formData.soldDate) {
-      this.formData.soldDate = this.getTodayDate();
-    }
-  }
-
   saveInvestment(): void {
     this.formSubmitted.set(true);
 
-    if (!this.formData.assetName?.trim() || !this.formData.buyingPrice || this.formData.buyingPrice <= 0 || !this.formData.categoryCode) {
-      return;
-    }
-
-    if (this.formData.isSold && (!this.formData.sellingPrice || this.formData.sellingPrice <= 0)) {
+    if (!this.formData.assetName?.trim() || !isValidAmount(this.formData.buyingPrice) || !this.formData.categoryCode) {
       return;
     }
 
     this.isSubmitting.set(true);
     const id = this.editingId();
-    const pct = this.formData.percentChange ?? this.formData.currentPercentageChange ?? 0;
     const payload: InvestmentDTO = {
       ...this.formData,
-      percentChange: pct,
-      currentPercentageChange: pct,
+      quantity: this.formData.quantity || undefined,
+      unitPrice: this.formData.unitPrice || undefined,
+      percentChange: this.formData.percentChange ?? 0,
       investmentDate: this.formData.investmentDate && !this.formData.investmentDate.includes('T')
         ? `${this.formData.investmentDate}T00:00:00`
-        : this.formData.investmentDate,
-      soldDate: this.formData.isSold && this.formData.soldDate && !this.formData.soldDate.includes('T')
-        ? `${this.formData.soldDate}T00:00:00`
-        : (this.formData.isSold ? this.formData.soldDate : null)
+        : this.formData.investmentDate
     };
 
     const action$ = id
@@ -288,7 +262,7 @@ export class InvestmentComponent implements OnInit {
   confirmQuickSold(): void {
     this.quickSoldSubmitted.set(true);
     const holding = this.quickSoldHolding();
-    if (!holding || !this.quickSoldData.sellingPrice || this.quickSoldData.sellingPrice <= 0) {
+    if (!holding || !isValidAmount(this.quickSoldData.sellingPrice)) {
       return;
     }
 
@@ -318,7 +292,7 @@ export class InvestmentComponent implements OnInit {
   // Quick Action: Update % Change Dialog
   openUpdatePercentageModal(holding: InvestmentHolding): void {
     this.percentageHolding.set(holding);
-    this.percentageData = { percentage: holding.percentChange ?? holding.currentPercentageChange ?? 0 };
+    this.percentageData = { percentage: holding.percentChange };
     this.isUpdatePercentageOpen.set(true);
   }
 
@@ -433,13 +407,8 @@ export class InvestmentComponent implements OnInit {
       quantity: 1,
       unitPrice: 0,
       investmentDate: this.getTodayDate(),
-      isSold: false,
-      sellingPrice: null,
-      soldDate: null,
       percentChange: 0,
-      currentPercentageChange: 0,
-      remarks: '',
-      tags: ''
+      remarks: ''
     };
   }
 

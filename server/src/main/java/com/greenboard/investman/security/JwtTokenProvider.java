@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Date;
 
 @Component
@@ -54,6 +55,10 @@ public class JwtTokenProvider {
         Claims claims = parseClaims(token);
         String tenant = claims.get("tenant", String.class);
         return StringUtils.isNotBlank(tenant) ? tenant : "public";
+    }
+
+    public Instant getIssuedAt(String token) {
+        return parseClaims(token).getIssuedAt().toInstant();
     }
 
     private Claims parseClaims(String token) {

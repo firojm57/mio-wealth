@@ -84,6 +84,14 @@ export class AuthService {
     );
   }
 
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiPrefix}/auth/forgot-password`, { email });
+  }
+
+  resetPassword(token: string, password: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiPrefix}/auth/reset-password`, { token, password });
+  }
+
   logout(message: string = 'You have been signed out.', toastType: ToastType = 'info'): void {
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem(TOKEN_KEY);

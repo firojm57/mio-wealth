@@ -21,6 +21,10 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class CashFlowAnalyticsServiceImpl implements CashFlowAnalyticsService {
 
+    /** Bounds for "all time": within PostgreSQL's DATE range. */
+    private static final LocalDate EARLIEST = LocalDate.of(1, 1, 1);
+    private static final LocalDate LATEST = LocalDate.of(9999, 12, 31);
+
     private final CashTransactionRepository transactionRepository;
 
     public CashFlowAnalyticsServiceImpl(CashTransactionRepository transactionRepository) {
@@ -29,18 +33,16 @@ public class CashFlowAnalyticsServiceImpl implements CashFlowAnalyticsService {
 
     @Override
     public CashFlowSummaryVO getSummary(Integer year, Integer month) {
-        List<Object[]> results;
+        LocalDate startDate = EARLIEST;
+        LocalDate endDate = LATEST;
         if (year != null && month != null) {
-            LocalDate startDate = LocalDate.of(year, month, 1);
-            LocalDate endDate = startDate.withDayOfMonth(startDate.lengthOfMonth());
-            results = transactionRepository.sumAmountByTransactionTypeBetweenDates(startDate, endDate);
+            startDate = LocalDate.of(year, month, 1);
+            endDate = startDate.withDayOfMonth(startDate.lengthOfMonth());
         } else if (year != null) {
-            LocalDate startDate = LocalDate.of(year, 1, 1);
-            LocalDate endDate = LocalDate.of(year, 12, 31);
-            results = transactionRepository.sumAmountByTransactionTypeBetweenDates(startDate, endDate);
-        } else {
-            results = transactionRepository.sumAmountByTransactionType();
+            startDate = LocalDate.of(year, 1, 1);
+            endDate = LocalDate.of(year, 12, 31);
         }
+        List<Object[]> results = transactionRepository.sumAmountByTransactionTypeBetweenDates(startDate, endDate);
 
         BigDecimal totalIncome = BigDecimal.ZERO;
         BigDecimal totalExpense = BigDecimal.ZERO;
@@ -73,8 +75,8 @@ public class CashFlowAnalyticsServiceImpl implements CashFlowAnalyticsService {
                 .totalExpense(totalExpense)
                 .netCashFlow(netCashFlow)
                 .savingsRate(savingsRate)
-                .totalTransferInflow(totalTransfer)
-                .totalTransferOutflow(totalTransfer)
+                .totalTransfer(totalTransfer)
+                .expenseByCategory(transactionRepository.sumExpenseByCategoryBetweenDates(startDate, endDate))
                 .build();
     }
 

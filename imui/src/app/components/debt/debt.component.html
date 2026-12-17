@@ -1,46 +1,170 @@
-<div class="space-y-6 animate-fade-in pb-8">
-  <!-- Header Strip -->
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/40 pb-5">
-    <div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">Debt &amp; Liabilities</h1>
-      <p class="text-xs sm:text-sm font-medium text-text-secondary mt-1">
-        Track, manage, and optimize your personal loans, credit cards, mortgages, and repayments.
-      </p>
+<div class="space-y-4 md:space-y-5 animate-fade-in pb-8">
+  <div class="p-4 sm:p-5 bg-card border border-border rounded-2xl shadow-sm">
+    <span class="text-xs font-semibold text-text-secondary uppercase tracking-wider">{{ 'DEBT.TOTAL' | translate }}</span>
+    <div class="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight mt-1.5" data-testid="debt-total">
+      {{ balanceService.totalLiabilities() | currency:'INR':'symbol':'1.0-0' }}
     </div>
-
-    <div class="flex items-center space-x-2.5">
-      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-accent-secondary/10 text-accent-secondary">
-        Coming Soon
-      </span>
-    </div>
+    <div class="text-xs font-medium text-text-secondary mt-2">{{ 'DEBT.COUNT' | translate: { count: balanceService.liabilities().length } }}</div>
   </div>
 
-  <!-- Placeholder Workspace Card -->
-  <div class="p-8 sm:p-12 bg-card border border-border rounded-3xl shadow-sm text-center py-16 sm:py-24 transition-colors duration-300">
-    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-accent-secondary/10 rounded-full flex items-center justify-center text-accent-secondary mx-auto mb-5">
-      <svg class="w-8 h-8 sm:w-10 sm:h-10"><use href="assets/icons.svg#icon-liabilities"></use></svg>
+  <div class="space-y-3">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-bold text-lg text-text-primary">{{ 'DEBT.TITLE' | translate }}</h2>
+      <button
+        type="button"
+        (click)="openForm()"
+        class="bg-accent-primary text-card px-3.5 py-1.5 rounded-full font-semibold text-xs hover:bg-accent-primary/90 flex items-center space-x-1.5 shadow-sm cursor-pointer whitespace-nowrap"
+      >
+        <svg class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
+        <span>{{ 'DEBT.ADD' | translate }}</span>
+      </button>
     </div>
 
-    <h2 class="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
-      Debt Management Module
-    </h2>
-    <p class="text-text-secondary text-xs sm:text-sm font-medium max-w-md mx-auto mt-2 leading-relaxed">
-      This workspace is ready for implementation. You will be able to track principal balances, interest rates, monthly EMIs, and payoff strategies.
-    </p>
-
-    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-      <div class="px-4 py-2 rounded-2xl bg-background border border-border text-xs font-semibold text-text-secondary">
-        Personal Loans
-      </div>
-      <div class="px-4 py-2 rounded-2xl bg-background border border-border text-xs font-semibold text-text-secondary">
-        Home Mortgages
-      </div>
-      <div class="px-4 py-2 rounded-2xl bg-background border border-border text-xs font-semibold text-text-secondary">
-        Credit Cards
-      </div>
-      <div class="px-4 py-2 rounded-2xl bg-background border border-border text-xs font-semibold text-text-secondary">
-        Repayment Schedules
-      </div>
-    </div>
+    <app-data-table
+      [columns]="columns"
+      [data]="balanceService.liabilities()"
+      [actions]="actions"
+      [customTemplates]="{ name: nameCell, interestRate: rateCell }"
+      [emptyTitle]="'DEBT.EMPTY_TITLE' | translate"
+      [emptySubtitle]="'DEBT.EMPTY_SUBTITLE' | translate"
+      emptyIcon="icon-liabilities"
+      (actionClick)="onAction($event)"
+    >
+      <button
+        empty-action
+        type="button"
+        (click)="openForm()"
+        class="mt-2 bg-accent-primary text-card px-3.5 py-1.5 rounded-full font-semibold text-xs hover:bg-accent-primary/90 cursor-pointer"
+        data-testid="empty-add"
+      >
+        {{ 'DEBT.ADD' | translate }}
+      </button>
+    </app-data-table>
   </div>
 </div>
+
+<ng-template #nameCell let-row="row">
+  <div class="font-bold text-xs text-text-primary whitespace-nowrap">{{ row.name }}</div>
+  @if (row.remarks) {
+    <div class="text-[11px] text-text-secondary truncate max-w-xs mt-0.5">{{ row.remarks }}</div>
+  }
+</ng-template>
+
+<ng-template #rateCell let-row="row">
+  <span class="text-xs font-medium text-text-primary whitespace-nowrap">{{ row.interestRate | number:'1.0-2' }}%</span>
+</ng-template>
+
+<app-modal-dialog
+  [isOpen]="isFormOpen()"
+  [title]="(editingId() ? 'DEBT.EDIT' : 'DEBT.ADD') | translate"
+  maxWidth="lg"
+  (close)="closeForm()"
+  (closeModal)="closeForm()"
+>
+  <div modal-body class="space-y-4">
+    <div>
+      <label for="debt-category" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'DEBT.TYPE' | translate }} *</label>
+      <select
+        id="debt-category"
+        [(ngModel)]="formData.categoryCode"
+        class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20"
+      >
+        @for (cat of categoryService.categories(); track cat.code) {
+          <option [value]="cat.code">{{ cat.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="debt-name" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'DEBT.NAME' | translate }} *</label>
+      <input
+        id="debt-name"
+        type="text"
+        maxlength="150"
+        [(ngModel)]="formData.name"
+        [placeholder]="'DEBT.NAME_HINT' | translate"
+        class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20"
+        [ngClass]="formSubmitted() && !formData.name.trim() ? 'border-feedback-danger' : 'border-border'"
+      />
+      @if (formSubmitted() && !formData.name.trim()) {
+        <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'DEBT.NAME_REQUIRED' | translate }}</p>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label for="debt-amount" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'DEBT.OUTSTANDING' | translate }} (₹) *</label>
+        <input
+          id="debt-amount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          [(ngModel)]="formData.amount"
+          class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm font-bold focus:outline-none focus:ring-2 focus:ring-accent-primary/20"
+          [ngClass]="formSubmitted() && !(formData.amount! > 0) ? 'border-feedback-danger' : 'border-border'"
+        />
+        @if (formSubmitted() && !(formData.amount! > 0)) {
+          <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'DEBT.AMOUNT_REQUIRED' | translate }}</p>
+        }
+      </div>
+      <div>
+        <label for="debt-rate" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'DEBT.INTEREST' | translate }} (%) *</label>
+        <input
+          id="debt-rate"
+          type="number"
+          min="0"
+          max="100"
+          step="0.01"
+          [(ngModel)]="formData.interestRate"
+          class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20"
+          [ngClass]="formSubmitted() && !(formData.interestRate! >= 0 && formData.interestRate! <= 100) ? 'border-feedback-danger' : 'border-border'"
+        />
+        @if (formSubmitted() && !(formData.interestRate! >= 0 && formData.interestRate! <= 100)) {
+          <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'DEBT.RATE_INVALID' | translate }}</p>
+        }
+      </div>
+    </div>
+
+    <div>
+      <label for="debt-remarks" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'DEBT.REMARKS' | translate }}</label>
+      <input
+        id="debt-remarks"
+        type="text"
+        maxlength="255"
+        [(ngModel)]="formData.remarks"
+        class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20"
+      />
+    </div>
+  </div>
+
+  <div modal-footer class="flex items-center justify-end space-x-3 w-full">
+    <button
+      type="button"
+      (click)="closeForm()"
+      [disabled]="isSubmitting()"
+      class="px-5 py-2 rounded-full font-medium text-xs text-text-primary bg-card hover:bg-background border border-border cursor-pointer disabled:opacity-50"
+    >
+      {{ 'DEBT.CANCEL' | translate }}
+    </button>
+    <button
+      type="button"
+      (click)="save()"
+      [disabled]="isSubmitting()"
+      class="px-6 py-2 rounded-full font-semibold text-xs bg-accent-primary hover:bg-accent-primary/90 text-card cursor-pointer disabled:opacity-50"
+    >
+      {{ 'DEBT.SAVE' | translate }}
+    </button>
+  </div>
+</app-modal-dialog>
+
+<app-confirm-dialog
+  [isOpen]="!!deleting()"
+  tone="danger"
+  [title]="'DEBT.DELETE_TITLE' | translate"
+  [message]="'DEBT.DELETE_MESSAGE' | translate: { name: deleting()?.name }"
+  [confirmText]="'DEBT.DELETE' | translate"
+  [cancelText]="'DEBT.CANCEL' | translate"
+  [isSubmitting]="isSubmitting()"
+  (confirm)="confirmDelete()"
+  (cancel)="deleting.set(null)"
+></app-confirm-dialog>

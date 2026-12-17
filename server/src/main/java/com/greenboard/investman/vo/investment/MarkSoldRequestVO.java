@@ -1,15 +1,16 @@
 package com.greenboard.investman.vo.investment;
 
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.greenboard.investman.config.FlexibleLocalDateTimeDeserializer;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter
@@ -19,10 +20,10 @@ import java.time.LocalDateTime;
 @Builder
 public class MarkSoldRequestVO {
 
-    @NotNull(message = "sellingPrice is required")
-    @Positive(message = "sellingPrice must be greater than zero")
-    private Double sellingPrice;
+    @NotNull @PositiveOrZero @Digits(integer = 13, fraction = 2)
+    private BigDecimal sellingPrice;
 
-    @JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
+    /** Defaults to now; must not be before the investment date. */
+    @PastOrPresent
     private LocalDateTime soldDate;
 }

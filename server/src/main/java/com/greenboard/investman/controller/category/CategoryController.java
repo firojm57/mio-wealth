@@ -57,7 +57,7 @@ public class CategoryController {
             @ApiResponse(responseCode = "401", description = "Unauthorized")
     })
     public ResponseEntity<CategoryVO> createCategory(@Valid @RequestBody CategoryRequestVO request) {
-        log.info("Creating custom category '{}' ({})", request.getCode(), request.getName());
+        log.info("Creating custom category '{}'", request.getCode());
         CategoryVO created = categoryService.createCategory(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }

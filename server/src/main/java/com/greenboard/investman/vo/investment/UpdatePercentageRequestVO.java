@@ -1,11 +1,16 @@
 package com.greenboard.investman.vo.investment;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.math.BigDecimal;
 
 @Getter
 @Setter
@@ -14,12 +19,6 @@ import lombok.Setter;
 @Builder
 public class UpdatePercentageRequestVO {
 
-    private Double percentChange;
-    private Double currentPercentageChange;
-
-    public Double getEffectivePercentChange() {
-        if (this.percentChange != null) return this.percentChange;
-        if (this.currentPercentageChange != null) return this.currentPercentageChange;
-        return 0.0;
-    }
+    @NotNull @DecimalMin("-100") @DecimalMax("100000") @Digits(integer = 6, fraction = 2)
+    private BigDecimal percentChange;
 }

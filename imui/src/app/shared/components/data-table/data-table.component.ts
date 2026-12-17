@@ -1,8 +1,7 @@
-import { Component, Input, Output, EventEmitter, TemplateRef, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, TemplateRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TableColumn, TableAction, TablePagination } from './data-table.model';
-import { DashboardService } from '../../../services/dashboard.service';
 
 @Component({
   selector: 'app-data-table',
@@ -11,7 +10,6 @@ import { DashboardService } from '../../../services/dashboard.service';
   templateUrl: './data-table.component.html'
 })
 export class DataTableComponent {
-  private readonly dashboardService = inject(DashboardService);
 
   @Input({ required: true }) columns: TableColumn[] = [];
   @Input({ required: true }) data: any[] = [];
@@ -24,7 +22,6 @@ export class DataTableComponent {
   @Input() customTemplates?: { [key: string]: TemplateRef<any> };
   @Input() actionsTemplate: TemplateRef<any> | null = null;
   @Input() rowKey = 'id';
-  @Input() currencyCode = this.dashboardService.currencyCode();
 
   @Output() actionClick = new EventEmitter<{ actionId: string; row: any }>();
   @Output() pageChange = new EventEmitter<number>();

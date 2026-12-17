@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -18,6 +19,6 @@ public class CashFlowSummaryVO {
     private BigDecimal totalExpense;
     private BigDecimal netCashFlow;
     private double savingsRate;
-    private BigDecimal totalTransferInflow;
-    private BigDecimal totalTransferOutflow;
+    private BigDecimal totalTransfer;
+    private List<CategoryAmountVO> expenseByCategory;
 }

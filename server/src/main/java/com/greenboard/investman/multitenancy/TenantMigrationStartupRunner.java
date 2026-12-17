@@ -1,21 +1,14 @@
 package com.greenboard.investman.multitenancy;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.core.annotation.Order;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.stereotype.Component;
 
 /**
- * Ensures all existing tenant schemas are migrated to the latest Flyway tenant scripts
- * on application startup, before any web or API traffic is handled.
+ * Brings every tenant schema to the latest tenant migration once all beans exist and before the web server
+ * starts, so no request reaches a half-migrated schema. A failure stops start-up.
  */
 @Component
-@Order(10)
-public class TenantMigrationStartupRunner implements ApplicationRunner {
-
-    private static final Logger log = LoggerFactory.getLogger(TenantMigrationStartupRunner.class);
+public class TenantMigrationStartupRunner implements SmartInitializingSingleton {
 
     private final TenantProvisioningService tenantProvisioningService;
 
@@ -24,12 +17,7 @@ public class TenantMigrationStartupRunner implements ApplicationRunner {
     }
 
     @Override
-    public void run(ApplicationArguments args) {
-        log.info("Checking and applying pending database migrations across all tenant schemas...");
-        try {
-            tenantProvisioningService.migrateAllTenants();
-        } catch (Exception e) {
-            log.error("Error executing tenant migrations on application startup: {}", e.getMessage(), e);
-        }
+    public void afterSingletonsInstantiated() {
+        tenantProvisioningService.migrateAllTenants();
     }
 }
