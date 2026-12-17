@@ -68,7 +68,7 @@ Never publish the app's port 8080 in production: the app takes the client IP and
 
 `deploy/backup.sh` writes a compressed dump of the whole database (the shared tables and every user's schema) to `backups/` with owner-only permissions, deletes local dumps older than 14 days, and copies the new dump to `BACKUP_REMOTE` when it is set.
 
-1. Create the bucket (private, in India, provider-side encryption on), then `rclone config` to add a remote for it, e.g. named `backups`. Set `BACKUP_REMOTE=backups:<bucket name>` in `.env`.
+1. Create the bucket (private, in India, provider-side encryption on) with a lifecycle rule that deletes objects after 14 days, because the privacy notice promises deleted accounts leave backups within 14 days. Then `rclone config` to add a remote for it, e.g. named `backups`. Set `BACKUP_REMOTE=backups:<bucket name>` in `.env`.
 2. Run it once by hand: `deploy/backup.sh`, then `rclone ls "$BACKUP_REMOTE"` should list the dump.
 3. Schedule it daily with `crontab -e` (server cron usually runs in UTC; 21:00 UTC is 02:30 in India):
 
@@ -103,6 +103,8 @@ Migrations only move forward. If the bad release changed or removed data, also r
 ## 7. Restore
 
 `deploy/restore.sh <dump>` asks you to type `RESTORE`, stops the app, recreates the database from the dump and starts the app again.
+
+**Accounts deleted since the dump come back with it.** Users were promised that deleted data is gone, so after every restore find each deletion made after the dump's time in the app log (`logs/`, kept 30 days), which has a line `Deleted account '<user ID>' and schema '<schema>'`, and remove it again in `psql`: `DELETE FROM user_login WHERE user_id = '<user ID>'; DROP SCHEMA "<schema>" CASCADE;`.
 
 **On a new server** (the old one is lost): set it up with sections 1 to 3 using the same `.env` values (keep a copy of `.env` somewhere safe and private; without the same `JWT_SECRET` everyone just signs in again), copy the latest dump back with `rclone copy "$BACKUP_REMOTE/<dump>" backups/`, then run `deploy/restore.sh backups/<dump>`.
 

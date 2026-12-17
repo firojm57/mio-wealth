@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/firojm57/mio-wealth/actions/workflows/ci.yml/badge.svg)](https://github.com/firojm57/mio-wealth/actions/workflows/ci.yml)
 
-Every pull request and push to `main` runs three checks: server tests against a throwaway Postgres, UI tests plus a production build, and a Docker image build that is never pushed anywhere.
+Every pull request and push to `main` runs four checks: server tests against a throwaway Postgres, UI tests plus a production build, end-to-end smoke tests in Chromium against the started app, and a Docker image build that is never pushed anywhere.
 
-Welcome to **Mio Wealth** (Investman), a cloud-native, enterprise-grade personal finance, wealth portfolio, and investment management platform built with modern **Angular 21** and **Spring Boot 3.4 (Java 21)**.
+Welcome to **Mio Wealth** (Investman), a cloud-native, enterprise-grade personal finance, wealth portfolio, and investment management platform built with modern **Angular 21** and **Spring Boot 4.2 (Java 21)**.
 
 ---
 
@@ -14,7 +14,7 @@ Mio Wealth follows strict **Clean Code Architecture**, high-cohesion/low-couplin
 
 - **Enterprise Schema-per-Tenant Multi-Tenancy**: Isolated PostgreSQL schemas per tenant (`tenant_<uuid>`) dynamically routed via `search_path` over a shared HikariCP pool. Global authentication and category catalog reside in the shared `public` schema.
 - **Investment Full CRUD Operations**: End-to-end holdings lifecycle management (`GET`, `POST`, `PUT`, `DELETE`) with accessible custom modals, dynamic category selection from database, and reactive Angular signals.
-- **UUID v4 Auto-Generated Primary Keys**: Every transactional entity (`user_login`, `user_profile`, `user_address`, `investment`, `saving`, `liability`, `expense`) uses standard `VARCHAR(36)` UUID v4 keys.
+- **UUID v4 Auto-Generated Primary Keys**: Every transactional entity (`user_login`, `user_profile`, `investment`, `saving`, `liability`, `cash_transaction`) uses standard `VARCHAR(36)` UUID v4 keys.
 - **Natural Primary Key Category Catalog**: A normalized `financial_category` table with `code VARCHAR(50) PRIMARY KEY` partitioned into 4 macro domains (`INVESTMENT`, `SAVING`, `EXPENSE`, `LIABILITY`), avoiding artificial numeric surrogate keys.
 - **Independent REST Resource Endpoints**: Decomposed legacy monolithic responses into decoupled, single-responsibility micro-APIs (`/balance/summary`, `/balance/assets`, `/balance/liabilities`, `/categories`, `/investments`).
 - **Zero UI Leakage & Pure Numeric API**: Java DTOs/VOs transmit raw numeric values (`double`, `long`, `int`). Presentation formatting (currency symbols like `₹`, icon resolution, percentages) is handled strictly in the Angular presentation layer.
@@ -32,7 +32,7 @@ The complete architectural specifications, database schema, security filters, an
 | [**1. High-Level Architecture**](docs/high-level-architecture.md) | High-Level | System topology, enterprise Schema-per-Tenant multi-tenancy, monorepo unified Fat JAR packaging, Docker container orchestration, and SPA routing. |
 | [**2. Low-Level Design**](docs/low-level-design.md) | Low-Level | Class hierarchies, multi-tenancy connection provider & identifier resolver, Spring Data JPA repositories, DTO/VO mapping layers, and global exception handling. |
 | [**3. Database Schema**](docs/database-schema.md) | Low-Level | Schema-per-Tenant ER diagram, master `public` vs isolated `tenant_<uuid>` tables, column types, constraints, and Flyway migration architecture. |
-| [**4. Security & Authentication**](docs/security-architecture.md) | Low & High | Spring Security 6 stateless filter chain, JWT lifecycle with embedded tenant claims, BCrypt hashing, CORS, and session management. |
+| [**4. Security & Authentication**](docs/security-architecture.md) | Low & High | Spring Security 7 stateless filter chain, JWT lifecycle with embedded tenant claims, BCrypt hashing, CORS, and session management. |
 | [**5. REST API Reference**](docs/api-reference.md) | Specification | Complete API catalog for independent endpoints (`/categories`, `/balance/summary`, `/balance/assets`, `/balance/liabilities`, `/investments` full CRUD), payloads, validation rules, and status codes. |
 | [**6. Sequence Diagrams**](docs/sequence-diagrams.md) | Workflows | Step-by-step Mermaid sequence flows for registration & tenant provisioning, login, dynamic schema connection routing, investment CRUD, and session expiration. |
 | [**7. API URL Design & Swagger Guide**](docs/api-design-and-swagger.md) | Standards & Tooling | REST URL conventions, View vs Data routing architecture, and how to generate interactive Swagger UI & OpenAPI 3 specs. |
@@ -52,18 +52,17 @@ graph TD
         UI_E["Vitest 4.1 (Unit Testing Engine)"]
     end
 
-    subgraph Backend["Application Tier (Spring Boot 3.4)"]
+    subgraph Backend["Application Tier (Spring Boot 4.2)"]
         BE_A["Java 21 LTS (Amazon Corretto / Temurin)"]
-        BE_B["Spring Boot 3.4.3 (Cloud-Native Framework)"]
-        BE_C["Spring Security 6 (Stateless JWT Auth)"]
-        BE_D["Spring Data JPA / Hibernate 6.6 (ORM)"]
-        BE_E["HikariCP 5.1 (High-Performance Connection Pooling)"]
-        BE_F["Flyway 10.x (Database Migrations)"]
+        BE_B["Spring Boot 4.2.0 (Cloud-Native Framework)"]
+        BE_C["Spring Security 7 (Stateless JWT Auth)"]
+        BE_D["Spring Data JPA / Hibernate 7.4 (ORM)"]
+        BE_E["HikariCP 7.1 (Connection Pooling)"]
+        BE_F["Flyway 12 (Database Migrations)"]
     end
 
     subgraph Persistence["Data & Infrastructure Tier"]
         DB_A["PostgreSQL 16 Alpine (Primary Database)"]
-        DB_B["Detachable Driver Layer (PostgreSQL / MySQL / H2)"]
         INF_A["Docker Engine & Docker Compose v2"]
         INF_B["Multi-Stage Production Container (Alpine JRE 21)"]
     end
@@ -72,11 +71,17 @@ graph TD
     Backend -->|JDBC / Connection Pool :5432| Persistence
 ```
 
+The server stays on a Spring Boot line that still gets free security fixes: upgrade to the next line before the current one's open-source support ends (see the dates on spring.io/projects/spring-boot#support).
+
 ---
 
 ## 📐 Spec-Driven Changes (OpenSpec)
 
 Changes are planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): specs live in [`openspec/specs`](openspec/specs/), proposals in [`openspec/changes`](openspec/changes/), and project rules in [`openspec/config.yaml`](openspec/config.yaml). In Claude Code, start with `/openspec-propose "your idea"`, then apply and archive the change.
+
+## ⚖️ Privacy Notice and Terms
+
+The texts users agree to at sign-up live in [`imui/src/app/components/legal/`](imui/src/app/components/legal/) (`/privacy` and `/terms`). When either changes, set the new date in both `LEGAL_VERSION` (`legal.ts`) and `app.legal.version` (`server/src/main/resources/application.yml`); a test fails if they differ. What data is kept and where is in [`docs/security-architecture.md`](docs/security-architecture.md#7-personal-data-and-consent).
 
 ---
 
@@ -122,6 +127,14 @@ From the project root, with PostgreSQL running on port `5432` (for example `dock
 run.bat       # Windows
 ```
 Both scripts install UI packages on first run, compile the Angular UI, embed it into `server/src/main/resources/static/`, and start the Spring Boot server with the `local` profile on `http://localhost:8080`.
+
+### 5. End-to-End Smoke Tests (Playwright)
+With the app running on `http://localhost:8080` (for example from `run.sh`), from `imui/`:
+```bash
+npx playwright install chromium   # first time only
+npm run e2e                       # E2E_BASE_URL=http://localhost:4200 npm run e2e to test the dev server instead
+```
+The suite signs up two new users, so a third run within 15 minutes meets the sign-up limit (5 per address); restart the server to clear it. Test users stay in your local database; drop and recreate `investmanDB` to clear them. On a failure, `npx playwright show-report` opens the report with a trace of each failed test.
 
 ---
 

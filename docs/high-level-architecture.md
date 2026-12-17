@@ -20,7 +20,7 @@ graph TB
         subgraph WebServer["Embedded Apache Tomcat 10.1"]
             StaticFilter["Static Resource Handler<br/>(/index.html, *.js, *.css, /assets)"]
             SpaController["SpaController<br/>(Client-Side Route Forwarding)"]
-            SecFilter["Spring Security 6 Filter Chain<br/>(JwtAuthenticationFilter & TenantContext)"]
+            SecFilter["Spring Security 7 Filter Chain<br/>(JwtAuthenticationFilter & TenantContext)"]
             Dispatcher["Spring MVC DispatcherServlet"]
         end
 
@@ -56,7 +56,6 @@ graph TB
     subgraph DataTier["Database Container: mio-wealth-postgres (:5432)"]
         subgraph SharedMaster["Master Schema: public"]
             UserLoginTbl[("public.user_login<br/>(Auth & Tenant Mapping)")]
-            CatTbl[("public.financial_category<br/>(Global Canonical Catalog)")]
         end
 
         subgraph TenantA["Tenant Schema: tenant_uuid_a"]
@@ -64,7 +63,7 @@ graph TB
             SavingA[("saving")]
             LiabA[("liability")]
             ExpA[("expense")]
-            ProfA[("user_profile & user_address")]
+            ProfA[("user_profile")]
         end
 
         subgraph TenantB["Tenant Schema: tenant_uuid_b"]
@@ -72,7 +71,7 @@ graph TB
             SavingB[("saving")]
             LiabB[("liability")]
             ExpB[("expense")]
-            ProfB[("user_profile & user_address")]
+            ProfB[("user_profile")]
         end
     end
 
@@ -102,27 +101,27 @@ graph TB
 
 ## 2. Enterprise Schema-per-Tenant Multi-Tenancy
 
-Mio Wealth implements **Schema-per-Tenant Multi-Tenancy** in PostgreSQL and Spring Boot 3.4 (Hibernate 6.6). This architecture guarantees complete physical logical data isolation between users while maintaining operational simplicity and high hardware utilization.
+Mio Wealth implements **Schema-per-Tenant Multi-Tenancy** in PostgreSQL and Spring Boot 4.2 (Hibernate 7.4) on Java 21. This architecture guarantees complete physical logical data isolation between users while maintaining operational simplicity and high hardware utilization.
+
+The Spring Boot line is upgraded before its open-source support ends, so the framework, Spring Security, Hibernate and Tomcat keep getting security fixes.
 
 ### Multi-Tenancy Architecture Principles:
 1. **Shared Master Schema (`public`)**:
    - Contains global system entities that span across all tenants:
      - `public.user_login`: Master identity table containing credentials (BCrypt password hash), user status, role, and the assigned `tenant_schema` identifier.
-     - `public.financial_category`: Canonical master catalog of investment, saving, liability, and expense categories accessible across all tenants.
 2. **Isolated Per-Tenant Schemas (`tenant_<uuid>`)**:
    - Each registered user owns a private PostgreSQL schema named using a cryptographically random UUID v4 string (sanitized with alphanumeric underscores, e.g., `tenant_a1b2c3d4e5f64a1b8c2d3e4f5a6b7c8d`).
-   - Tenant tables include: `user_profile`, `user_address`, `investment`, `saving`, `liability`, `expense`.
+   - Tenant tables include: `user_profile`, `category`, `investment`, `saving`, `liability`, `cash_transaction`, `transfer_detail`, `tax_profile`.
    - **Zero User ID Foreign Keys**: Because all records reside in a strictly dedicated schema, tables do not store `user_id` foreign keys. This eliminates cross-tenant data leakage vulnerabilities at the database engine level.
 3. **Dynamic Connection Routing via PostgreSQL `search_path`**:
    - The application maintains a single, high-performance HikariCP connection pool.
-   - When a connection is checked out for a request, [`SchemaMultiTenantConnectionProvider`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/SchemaMultiTenantConnectionProvider.java) dynamically executes:
+   - When a connection is checked out for a request, [`SchemaMultiTenantConnectionProvider`](../server/src/main/java/com/greenboard/investman/multitenancy/SchemaMultiTenantConnectionProvider.java) dynamically executes:
      ```sql
      SET search_path TO "tenant_1234567890", public;
      ```
    - On connection release, `search_path` is safely reverted to `public;`.
-   - Resolving against `"tenant_...", public` allows queries in tenant tables to seamlessly reference `public.financial_category` without cross-schema qualification overhead.
 4. **Automated Tenant Lifecycle & Provisioning**:
-   - **User Registration**: [`TenantProvisioningService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) executes `CREATE SCHEMA IF NOT EXISTS "<schema>"` and programmatically runs Flyway migrations from `classpath:db/migration/tenants` on the new schema.
+   - **User Registration**: [`TenantProvisioningService`](../server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) executes `CREATE SCHEMA IF NOT EXISTS "<schema>"` and programmatically runs Flyway migrations from `classpath:db/migration/tenants` on the new schema.
    - **Start-up order**: Spring runs the shared migrations while it creates its beans. Then `TenantMigrationStartupRunner` (a `SmartInitializingSingleton`) migrates every registered tenant schema, before the web server opens its port, so no request ever reaches a half-migrated schema. If any schema fails, it tries the rest, then stops start-up with one error naming every failed schema (`Tenant migration failed for N schema(s): ...`); the process exits non-zero and the failed schema stays at its previous version. One broken schema stops the whole app on purpose: serving wrong numbers is worse than a short outage.
    - **Session Expiry & Re-Authentication**: The tenant schema assignment is permanent in `public.user_login`. When a user logs in after token expiration, the server issues a new JWT containing the existing tenant claim, connecting them immediately to their persistent schema.
 
@@ -203,7 +202,7 @@ graph TB
 `docker-compose.prod.yml` sits on top of `docker-compose.yml` (on the server, `COMPOSE_FILE` in `.env` names both):
 * **Caddy** (`deploy/Caddyfile`) is the only service with published ports (80 and 443). It gets and renews the Let's Encrypt certificate for `DOMAIN`, redirects HTTP to HTTPS and replaces any `X-Forwarded-For` a client sends.
 * **App and PostgreSQL publish no ports** (`ports: !reset []`); they are reachable only on `mio-wealth-net`. The development file publishes them on `127.0.0.1` only.
-* **Forwarded headers:** the app runs with `server.forward-headers-strategy: framework`, so it sees HTTPS (and Spring Security sends HSTS) and the real client IP used by the sign-in limits. This is safe only because the app's port is reachable from Caddy alone.
+* **Forwarded headers:** the app runs with `server.request.header.forwarded.strategy: framework`, so it sees HTTPS (and Spring Security sends HSTS) and the real client IP used by the sign-in limits. This is safe only because the app's port is reachable from Caddy alone.
 * **Content-Security-Policy:** `SecurityConfiguration` sends `script-src 'self'` and `frame-ancestors 'none'` on every response; the production Angular build turns off critical-CSS inlining because its inline `onload` handler would be blocked.
 * **Logs:** every container rotates its logs (`json-file`, 10 MB, 5 files).
 * **Backups:** `deploy/backup.sh` (daily from cron and before each release) dumps the whole database, keeps 14 days on the server and copies each dump off the server with `rclone`; `deploy/restore.sh` puts one back. Steps are in the [deployment guide](deployment.md).
@@ -215,40 +214,12 @@ graph TB
 
 ---
 
-## 5. Detachable Multi-Database Architecture
+## 5. Database: PostgreSQL Only
 
-Mio Wealth supports **database detachability**: the ability to swap the backing database engine (PostgreSQL, MySQL, MariaDB, or H2) without modifying source code.
+Mio Wealth runs on **PostgreSQL 16** alone. Schema-per-tenant isolation (section 2) relies on PostgreSQL schemas, so no other engine is supported, and the server ships only the PostgreSQL driver.
 
-```mermaid
-graph TD
-    JPA["Spring Data JPA Repositories & Entities"] --> Hibernate["Hibernate ORM 6.6 Dialect Engine"]
-
-    subgraph EnvConfig["Runtime Environment Injection"]
-        URL["SPRING_DATASOURCE_URL"]
-        DRIVER["SPRING_DATASOURCE_DRIVER"]
-        USER["SPRING_DATASOURCE_USERNAME"]
-        PASS["SPRING_DATASOURCE_PASSWORD"]
-    end
-
-    EnvConfig --> Hibernate
-
-    subgraph SupportedEngines["Detachable Supported Engines"]
-        PG["PostgreSQL (Default & Multi-Tenant)<br/>Driver: org.postgresql.Driver<br/>URL: jdbc:postgresql://..."]
-        MY["MySQL / MariaDB<br/>Driver: com.mysql.cj.jdbc.Driver<br/>URL: jdbc:mysql://..."]
-        H2["In-Memory H2 (Testing)<br/>Driver: org.h2.Driver<br/>URL: jdbc:h2:mem:..."]
-    end
-
-    Hibernate --> PG
-    Hibernate --> MY
-    Hibernate --> H2
-```
-
-### Portability Guarantees in Code:
-1. **Vendor-Agnostic ID Generation**: All JPA entities declare `@GeneratedValue(strategy = GenerationType.UUID)` or natural keys, ensuring compatibility across relational database engines.
-2. **Modular Flyway Migrations**:
-   - `classpath:db/migration/shared`: Master shared catalog and login schemas.
-   - `classpath:db/migration/tenants`: Modular, tenant-scoped schema definitions executed dynamically upon new tenant provisioning.
-3. **Driver-Agnostic External Configuration**: Datasource driver classes, JDBC URLs, and credentials in `application.yml` are 100% externalized via standard Spring environment variables with zero hardcoding.
+- **Migrations**: `classpath:db/migration/shared` holds the shared login and tenant-mapping tables; `classpath:db/migration/tenants` runs for every new tenant schema when an account is created.
+- **Configuration**: the JDBC URL and credentials come from `SPRING_DATASOURCE_*` environment variables; nothing is hard-coded in `application.yml`.
 
 ---
 
@@ -288,3 +259,12 @@ public class SpaController {
 }
 ```
 All client-side route entries are intercepted and transparently dispatched to `/index.html` server-side, enabling full deep-linking and browser navigation resilience.
+
+---
+
+## 7. Page Loading & Caching
+
+- **First visit**: pages load on demand, so a phone opening the login page downloads about 95 kB (compressed) instead of every screen.
+- **Repeat visits**: JavaScript, CSS and font files are cached for a year, because the build gives each one a new name whenever its content changes. `index.html` and API responses are never cached.
+- **Every release**: nothing to do by hand. A release changes file names, and `index.html` is always fetched fresh, so browsers pick up the new files at once. A UI test fails the build if content hashing is ever turned off, and a server test checks the cache headers. A tab left open across a release reloads once when it asks for a page file that no longer exists.
+

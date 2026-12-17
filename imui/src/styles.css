@@ -37,8 +37,9 @@
   /* FFB33F requirement */
   --accent-tertiary: #10b981;
 
-  --feedback-success: #10b981;
-  --feedback-danger: #ef4444;
+  /* Deep enough for small text on white and on their own 10-15% tints (WCAG AA 4.5:1) */
+  --feedback-success: #047857;
+  --feedback-danger: #b91c1c;
 
   --advisor-start: #f8fafc;
   --advisor-end: #f1f5f9;
@@ -67,6 +68,11 @@
 body {
   @apply bg-background text-text-primary antialiased transition-colors duration-300;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Small text needs 4.5:1 contrast (WCAG AA). The brand amber stays for fills; as text on a light page it is a deeper amber. */
+:root:not([data-theme='dark']) .text-accent-secondary {
+  color: #b45309;
 }
 
 /* Premium smooth bezier transition curve for mobile sliding drawer panel */

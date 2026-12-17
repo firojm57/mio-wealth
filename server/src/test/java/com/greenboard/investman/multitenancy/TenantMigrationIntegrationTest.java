@@ -51,6 +51,15 @@ class TenantMigrationIntegrationTest {
     }
 
     @Test
+    void unusedTablesAreNotCreated() {
+        tenants.provisionTenant(schema);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM information_schema.tables WHERE table_schema = ? AND table_name = 'expense'",
+                Integer.class, schema)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'financial_category'",
+                Integer.class)).isZero();
+    }
+
+    @Test
     void failingMigrationLeavesTheSchemaAsItWasAndStopsMigrateAll() {
         tenants.provisionTenant(schema);
         String before = currentVersion();

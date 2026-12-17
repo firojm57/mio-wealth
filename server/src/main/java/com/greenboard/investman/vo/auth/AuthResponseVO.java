@@ -1,25 +1,16 @@
 package com.greenboard.investman.vo.auth;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.greenboard.investman.vo.user.UserProfileVO;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
-@Setter
-@NoArgsConstructor
 @AllArgsConstructor
 public class AuthResponseVO {
-    private String token;
-    private String tokenType = "Bearer";
-    private String userId;
-    private UserProfileVO userProfile;
-
-    public AuthResponseVO(String token, String userId, UserProfileVO userProfile) {
-        this.token = token;
-        this.tokenType = "Bearer";
-        this.userId = userId;
-        this.userProfile = userProfile;
-    }
+    /** Goes to the browser only in the HttpOnly session cookie, never in the body. */
+    @JsonIgnore
+    private final String token;
+    private final String userId;
+    private final UserProfileVO userProfile;
 }

@@ -29,10 +29,10 @@ import { ToastService } from '../../services/toast.service';
         <!-- Login Form -->
         <form (ngSubmit)="onSubmit()" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-text-secondary mb-1.5 uppercase tracking-wider">
+            <label for="login-user-id" class="block text-xs font-semibold text-text-secondary mb-1.5 uppercase tracking-wider">
               User ID / Account
             </label>
-            <input
+            <input aria-describedby="login-user-id-error" id="login-user-id" autocomplete="username"
               type="text"
               name="userId"
               [(ngModel)]="userId"
@@ -41,15 +41,15 @@ import { ToastService } from '../../services/toast.service';
               [ngClass]="formSubmitted() && !userId.trim() ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
             />
             @if (formSubmitted() && !userId.trim()) {
-              <p class="text-[11px] font-medium text-feedback-danger mt-1">User ID is required</p>
+              <p id="login-user-id-error" class="text-[11px] font-medium text-feedback-danger mt-1">User ID is required</p>
             }
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-text-secondary mb-1.5 uppercase tracking-wider">
+            <label for="login-password" class="block text-xs font-semibold text-text-secondary mb-1.5 uppercase tracking-wider">
               Password
             </label>
-            <input
+            <input aria-describedby="login-password-error" id="login-password" autocomplete="current-password"
               type="password"
               name="password"
               [(ngModel)]="password"
@@ -58,7 +58,7 @@ import { ToastService } from '../../services/toast.service';
               [ngClass]="formSubmitted() && !password ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
             />
             @if (formSubmitted() && !password) {
-              <p class="text-[11px] font-medium text-feedback-danger mt-1">Password is required</p>
+              <p id="login-password-error" class="text-[11px] font-medium text-feedback-danger mt-1">Password is required</p>
             }
             <a routerLink="/forgot-password" class="inline-block mt-2 text-xs font-semibold text-accent-secondary hover:underline">
               Forgot password?
@@ -88,6 +88,11 @@ import { ToastService } from '../../services/toast.service';
             >
               Create an Account
             </a>
+          </p>
+          <p class="text-[11px] text-text-secondary mt-3">
+            <a routerLink="/privacy" class="hover:underline">Privacy notice</a>
+            <span class="mx-1.5" aria-hidden="true">·</span>
+            <a routerLink="/terms" class="hover:underline">Terms of use</a>
           </p>
         </div>
       </div>

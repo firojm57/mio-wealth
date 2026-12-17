@@ -3,10 +3,18 @@ package com.greenboard.investman.controller.auth;
 import com.greenboard.investman.support.ApiIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -19,6 +27,9 @@ class AuthIntegrationTest extends ApiIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Value("${app.legal.version}")
+    private String legalVersion;
+
     @Test
     void weakPasswordsAndBadUserIdsAreRefused() throws Exception {
         String id = newId();
@@ -29,6 +40,38 @@ class AuthIntegrationTest extends ApiIntegrationTest {
         register(id + "a", id + "a").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("password: must not be the same as the user ID"));
         register(id, "abc12345").andExpect(status().isCreated());
+    }
+
+    @Test
+    void signUpWithoutAgreeingIsRefusedAndCreatesNothing() throws Exception {
+        String id = newId();
+        Integer schemasBefore = jdbc.queryForObject("SELECT count(*) FROM information_schema.schemata WHERE schema_name LIKE 'tenant\\_%'", Integer.class);
+        for (String consent : new String[] {"", ",\"consent\":false"}) {
+            mockMvc.perform(auth("/api/v1/auth/register", """
+                    {"userId":"%s","password":"%s","firstName":"T","lastName":"U","email":"%s@example.com"%s}
+                    """.formatted(id, PASSWORD, id, consent)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message").value("consent: you must accept the terms to create an account"));
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_login WHERE user_id = ?", Integer.class, id)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM information_schema.schemata WHERE schema_name LIKE 'tenant\\_%'", Integer.class))
+                .isEqualTo(schemasBefore);
+    }
+
+    @Test
+    void signUpRecordsWhenAndToWhichTextTheUserAgreed() throws Exception {
+        String id = newId();
+        Instant before = Instant.now().minusSeconds(1);
+        register(id, PASSWORD).andExpect(status().isCreated());
+        Map<String, Object> row = jdbc.queryForMap("SELECT consented_at, consent_version FROM user_login WHERE user_id = ?", id);
+        assertThat(((Timestamp) row.get("consented_at")).toInstant()).isBetween(before, Instant.now());
+        assertThat(row.get("consent_version")).isEqualTo(legalVersion);
+    }
+
+    @Test
+    void theLegalPagesShowTheVersionTheServerRecords() throws Exception {
+        String ui = Files.readString(Path.of("../imui/src/app/components/legal/legal.ts"));
+        assertThat(ui).contains("LEGAL_VERSION = '" + legalVersion + "'");
     }
 
     @Test
@@ -64,7 +107,7 @@ class AuthIntegrationTest extends ApiIntegrationTest {
 
     private ResultActions register(String userId, String password) throws Exception {
         return mockMvc.perform(auth("/api/v1/auth/register", """
-                {"userId":"%s","password":"%s","firstName":"Test","lastName":"User","email":"%s@example.com"}
+                {"userId":"%s","password":"%s","firstName":"Test","lastName":"User","email":"%s@example.com","consent":true}
                 """.formatted(userId, password, UUID.randomUUID())));
     }
 

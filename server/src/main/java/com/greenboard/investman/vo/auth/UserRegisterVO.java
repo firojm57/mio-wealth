@@ -1,11 +1,12 @@
 package com.greenboard.investman.vo.auth;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.deser.std.StringDeserializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.deser.jdk.StringDeserializer;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -37,4 +38,8 @@ public class UserRegisterVO {
 
     @Size(max = 30)
     private String mobile;
+
+    /** The sign-up box "I agree to the Terms of use and have read the Privacy notice"; missing counts as not ticked. */
+    @AssertTrue(message = "you must accept the terms to create an account")
+    private boolean consent;
 }

@@ -20,6 +20,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -43,7 +44,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AuthServiceImpl(userRepository, ENCODER, jwtTokenProvider, tenants, new LoginAttemptLimiter());
+        service = new AuthServiceImpl(userRepository, ENCODER, jwtTokenProvider, tenants, new LoginAttemptLimiter(), "2026-12-17");
     }
 
     @Test
@@ -86,10 +87,10 @@ class AuthServiceTest {
 
     @Test
     void sixthTryAfterFiveWrongPasswordsIsRefusedEvenIfRight() {
-        User user = new User("Firoj", ENCODER.encode("Str0ng!Passw0rd"), "tenant_x", "firoj@example.com");
+        User user = new User("Firoj", ENCODER.encode("Str0ng!Passw0rd"), "tenant_x", "firoj@example.com", "2026-12-17");
         when(userRepository.findByUserIdIgnoreCase(anyString())).thenReturn(Optional.of(user));
         for (int i = 0; i < 5; i++) {
-            assertThatThrownBy(() -> service.login(signIn("firoj", "wrong-password"), "1.1.1." + Math.random()))
+            assertThatThrownBy(() -> service.login(signIn("firoj", "wrong-password"), "1.1.1." + ThreadLocalRandom.current().nextDouble()))
                     .isInstanceOf(BadCredentialsException.class).hasMessage("Invalid user ID or password.");
         }
         assertStatus(() -> service.login(signIn("FIROJ", "Str0ng!Passw0rd"), "2.2.2.2"), HttpStatus.TOO_MANY_REQUESTS);
@@ -105,7 +106,7 @@ class AuthServiceTest {
     @Test
     void signInIgnoresCaseAndKeepsTheStoredId() {
         when(userRepository.findByUserIdIgnoreCase("firoj"))
-                .thenReturn(Optional.of(new User("Firoj", ENCODER.encode("Str0ng!Passw0rd"), "tenant_x", "firoj@example.com")));
+                .thenReturn(Optional.of(new User("Firoj", ENCODER.encode("Str0ng!Passw0rd"), "tenant_x", "firoj@example.com", "2026-12-17")));
         when(jwtTokenProvider.generateToken("Firoj", "tenant_x")).thenReturn("token");
         assertThat(service.login(signIn("firoj", "Str0ng!Passw0rd"), "1.1.1.1").getUserId()).isEqualTo("Firoj");
     }

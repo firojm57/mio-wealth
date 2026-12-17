@@ -5,7 +5,6 @@ import com.greenboard.investman.service.balance.LiabilityService;
 import com.greenboard.investman.service.balance.PortfolioService;
 import com.greenboard.investman.vo.balance.AssetItemVO;
 import com.greenboard.investman.vo.balance.BalanceMetricsVO;
-import com.greenboard.investman.vo.balance.BalanceSummaryVO;
 import com.greenboard.investman.vo.balance.LiabilityItemVO;
 import com.greenboard.investman.vo.balance.LiabilityRequestVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -126,18 +125,5 @@ public class BalanceController {
         log.info("Deleting liability '{}'", id);
         liabilityService.deleteLiability(id);
         return ResponseEntity.noContent().build();
-    }
-
-    /** @deprecated fat response; use GET /summary, /assets and /liabilities. */
-    @Deprecated
-    @GetMapping
-    @Operation(summary = "Get Full Composite Balance", deprecated = true, description = "Deprecated: use GET /summary, /assets and /liabilities.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Composite balance summary"),
-            @ApiResponse(responseCode = "401", description = "Unauthorized")
-    })
-    public ResponseEntity<BalanceSummaryVO> getFullBalance() {
-        log.info("Fetching full balance summary");
-        return ResponseEntity.ok(portfolioService.getFullBalanceSummary());
     }
 }

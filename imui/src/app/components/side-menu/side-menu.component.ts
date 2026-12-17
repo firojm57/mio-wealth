@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { DashboardService } from '../../services/dashboard.service';
@@ -12,7 +13,7 @@ export interface NavItem {
 @Component({
   selector: 'app-side-menu',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, TranslateModule],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, TranslateModule],
   templateUrl: './side-menu.component.html'
 })
 export class SideMenuComponent {

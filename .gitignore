@@ -59,6 +59,8 @@ imui/.angular/
 imui/coverage/
 coverage/
 imui/__screenshots__/
+imui/test-results/
+imui/playwright-report/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -79,7 +81,6 @@ typings/
 *.zip
 *.tar.gz
 *.rar
-!server/.mvn/wrapper/maven-wrapper.jar
 
 # ------------------------------------------------------------------------------
 # 6. AI related files

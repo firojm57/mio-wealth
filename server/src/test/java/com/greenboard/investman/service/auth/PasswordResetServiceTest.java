@@ -142,6 +142,6 @@ class PasswordResetServiceTest {
     }
 
     private static User user() {
-        return new User("Firoj", ENCODER.encode("Old!Passw0rd"), "tenant_x", "f@example.com");
+        return new User("Firoj", ENCODER.encode("Old!Passw0rd"), "tenant_x", "f@example.com", "2026-12-17");
     }
 }

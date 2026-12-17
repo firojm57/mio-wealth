@@ -2,7 +2,7 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap, catchError, of } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { AssetItem, BalanceMetrics, BalanceSummary, LiabilityItem, LiabilityRequest } from '../models/balance.model';
+import { AssetItem, BalanceMetrics, LiabilityItem, LiabilityRequest } from '../models/balance.model';
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +13,6 @@ export class BalanceService {
   readonly summary = signal<BalanceMetrics | null>(null);
   readonly assets = signal<AssetItem[]>([]);
   readonly liabilities = signal<LiabilityItem[]>([]);
-  readonly isLoading = signal<boolean>(false);
 
   readonly totalAssets = computed(() => this.summary()?.totalAssets ?? 0);
   readonly totalLiabilities = computed(() => this.summary()?.totalLiabilities ?? 0);
@@ -86,41 +85,6 @@ export class BalanceService {
       tap(() => {
         this.loadLiabilities().subscribe();
         this.loadSummary().subscribe();
-      })
-    );
-  }
-
-  /** @deprecated fat GET /balance; use loadSummary(), loadAssets() and loadLiabilities(). */
-  loadBalanceSummary(): Observable<BalanceSummary> {
-    this.isLoading.set(true);
-    const url = `${environment.apiPrefix}/balance`;
-
-    return this.http.get<BalanceSummary>(url).pipe(
-      tap((data) => {
-        this.assets.set(data?.assets ?? []);
-        this.liabilities.set(data?.liabilities ?? []);
-        this.summary.set({
-          totalAssets: data?.totalAssets ?? 0,
-          totalLiabilities: data?.totalLiabilities ?? 0,
-          netWorth: data?.netWorth ?? 0,
-          equityRatio: data?.equityRatio ?? 0,
-          assetsByCategory: []
-        });
-        this.isLoading.set(false);
-      }),
-      catchError(() => {
-        this.isLoading.set(false);
-        this.assets.set([]);
-        this.liabilities.set([]);
-        this.summary.set({ totalAssets: 0, totalLiabilities: 0, netWorth: 0, equityRatio: 0, assetsByCategory: [] });
-        return of({
-          totalAssets: 0,
-          totalLiabilities: 0,
-          netWorth: 0,
-          equityRatio: 0,
-          assets: [],
-          liabilities: []
-        });
       })
     );
   }

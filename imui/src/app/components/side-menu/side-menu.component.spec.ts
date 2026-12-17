@@ -50,4 +50,13 @@ describe('SideMenuComponent', () => {
     (drawerLinks[1] as HTMLAnchorElement).click();
     expect(dashboard.mobileMenuOpen()).toBe(false);
   });
+
+  it('shows the no-advice note and the legal links in both menus', async () => {
+    const el = await renderAt('/cash-flow');
+    for (const menu of Array.from(el.querySelectorAll('aside'))) {
+      expect(menu.textContent).toContain('Mio Wealth does not give investment advice.');
+      const hrefs = Array.from(menu.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+      expect(hrefs).toEqual(expect.arrayContaining(['/privacy', '/terms']));
+    }
+  });
 });

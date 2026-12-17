@@ -1,13 +1,10 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap, catchError, throwError } from 'rxjs';
+import { Observable, catchError, of, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthResponse, LoginRequest, UserProfile, UserRegisterRequest } from '../models/user.model';
 import { ToastService, ToastType } from './toast.service';
-
-const TOKEN_KEY = 'mio_wealth_auth_token';
-const USER_KEY = 'mio_wealth_user_profile';
 
 @Injectable({
   providedIn: 'root'
@@ -17,60 +14,25 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
 
-  private readonly tokenSignal = signal<string | null>(this.getStoredToken());
-  readonly currentUser = signal<UserProfile | null>(this.getStoredUser());
+  /** The session itself is an HttpOnly cookie the page cannot read; only who is signed in is kept, in memory. */
+  readonly currentUser = signal<UserProfile | null>(null);
 
-  readonly isAuthenticated = computed(() => !!this.tokenSignal());
+  readonly isAuthenticated = computed(() => !!this.currentUser());
 
-  constructor() {
-    this.initializeSession();
-  }
-
-  private getStoredToken(): string | null {
-    if (typeof window === 'undefined') return null;
-    return sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
-  }
-
-  private getStoredUser(): UserProfile | null {
-    if (typeof window === 'undefined') return null;
-    const raw = sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY);
-    if (!raw) return null;
-    try {
-      return JSON.parse(raw) as UserProfile;
-    } catch {
-      return null;
-    }
-  }
-
-  initializeSession(): void {
-    const token = this.getStoredToken();
-    if (token) {
-      this.tokenSignal.set(token);
-      const user = this.getStoredUser();
-      if (user) {
-        this.currentUser.set(user);
-      }
-    }
-  }
-
-  getToken(): string | null {
-    return this.tokenSignal();
+  /** On start (and reload) the session cookie, if any, says who is signed in; 204 means nobody is. */
+  restoreSession(): Observable<unknown> {
+    return this.http.get<UserProfile>(`${environment.apiPrefix}/users/profile`).pipe(
+      tap((profile) => this.currentUser.set(profile)),
+      catchError(() => of(null))
+    );
   }
 
   login(credentials: LoginRequest): Observable<AuthResponse> {
     const url = `${environment.apiPrefix}/auth/login`;
     return this.http.post<AuthResponse>(url, credentials).pipe(
       tap((response) => {
-        this.persistSession(response.token, response.userProfile || {
-          firstName: response.userId,
-          lastName: 'User',
-          email: `${response.userId}@miowealth.local`,
-          userId: response.userId
-        });
+        this.currentUser.set({ ...response.userProfile, userId: response.userId });
         this.toastService.showToast('Successfully signed in.', 'success');
-      }),
-      catchError((error) => {
-        return throwError(() => error);
       })
     );
   }
@@ -93,26 +55,9 @@ export class AuthService {
   }
 
   logout(message: string = 'You have been signed out.', toastType: ToastType = 'info'): void {
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem(TOKEN_KEY);
-      sessionStorage.removeItem(USER_KEY);
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
-    }
-    this.tokenSignal.set(null);
+    this.http.post<void>(`${environment.apiPrefix}/auth/logout`, null).subscribe({ error: () => {} });
     this.currentUser.set(null);
     this.toastService.showToast(message, toastType);
     this.router.navigate(['/login']);
-  }
-
-  private persistSession(token: string, profile: UserProfile): void {
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem(TOKEN_KEY, token);
-      sessionStorage.setItem(USER_KEY, JSON.stringify(profile));
-      localStorage.setItem(TOKEN_KEY, token);
-      localStorage.setItem(USER_KEY, JSON.stringify(profile));
-    }
-    this.tokenSignal.set(token);
-    this.currentUser.set(profile);
   }
 }

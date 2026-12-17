@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
@@ -44,11 +44,8 @@ describe('App', () => {
   });
 
   it('should render app layout when authenticated', async () => {
-    // Authenticate session
-    (authService as any)['tokenSignal'].set('mock-test-token');
+    authService.currentUser.set({ firstName: 'Asha', lastName: 'Rao', email: 'asha@example.com' });
     const fixture = TestBed.createComponent(App);
-    const translate = TestBed.inject(TranslateService);
-    translate.use('en');
 
     fixture.detectChanges();
     await fixture.whenStable();

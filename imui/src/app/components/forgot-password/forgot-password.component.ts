@@ -20,12 +20,12 @@ import { AuthService } from '../../services/auth.service';
           <p class="text-sm text-text-secondary mb-6">Enter the e-mail you signed up with and we'll send you a link to choose a new password.</p>
           <form (ngSubmit)="onSubmit()" class="space-y-4">
             <div>
-              <label class="block text-xs font-semibold text-text-secondary mb-1.5 uppercase tracking-wider">E-mail</label>
-              <input type="email" name="email" [(ngModel)]="email" maxlength="150" placeholder="you@example.com"
+              <label for="forgot-password-email" class="block text-xs font-semibold text-text-secondary mb-1.5 uppercase tracking-wider">E-mail</label>
+              <input aria-describedby="forgot-password-email-error" id="forgot-password-email" autocomplete="email" type="email" name="email" [(ngModel)]="email" maxlength="150" placeholder="you@example.com"
                 class="w-full px-4 py-3 bg-background border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none transition-all text-sm font-medium"
                 [ngClass]="formSubmitted() && !isValidEmail() ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'" />
               @if (formSubmitted() && !isValidEmail()) {
-                <p class="text-[11px] font-medium text-feedback-danger mt-1">Enter a valid e-mail address</p>
+                <p id="forgot-password-email-error" class="text-[11px] font-medium text-feedback-danger mt-1">Enter a valid e-mail address</p>
               }
             </div>
             <button type="submit" [disabled]="isLoading()"

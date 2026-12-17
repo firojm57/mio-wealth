@@ -1,5 +1,6 @@
 package com.greenboard.investman.controller;
 
+import jakarta.servlet.http.Cookie;
 import com.greenboard.investman.service.category.CategoryService;
 import com.greenboard.investman.support.ApiIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,7 +38,7 @@ class ApiValidationIntegrationTest extends ApiIntegrationTest {
     @MockitoSpyBean
     private CategoryService categoryService;
 
-    private String token;
+    private Cookie token;
 
     @BeforeEach
     void login() throws Exception {
@@ -50,14 +51,14 @@ class ApiValidationIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Request body is not valid JSON"));
         send(post(CASH), cash("GIFT", "Gift", "100", "2025-01-10", "SALARY")).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Request has an invalid value for transactionType"));
-        mockMvc.perform(get(CASH + "?type=GIFT").header("Authorization", token)).andExpect(status().isBadRequest())
+        mockMvc.perform(get(CASH + "?type=GIFT").cookie(token)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Request has an invalid value for type"));
     }
 
     @Test
     void unexpectedErrorsHideTheirDetailsAndCarryTheRequestId(CapturedOutput log) throws Exception {
         doThrow(new IllegalStateException("db password is hunter2")).when(categoryService).getCategoriesByDomain(any());
-        mockMvc.perform(get("/api/v1/categories").header("Authorization", token).header("X-Request-Id", "support-case-0042"))
+        mockMvc.perform(get("/api/v1/categories").cookie(token).header("X-Request-Id", "support-case-0042"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(header().string("X-Request-Id", "support-case-0042"))
                 .andExpect(jsonPath("$.requestId").value("support-case-0042"))
@@ -71,8 +72,8 @@ class ApiValidationIntegrationTest extends ApiIntegrationTest {
     @Test
     void unknownRecordsAre404() throws Exception {
         for (String path : new String[]{INVESTMENTS + "/nope", CASH + "/nope"}) {
-            mockMvc.perform(get(path).header("Authorization", token)).andExpect(status().isNotFound());
-            mockMvc.perform(delete(path).header("Authorization", token)).andExpect(status().isNotFound());
+            mockMvc.perform(get(path).cookie(token)).andExpect(status().isNotFound());
+            mockMvc.perform(delete(path).cookie(token)).andExpect(status().isNotFound());
         }
         send(put(INVESTMENTS + "/nope"), investment("Gold", "1000", "2025-01-10")).andExpect(status().isNotFound());
         send(put(CASH + "/nope"), cash("INCOME", "Pay", "100", "2025-01-10", "SALARY")).andExpect(status().isNotFound());
@@ -90,7 +91,7 @@ class ApiValidationIntegrationTest extends ApiIntegrationTest {
         rejected(post(INVESTMENTS), investment("Gold", "1000", "2025-01-10").replace("GOLD", "SALARY"), "categoryCode is not a valid investment category");
 
         String id = objectMapper.readTree(send(post(INVESTMENTS), investment("Gold", "1000", "2025-06-01"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asText();
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asString();
         rejected(patch(INVESTMENTS + "/" + id + "/sold"), "{\"sellingPrice\":1200,\"soldDate\":\"2025-01-01T00:00:00\"}",
                 "soldDate must not be before the investment date");
         rejected(patch(INVESTMENTS + "/" + id + "/sold"), "{\"sellingPrice\":-1}", "sellingPrice: must be 0 or more");
@@ -119,7 +120,7 @@ class ApiValidationIntegrationTest extends ApiIntegrationTest {
     void duplicateCategoryIs409AndPageSizeIsCapped() throws Exception {
         send(post("/api/v1/categories"), "{\"code\":\"STOCKS\",\"name\":\"Stocks\",\"domain\":\"INVESTMENT\"}")
                 .andExpect(status().isConflict());
-        mockMvc.perform(get(CASH + "?size=100000").header("Authorization", token))
+        mockMvc.perform(get(CASH + "?size=100000").cookie(token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pageSize").value(100));
     }
@@ -129,7 +130,7 @@ class ApiValidationIntegrationTest extends ApiIntegrationTest {
     }
 
     private ResultActions send(MockHttpServletRequestBuilder request, String body) throws Exception {
-        return mockMvc.perform(request.header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(body));
+        return mockMvc.perform(request.cookie(token).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private static String investment(String name, String price, String date) {

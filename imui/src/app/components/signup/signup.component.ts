@@ -30,10 +30,10 @@ import { AuthService } from '../../services/auth.service';
           <!-- Name Row -->
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
+              <label for="signup-first-name" class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
                 First Name *
               </label>
-              <input
+              <input aria-describedby="signup-first-name-error" id="signup-first-name" autocomplete="given-name"
                 type="text"
                 name="firstName"
                 [(ngModel)]="firstName"
@@ -42,14 +42,14 @@ import { AuthService } from '../../services/auth.service';
                 [ngClass]="formSubmitted() && !firstName.trim() ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
               />
               @if (formSubmitted() && !firstName.trim()) {
-                <p class="text-[11px] font-medium text-feedback-danger mt-1">First name is required</p>
+                <p id="signup-first-name-error" class="text-[11px] font-medium text-feedback-danger mt-1">First name is required</p>
               }
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
+              <label for="signup-last-name" class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
                 Last Name *
               </label>
-              <input
+              <input aria-describedby="signup-last-name-error" id="signup-last-name" autocomplete="family-name"
                 type="text"
                 name="lastName"
                 [(ngModel)]="lastName"
@@ -58,17 +58,17 @@ import { AuthService } from '../../services/auth.service';
                 [ngClass]="formSubmitted() && !lastName.trim() ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
               />
               @if (formSubmitted() && !lastName.trim()) {
-                <p class="text-[11px] font-medium text-feedback-danger mt-1">Last name is required</p>
+                <p id="signup-last-name-error" class="text-[11px] font-medium text-feedback-danger mt-1">Last name is required</p>
               }
             </div>
           </div>
 
           <!-- Email -->
           <div>
-            <label class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
+            <label for="signup-email" class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
               Email Address *
             </label>
-            <input
+            <input aria-describedby="signup-email-error" id="signup-email" autocomplete="email"
               type="email"
               name="email"
               [(ngModel)]="email"
@@ -77,18 +77,18 @@ import { AuthService } from '../../services/auth.service';
               [ngClass]="formSubmitted() && (!email.trim() || !isValidEmail(email)) ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
             />
             @if (formSubmitted() && !email.trim()) {
-              <p class="text-[11px] font-medium text-feedback-danger mt-1">Email is required</p>
+              <p id="signup-email-error" class="text-[11px] font-medium text-feedback-danger mt-1">Email is required</p>
             } @else if (formSubmitted() && !isValidEmail(email)) {
-              <p class="text-[11px] font-medium text-feedback-danger mt-1">Please enter a valid email address</p>
+              <p id="signup-email-error" class="text-[11px] font-medium text-feedback-danger mt-1">Please enter a valid email address</p>
             }
           </div>
 
           <!-- User ID -->
           <div>
-            <label class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
+            <label for="signup-user-id" class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
               User ID / Username *
             </label>
-            <input
+            <input aria-describedby="signup-user-id-error" id="signup-user-id" autocomplete="username"
               type="text"
               name="userId"
               [(ngModel)]="userId"
@@ -98,16 +98,16 @@ import { AuthService } from '../../services/auth.service';
               [ngClass]="formSubmitted() && !isValidUserId() ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
             />
             @if (formSubmitted() && !isValidUserId()) {
-              <p class="text-[11px] font-medium text-feedback-danger mt-1">Use 4 to 30 letters, digits, dots, underscores or hyphens</p>
+              <p id="signup-user-id-error" class="text-[11px] font-medium text-feedback-danger mt-1">Use 4 to 30 letters, digits, dots, underscores or hyphens</p>
             }
           </div>
 
           <!-- Password -->
           <div>
-            <label class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
+            <label for="signup-password" class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
               Password *
             </label>
-            <input
+            <input aria-describedby="signup-password-error" id="signup-password" autocomplete="new-password"
               type="password"
               name="password"
               [(ngModel)]="password"
@@ -117,16 +117,16 @@ import { AuthService } from '../../services/auth.service';
               [ngClass]="formSubmitted() && passwordProblem() ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
             />
             @if (formSubmitted() && passwordProblem()) {
-              <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ passwordProblem() }}</p>
+              <p id="signup-password-error" class="text-[11px] font-medium text-feedback-danger mt-1">{{ passwordProblem() }}</p>
             }
           </div>
 
           <!-- Confirm Password -->
           <div>
-            <label class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
+            <label for="signup-confirm-password" class="block text-[11px] font-semibold text-text-secondary mb-1 uppercase tracking-wider">
               Confirm Password *
             </label>
-            <input
+            <input aria-describedby="signup-confirm-password-error" id="signup-confirm-password" autocomplete="new-password"
               type="password"
               name="confirmPassword"
               [(ngModel)]="confirmPassword"
@@ -135,9 +135,23 @@ import { AuthService } from '../../services/auth.service';
               [ngClass]="formSubmitted() && (confirmPassword !== password || !confirmPassword) ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
             />
             @if (formSubmitted() && !confirmPassword) {
-              <p class="text-[11px] font-medium text-feedback-danger mt-1">Please confirm your password</p>
+              <p id="signup-confirm-password-error" class="text-[11px] font-medium text-feedback-danger mt-1">Please confirm your password</p>
             } @else if (formSubmitted() && confirmPassword !== password) {
-              <p class="text-[11px] font-medium text-feedback-danger mt-1">Passwords do not match</p>
+              <p id="signup-confirm-password-error" class="text-[11px] font-medium text-feedback-danger mt-1">Passwords do not match</p>
+            }
+          </div>
+
+          <!-- Consent -->
+          <div>
+            <label class="flex items-start gap-2 text-xs text-text-secondary">
+              <input type="checkbox" name="consent" aria-describedby="signup-consent-error" [(ngModel)]="consent" class="mt-0.5 accent-accent-secondary" />
+              <span>
+                I agree to the <a routerLink="/terms" class="font-semibold text-accent-secondary hover:underline">terms of use</a>
+                and have read the <a routerLink="/privacy" class="font-semibold text-accent-secondary hover:underline">privacy notice</a>.
+              </span>
+            </label>
+            @if (formSubmitted() && !consent) {
+              <p id="signup-consent-error" class="text-[11px] font-medium text-feedback-danger mt-1">You must accept the terms to create an account</p>
             }
           </div>
 
@@ -166,6 +180,11 @@ import { AuthService } from '../../services/auth.service';
               Sign In
             </a>
           </p>
+          <p class="text-[11px] text-text-secondary mt-3">
+            <a routerLink="/privacy" class="hover:underline">Privacy notice</a>
+            <span class="mx-1.5" aria-hidden="true">·</span>
+            <a routerLink="/terms" class="hover:underline">Terms of use</a>
+          </p>
         </div>
       </div>
     </div>
@@ -181,6 +200,7 @@ export class SignupComponent {
   userId = '';
   password = '';
   confirmPassword = '';
+  consent = false;
 
   readonly isLoading = signal<boolean>(false);
   readonly formSubmitted = signal<boolean>(false);
@@ -208,7 +228,8 @@ export class SignupComponent {
       this.isValidEmail(this.email) &&
       this.isValidUserId() &&
       !this.passwordProblem() &&
-      this.password === this.confirmPassword
+      this.password === this.confirmPassword &&
+      this.consent
     );
   }
 
@@ -227,7 +248,8 @@ export class SignupComponent {
         password: this.password,
         firstName: this.firstName.trim(),
         lastName: this.lastName.trim(),
-        email: this.email.trim()
+        email: this.email.trim(),
+        consent: true
       })
       .subscribe({
         next: () => {

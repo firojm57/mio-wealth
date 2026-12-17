@@ -1,5 +1,6 @@
 package com.greenboard.investman.controller.auth;
 
+import com.greenboard.investman.security.SessionCookie;
 import com.greenboard.investman.service.auth.AuthService;
 import com.greenboard.investman.service.auth.PasswordResetService;
 import com.greenboard.investman.vo.auth.AuthRequestVO;
@@ -16,6 +17,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,21 +27,23 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-@Tag(name = "1. Authentication", description = "User registration, credential verification, and JWT token issuance")
+@Tag(name = "1. Authentication", description = "User registration, sign-in and sign-out with an HttpOnly session cookie, and password recovery")
 public class AuthController {
 
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     private final AuthService authService;
     private final PasswordResetService passwordResetService;
+    private final SessionCookie sessionCookie;
 
-    public AuthController(AuthService authService, PasswordResetService passwordResetService) {
+    public AuthController(AuthService authService, PasswordResetService passwordResetService, SessionCookie sessionCookie) {
         this.authService = authService;
         this.passwordResetService = passwordResetService;
+        this.sessionCookie = sessionCookie;
     }
 
     @PostMapping("/login")
-    @Operation(summary = "User Login", description = "Authenticates user credentials and returns a signed 24-hour JWT token containing the tenant schema claim.")
+    @Operation(summary = "User Login", description = "Authenticates user credentials and sets the 24-hour session in an HttpOnly cookie; the body holds the user ID and profile.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Successfully authenticated"),
             @ApiResponse(responseCode = "401", description = "Invalid user ID or password"),
@@ -47,7 +51,15 @@ public class AuthController {
     })
     public ResponseEntity<AuthResponseVO> login(@Valid @RequestBody AuthRequestVO request, HttpServletRequest http) {
         log.info("Processing login request for user '{}'", request.getUserId());
-        return ResponseEntity.ok(authService.login(request, http.getRemoteAddr()));
+        AuthResponseVO response = authService.login(request, http.getRemoteAddr());
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, sessionCookie.issue(response.getToken())).body(response);
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "Sign out", description = "Clears the session cookie. Works with or without a valid session.")
+    @ApiResponse(responseCode = "204", description = "Signed out")
+    public ResponseEntity<Void> logout() {
+        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, sessionCookie.clear()).build();
     }
 
     @PostMapping("/register")

@@ -1,5 +1,6 @@
 package com.greenboard.investman.controller.investment;
 
+import jakarta.servlet.http.Cookie;
 import com.greenboard.investman.service.cashflow.CashTransactionService;
 import com.greenboard.investman.support.ApiIntegrationTest;
 import org.junit.jupiter.api.Test;
@@ -22,10 +23,10 @@ class HoldingsIntegrationTest extends ApiIntegrationTest {
 
     @Test
     void heldHoldingIsLeanAndValuedAtCurrentValue() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         create(token, "10000", "20");
 
-        mockMvc.perform(get("/api/v1/investments").header("Authorization", token))
+        mockMvc.perform(get("/api/v1/investments").cookie(token))
                 .andExpect(jsonPath("$[0].sold").value(false))
                 .andExpect(jsonPath("$[0].currentValue").value(12000))
                 .andExpect(jsonPath("$[0].gain").value(2000))
@@ -36,14 +37,14 @@ class HoldingsIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$[0].domain").doesNotExist())
                 .andExpect(jsonPath("$[0].allocationPercentage").doesNotExist());
 
-        mockMvc.perform(get("/api/v1/balance/summary").header("Authorization", token))
+        mockMvc.perform(get("/api/v1/balance/summary").cookie(token))
                 .andExpect(jsonPath("$.totalAssets").value(12000))
                 .andExpect(jsonPath("$.netWorth").value(12000));
     }
 
     @Test
     void soldHoldingShowsRealizedGainLeavesAssetsAndCannotBeSoldTwice() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         String id = create(token, "10000", "0");
 
         sell(token, id, "9000")
@@ -55,36 +56,36 @@ class HoldingsIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$.gainPercentage").value(-10));
         sell(token, id, "12000").andExpect(status().isConflict());
 
-        mockMvc.perform(get("/api/v1/balance/summary").header("Authorization", token))
+        mockMvc.perform(get("/api/v1/balance/summary").cookie(token))
                 .andExpect(jsonPath("$.totalAssets").value(0));
-        mockMvc.perform(get("/api/v1/cash-flow/summary").header("Authorization", token))
+        mockMvc.perform(get("/api/v1/cash-flow/summary").cookie(token))
                 .andExpect(jsonPath("$.totalIncome").value(0));
     }
 
     @Test
     void saleIsUndoneWhenTheIncomeEntryFails() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         String id = create(token, "40000", "0");
         doThrow(new IllegalStateException("entry failed")).when(cashTransactionService).createTransaction(any());
 
         sell(token, id, "50000").andExpect(status().is5xxServerError());
 
-        mockMvc.perform(get("/api/v1/investments/" + id).header("Authorization", token))
+        mockMvc.perform(get("/api/v1/investments/" + id).cookie(token))
                 .andExpect(jsonPath("$.sold").value(false));
     }
 
-    private String create(String token, String price, String pct) throws Exception {
-        String body = mockMvc.perform(post("/api/v1/investments").header("Authorization", token)
+    private String create(Cookie token, String price, String pct) throws Exception {
+        String body = mockMvc.perform(post("/api/v1/investments").cookie(token)
                         .contentType(MediaType.APPLICATION_JSON).content("""
                         {"assetName":"a","categoryCode":"STOCKS","buyingPrice":%s,"percentChange":%s}
                         """.formatted(price, pct)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        return objectMapper.readTree(body).get("id").asText();
+        return objectMapper.readTree(body).get("id").asString();
     }
 
-    private org.springframework.test.web.servlet.ResultActions sell(String token, String id, String price) throws Exception {
-        return mockMvc.perform(patch("/api/v1/investments/" + id + "/sold").header("Authorization", token)
+    private org.springframework.test.web.servlet.ResultActions sell(Cookie token, String id, String price) throws Exception {
+        return mockMvc.perform(patch("/api/v1/investments/" + id + "/sold").cookie(token)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"sellingPrice\":%s}".formatted(price)));
     }
 }

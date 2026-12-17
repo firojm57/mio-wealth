@@ -6,7 +6,7 @@ This document illustrates the step-by-step runtime flows across presentation, se
 
 ## 1. User Self-Registration & Tenant Provisioning Workflow
 
-Illustrates the flow when a user creates an account from [`/signup`](file:///d:/F_Drive/github/mio-wealth/imui/src/app/components/signup/signup.component.ts), including dynamic schema provisioning and Flyway migration.
+Illustrates the flow when a user creates an account from [`/signup`](../imui/src/app/components/signup/signup.component.ts), including dynamic schema provisioning and Flyway migration.
 
 ```mermaid
 sequenceDiagram
@@ -41,7 +41,7 @@ sequenceDiagram
     Svc->>ProvSvc: provisionTenant(tenantSchema)
     ProvSvc->>DB: CREATE SCHEMA IF NOT EXISTS "tenant_uuid"
     ProvSvc->>Flyway: Programmatically execute migrations from db/migration/tenants
-    Flyway->>DB: Creates user_profile, user_address, investment, saving, liability, expense in tenant schema
+    Flyway->>DB: Creates user_profile, category, investment, saving, liability, cash_transaction and their extension tables in tenant schema
 
     Svc->>ProvSvc: initTenantProfile(tenantSchema, firstName, ...)
     ProvSvc->>DB: INSERT INTO "tenant_uuid".user_profile (...) VALUES (...)
@@ -71,7 +71,6 @@ sequenceDiagram
     participant Encrypt as BCryptPasswordEncoder
     participant JwtProvider as JwtTokenProvider
     participant ProvSvc as TenantProvisioningService
-    participant Storage as Browser sessionStorage
 
     User->>UI: Enters username & password, clicks "Sign In"
     UI->>AuthSvcUI: login({ userId, password })
@@ -92,10 +91,9 @@ sequenceDiagram
     DB-->>ProvSvc: UserProfileVO
     ProvSvc-->>Svc: UserProfileVO
     Svc-->>API: AuthResponseVO(token, userId, userProfileVO)
-    API-->>AuthSvcUI: HTTP 200 OK (AuthResponseVO JSON)
+    API-->>AuthSvcUI: HTTP 200 OK { userId, userProfile }<br/>Set-Cookie: mio_session=<JWT> (HttpOnly)
 
-    AuthSvcUI->>Storage: sessionStorage.setItem('mio_wealth_auth_token', token)
-    AuthSvcUI->>Storage: sessionStorage.setItem('mio_wealth_user_profile', profile)
+    AuthSvcUI->>AuthSvcUI: currentUser.set(profile) (in memory only)
     AuthSvcUI-->>UI: Login Observable succeeds
     UI->>User: Navigates to /overview dashboard
 ```
@@ -104,15 +102,13 @@ sequenceDiagram
 
 ## 3. Authenticated Request with Dynamic Schema Routing
 
-Demonstrates how [`JwtAuthenticationFilter`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/security/JwtAuthenticationFilter.java) populates [`TenantContext`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantContext.java) and [`SchemaMultiTenantConnectionProvider`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/SchemaMultiTenantConnectionProvider.java) routes database queries to the tenant schema.
+Demonstrates how [`JwtAuthenticationFilter`](../server/src/main/java/com/greenboard/investman/security/JwtAuthenticationFilter.java) populates [`TenantContext`](../server/src/main/java/com/greenboard/investman/multitenancy/TenantContext.java) and [`SchemaMultiTenantConnectionProvider`](../server/src/main/java/com/greenboard/investman/multitenancy/SchemaMultiTenantConnectionProvider.java) routes database queries to the tenant schema.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor User as User Browser
     participant Component as InvestmentComponent
-    participant Interceptor as authInterceptor
-    participant Storage as sessionStorage
     participant Filter as JwtAuthenticationFilter
     participant JwtProvider as JwtTokenProvider
     participant TenantCtx as TenantContext
@@ -121,10 +117,7 @@ sequenceDiagram
     participant ConnProvider as SchemaMultiTenantConnectionProvider
     participant DB as PostgreSQL (investmanDB)
 
-    Component->>Interceptor: Dispatches GET /api/v1/investments
-    Interceptor->>Storage: getItem('mio_wealth_auth_token')
-    Storage-->>Interceptor: Bearer Token String
-    Interceptor->>Filter: HTTP GET /api/v1/investments<br/>Header: Authorization: Bearer <token>
+    Component->>Filter: HTTP GET /api/v1/investments<br/>Cookie: mio_session=<JWT> (sent by the browser)
 
     Filter->>JwtProvider: validateToken(token)
     JwtProvider-->>Filter: true (Valid)
@@ -142,7 +135,7 @@ sequenceDiagram
     DB-->>Svc: List<Investment> records from tenant schema
     ConnProvider->>DB: SET search_path TO public; (on release)
 
-    Svc-->>Ctrl: List<InvestmentVO>
+    Svc-->>Ctrl: List<HoldingVO>
     Ctrl-->>Component: HTTP 200 OK (JSON array)
     Filter->>TenantCtx: clear() [Executed in finally block]
     Component->>User: Renders Investment holdings table with pure Angular currency formatting
@@ -177,7 +170,7 @@ sequenceDiagram
     API->>Svc: createInvestment(request)
     Svc->>DB: INSERT INTO investment (...) VALUES (...)
     DB-->>Svc: Saved Investment with UUID
-    Svc-->>API: InvestmentVO
+    Svc-->>API: HoldingVO
     API-->>SvcUI: HTTP 201 Created
     SvcUI-->>UI: Observable emits
     UI->>Toast: showToast("Investment added successfully.", "success")
@@ -191,7 +184,7 @@ sequenceDiagram
     SvcUI->>API: PUT /api/v1/investments/{id}
     API->>Svc: updateInvestment(id, request)
     Svc->>DB: UPDATE investment SET ... WHERE id = ?
-    Svc-->>API: Updated InvestmentVO
+    Svc-->>API: Updated HoldingVO
     API-->>SvcUI: HTTP 200 OK
     UI->>Toast: showToast("Investment updated successfully.", "success")
 
@@ -219,25 +212,23 @@ sequenceDiagram
     autonumber
     actor User as User Browser
     participant UI as Angular Dashboard
-    participant Outbound as authInterceptor
     participant Filter as JwtAuthenticationFilter
     participant JwtProvider as JwtTokenProvider
     participant Inbound as errorInterceptor
     participant AuthSvc as AuthService
     participant Toast as ToastService
 
-    User->>UI: Clicks tab or refreshes page after 24+ hours
-    UI->>Outbound: Dispatches GET /api/v1/investments
-    Outbound->>Filter: Authorization: Bearer <expired_token>
+    User->>UI: Opens a page after 24+ hours
+    UI->>Filter: GET /api/v1/investments<br/>Cookie: mio_session=<expired JWT>
     Filter->>JwtProvider: validateToken(expiredToken)
     JwtProvider-->>Filter: Catches ExpiredJwtException, returns false
     Filter->>Filter: SecurityContext remains unauthenticated
     Filter-->>Inbound: HTTP 401 Unauthorized
 
     Inbound->>Inbound: Detects status === 401 on protected endpoint
-    Inbound->>Toast: showToast("Your session has expired. Please sign in again.", "danger")
-    Inbound->>AuthSvc: logout()
-    AuthSvc->>AuthSvc: sessionStorage.clear()
+    Inbound->>AuthSvc: logout("Your session has ended. Please sign in again.")
+    AuthSvc->>Filter: POST /api/v1/auth/logout (clears the cookie)
+    AuthSvc->>Toast: showToast(message, "danger")
     AuthSvc->>UI: router.navigate(['/login'])
     Toast-->>User: Renders red alert banner on login screen
 ```

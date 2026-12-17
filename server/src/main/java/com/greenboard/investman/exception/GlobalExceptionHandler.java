@@ -1,6 +1,5 @@
 package com.greenboard.investman.exception;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.greenboard.investman.config.RequestIdFilter;
 import com.greenboard.investman.vo.common.ErrorResponseVO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,6 +18,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import tools.jackson.databind.DatabindException;
 
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
@@ -52,8 +52,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponseVO> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
-        String field = ex.getCause() instanceof JsonMappingException jme && !jme.getPath().isEmpty()
-                ? jme.getPath().stream().map(r -> r.getFieldName() != null ? r.getFieldName() : "[" + r.getIndex() + "]")
+        String field = ex.getCause() instanceof DatabindException jme && !jme.getPath().isEmpty()
+                ? jme.getPath().stream().map(r -> r.getPropertyName() != null ? r.getPropertyName() : "[" + r.getIndex() + "]")
                         .collect(Collectors.joining(".")).replace(".[", "[")
                 : null;
         return build(HttpStatus.BAD_REQUEST,

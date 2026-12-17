@@ -9,13 +9,13 @@
 
   <div class="space-y-3">
     <div class="flex items-center justify-between gap-3">
-      <h2 class="font-bold text-lg text-text-primary">{{ 'DEBT.TITLE' | translate }}</h2>
+      <h1 class="font-bold text-lg text-text-primary">{{ 'DEBT.TITLE' | translate }}</h1>
       <button
         type="button"
         (click)="openForm()"
         class="bg-accent-primary text-card px-3.5 py-1.5 rounded-full font-semibold text-xs hover:bg-accent-primary/90 flex items-center space-x-1.5 shadow-sm cursor-pointer whitespace-nowrap"
       >
-        <svg class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
+        <svg aria-hidden="true" class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
         <span>{{ 'DEBT.ADD' | translate }}</span>
       </button>
     </div>
@@ -59,7 +59,6 @@
   [title]="(editingId() ? 'DEBT.EDIT' : 'DEBT.ADD') | translate"
   maxWidth="lg"
   (close)="closeForm()"
-  (closeModal)="closeForm()"
 >
   <div modal-body class="space-y-4">
     <div>
@@ -77,7 +76,7 @@
 
     <div>
       <label for="debt-name" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'DEBT.NAME' | translate }} *</label>
-      <input
+      <input aria-describedby="debt-name-error"
         id="debt-name"
         type="text"
         maxlength="150"
@@ -87,16 +86,16 @@
         [ngClass]="formSubmitted() && !formData.name.trim() ? 'border-feedback-danger' : 'border-border'"
       />
       @if (formSubmitted() && !formData.name.trim()) {
-        <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'DEBT.NAME_REQUIRED' | translate }}</p>
+        <p id="debt-name-error" class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'DEBT.NAME_REQUIRED' | translate }}</p>
       }
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
         <label for="debt-amount" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'DEBT.OUTSTANDING' | translate }} (₹) *</label>
-        <input
+        <input aria-describedby="debt-amount-error"
           id="debt-amount"
-          type="number"
+          type="number" inputmode="decimal"
           min="0.01"
           step="0.01"
           [(ngModel)]="formData.amount"
@@ -104,14 +103,14 @@
           [ngClass]="formSubmitted() && !(formData.amount! > 0) ? 'border-feedback-danger' : 'border-border'"
         />
         @if (formSubmitted() && !(formData.amount! > 0)) {
-          <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'DEBT.AMOUNT_REQUIRED' | translate }}</p>
+          <p id="debt-amount-error" class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'DEBT.AMOUNT_REQUIRED' | translate }}</p>
         }
       </div>
       <div>
         <label for="debt-rate" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'DEBT.INTEREST' | translate }} (%) *</label>
-        <input
+        <input aria-describedby="debt-rate-error"
           id="debt-rate"
-          type="number"
+          type="number" inputmode="decimal"
           min="0"
           max="100"
           step="0.01"
@@ -120,7 +119,7 @@
           [ngClass]="formSubmitted() && !(formData.interestRate! >= 0 && formData.interestRate! <= 100) ? 'border-feedback-danger' : 'border-border'"
         />
         @if (formSubmitted() && !(formData.interestRate! >= 0 && formData.interestRate! <= 100)) {
-          <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'DEBT.RATE_INVALID' | translate }}</p>
+          <p id="debt-rate-error" class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'DEBT.RATE_INVALID' | translate }}</p>
         }
       </div>
     </div>

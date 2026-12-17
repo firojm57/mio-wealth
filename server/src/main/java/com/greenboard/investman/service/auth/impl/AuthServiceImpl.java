@@ -14,6 +14,7 @@ import com.greenboard.investman.vo.common.StatusVO;
 import com.greenboard.investman.vo.user.UserProfileVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -36,24 +37,26 @@ public class AuthServiceImpl implements AuthService {
     static final int MAX_SIGN_UPS_PER_IP = 5;
     private static final String BAD_CREDENTIALS = "Invalid user ID or password.";
     private static final String TAKEN = "That user ID is already taken.";
-    private static final String EMAIL_TAKEN = "That e-mail is already used by another account.";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final TenantProvisioningService tenantProvisioningService;
     private final LoginAttemptLimiter limiter;
+    private final String legalVersion;
 
     public AuthServiceImpl(UserRepository userRepository,
                            PasswordEncoder passwordEncoder,
                            JwtTokenProvider jwtTokenProvider,
                            TenantProvisioningService tenantProvisioningService,
-                           LoginAttemptLimiter limiter) {
+                           LoginAttemptLimiter limiter,
+                           @Value("${app.legal.version}") String legalVersion) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenProvider = jwtTokenProvider;
         this.tenantProvisioningService = tenantProvisioningService;
         this.limiter = limiter;
+        this.legalVersion = legalVersion;
     }
 
     @Override
@@ -107,7 +110,7 @@ public class AuthServiceImpl implements AuthService {
             tenantProvisioningService.initTenantProfile(tenantSchema, request.getFirstName(), request.getMiddleName(),
                     request.getLastName(), request.getEmail(), request.getMobile());
             userRepository.save(new User(request.getUserId(), passwordEncoder.encode(request.getPassword()), tenantSchema,
-                    request.getEmail()));
+                    request.getEmail(), legalVersion));
         } catch (RuntimeException e) {
             tenantProvisioningService.dropTenant(tenantSchema);
             if (e instanceof DataIntegrityViolationException) {

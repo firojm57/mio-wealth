@@ -29,13 +29,13 @@
 
   <div class="space-y-3">
     <div class="flex items-center justify-between gap-3">
-      <h2 class="font-bold text-lg text-text-primary">{{ 'SAVINGS.TITLE' | translate }}</h2>
+      <h1 class="font-bold text-lg text-text-primary">{{ 'SAVINGS.TITLE' | translate }}</h1>
       <button
         type="button"
         (click)="openForm()"
         class="bg-accent-primary text-card px-3.5 py-1.5 rounded-full font-semibold text-xs hover:bg-accent-primary/90 flex items-center space-x-1.5 shadow-sm cursor-pointer whitespace-nowrap"
       >
-        <svg class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
+        <svg aria-hidden="true" class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
         <span>{{ 'SAVINGS.ADD' | translate }}</span>
       </button>
     </div>
@@ -83,7 +83,6 @@
   [title]="(editingId() ? 'SAVINGS.EDIT' : 'SAVINGS.ADD') | translate"
   maxWidth="lg"
   (close)="closeForm()"
-  (closeModal)="closeForm()"
 >
   <div modal-body class="space-y-4">
     <div>
@@ -101,7 +100,7 @@
 
     <div>
       <label for="saving-name" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'SAVINGS.NAME' | translate }} *</label>
-      <input
+      <input aria-describedby="saving-name-error"
         id="saving-name"
         type="text"
         maxlength="150"
@@ -111,16 +110,16 @@
         [ngClass]="formSubmitted() && !formData.name.trim() ? 'border-feedback-danger' : 'border-border'"
       />
       @if (formSubmitted() && !formData.name.trim()) {
-        <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'SAVINGS.NAME_REQUIRED' | translate }}</p>
+        <p id="saving-name-error" class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'SAVINGS.NAME_REQUIRED' | translate }}</p>
       }
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
         <label for="saving-amount" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'SAVINGS.BALANCE' | translate }} (₹) *</label>
-        <input
+        <input aria-describedby="saving-amount-error"
           id="saving-amount"
-          type="number"
+          type="number" inputmode="decimal"
           min="0"
           step="0.01"
           [(ngModel)]="formData.amount"
@@ -128,14 +127,14 @@
           [ngClass]="formSubmitted() && (formData.amount == null || formData.amount < 0) ? 'border-feedback-danger' : 'border-border'"
         />
         @if (formSubmitted() && (formData.amount == null || formData.amount < 0)) {
-          <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'SAVINGS.AMOUNT_REQUIRED' | translate }}</p>
+          <p id="saving-amount-error" class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'SAVINGS.AMOUNT_REQUIRED' | translate }}</p>
         }
       </div>
       <div>
         <label for="saving-rate" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'SAVINGS.INTEREST' | translate }} (%)</label>
         <input
           id="saving-rate"
-          type="number"
+          type="number" inputmode="decimal"
           min="0"
           max="100"
           step="0.01"
@@ -148,7 +147,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
         <label for="saving-date" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">{{ 'SAVINGS.SINCE' | translate }} *</label>
-        <input
+        <input aria-describedby="saving-date-error"
           id="saving-date"
           type="date"
           [max]="today"
@@ -157,7 +156,7 @@
           [ngClass]="formSubmitted() && (!formData.savingDate || formData.savingDate > today) ? 'border-feedback-danger' : 'border-border'"
         />
         @if (formSubmitted() && (!formData.savingDate || formData.savingDate > today)) {
-          <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'SAVINGS.DATE_INVALID' | translate }}</p>
+          <p id="saving-date-error" class="text-[11px] font-medium text-feedback-danger mt-1">{{ 'SAVINGS.DATE_INVALID' | translate }}</p>
         }
       </div>
       <div>

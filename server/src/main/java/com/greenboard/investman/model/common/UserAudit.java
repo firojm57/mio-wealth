@@ -12,8 +12,6 @@ import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -23,17 +21,14 @@ import java.util.Date;
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 public class UserAudit implements Serializable {
-    @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "created_on", nullable = false, updatable = false)
     @CreatedDate
     protected Date createdOn;
 
-    @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "updated_on", nullable = false)
     @LastModifiedDate
     protected Date updatedOn;
 
-    @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "last_login", nullable = false)
     @LastModifiedDate
     protected Date lastLogin;

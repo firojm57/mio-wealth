@@ -1,20 +1,15 @@
 package com.greenboard.investman.model.user;
 
 import com.greenboard.investman.model.common.UserAudit;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.Set;
 
 @Getter
 @Setter
@@ -50,12 +45,4 @@ public class UserProfile extends UserAudit {
 
     @Column(name = "mobile_number", length = 30)
     private String mobile;
-
-    @OneToMany(mappedBy = "userProfile",
-            fetch = FetchType.LAZY,
-            cascade = CascadeType.ALL)
-    private Set<Address> addresses;
-
-    @Column(name = "profile_picture", length = 255)
-    private String profilePicture;
 }

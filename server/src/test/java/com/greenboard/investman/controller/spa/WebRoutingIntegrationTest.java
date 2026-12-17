@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class WebRoutingIntegrationTest extends ApiIntegrationTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/debt", "/nope", "/a/b", "/savings"})
+    @ValueSource(strings = {"/", "/debt", "/nope", "/a/b", "/savings", "/privacy", "/terms"})
     void appPathsForwardToIndexWithoutToken(String path) throws Exception {
         mockMvc.perform(get(path)).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
     }
@@ -30,13 +30,13 @@ class WebRoutingIntegrationTest extends ApiIntegrationTest {
 
     @Test
     void unknownApiPathWithTokenIs404Json() throws Exception {
-        mockMvc.perform(get("/api/v1/does-not-exist").header("Authorization", signUpAndLogin()))
+        mockMvc.perform(get("/api/v1/does-not-exist").cookie(signUpAndLogin()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/robots.txt", "/assets/missing.js", "/swagger-ui/index.html"})
+    @ValueSource(strings = {"/robots.txt", "/manifest.webmanifest", "/assets/missing.js", "/swagger-ui/index.html"})
     void filesWithExtensionAreNotForwardedAndNeedNoToken(String path) throws Exception {
         mockMvc.perform(get(path)).andExpect(status().is(not(401))).andExpect(forwardedUrl(null));
     }

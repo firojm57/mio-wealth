@@ -45,10 +45,19 @@ public class User {
     @Column(name = "reset_token_expires_at")
     private Instant resetTokenExpiresAt;
 
-    public User(String userId, String password, String tenantSchema, String email) {
+    @Column(name = "consented_at", nullable = false, updatable = false)
+    private Instant consentedAt;
+
+    @Column(name = "consent_version", length = 20, nullable = false, updatable = false)
+    private String consentVersion;
+
+    /** A new account, whose owner accepted version {@code consentVersion} of the terms and privacy notice just now. */
+    public User(String userId, String password, String tenantSchema, String email, String consentVersion) {
         this.userId = userId;
         this.password = password;
         this.tenantSchema = tenantSchema;
         this.email = email;
+        this.consentedAt = Instant.now();
+        this.consentVersion = consentVersion;
     }
 }
