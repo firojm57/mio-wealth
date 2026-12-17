@@ -99,6 +99,32 @@ class CashTransactionIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$.categoryCode").value("FOOD_DINING"));
     }
 
+    @Test
+    void searchMatchesTitleOrRemarksIgnoringCaseFiltersAndPages() throws Exception {
+        String token = signUpAndLogin();
+        String[][] entries = {{"EXPENSE", "FOOD_DINING", "Groceries", "weekly"}, {"EXPENSE", "SHOPPING", "Diwali lights", "festival"},
+                {"INCOME", "SALARY", "Salary", "Diwali bonus included"}, {"EXPENSE", "TRAVEL", "Train", "Goa"}};
+        for (int i = 0; i < entries.length; i++) {
+            mockMvc.perform(post(TRANSACTIONS).header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content("""
+                    {"transactionType":"%s","categoryCode":"%s","title":"%s","remarks":"%s","amount":100,"transactionDate":"2026-12-0%d"}
+                    """.formatted(entries[i][0], entries[i][1], entries[i][2], entries[i][3], i + 1))).andExpect(status().isCreated());
+        }
+        mockMvc.perform(get(TRANSACTIONS + "?search=DIWALI").header("Authorization", token))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.content[0].title").value("Salary"))
+                .andExpect(jsonPath("$.content[1].title").value("Diwali lights"));
+        mockMvc.perform(get(TRANSACTIONS + "?search=diwali&type=EXPENSE").header("Authorization", token))
+                .andExpect(jsonPath("$.totalElements").value(1));
+        mockMvc.perform(get(TRANSACTIONS + "?search=  goa ").header("Authorization", token))
+                .andExpect(jsonPath("$.content[0].title").value("Train"));
+        mockMvc.perform(get(TRANSACTIONS + "?page=1&size=3").header("Authorization", token))
+                .andExpect(jsonPath("$.totalElements").value(4))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].title").value("Groceries"))
+                .andExpect(jsonPath("$.last").value(true));
+    }
+
     private ResultActions save(String token, MockHttpServletRequestBuilder request, String type, String category,
                                String amount, String date, String details) throws Exception {
         return mockMvc.perform(request.header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content("""

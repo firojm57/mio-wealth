@@ -50,6 +50,22 @@ class OperationsIntegrationTest extends ApiIntegrationTest {
     }
 
     @Test
+    void apiResponsesCarryEverySecurityHeader() throws Exception {
+        String token = signUpAndLogin();
+        mockMvc.perform(get("/api/v1/investments").header("Authorization", token))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("X-XSS-Protection", "0"))
+                .andExpect(header().string("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate"))
+                .andExpect(header().string("Content-Security-Policy", "default-src 'self'; script-src 'self'; "
+                        + "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
+                        + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"))
+                .andExpect(header().string("X-Request-Id", matchesPattern("[0-9a-f-]{36}")));
+        mockMvc.perform(get("/api/v1/investments")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void hstsIsSentWhenTheProxySaysTheRequestCameOverHttps() throws Exception {
         mockMvc.perform(get("/login"))
                 .andExpect(header().doesNotExist("Strict-Transport-Security"));

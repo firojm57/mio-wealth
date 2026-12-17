@@ -2,9 +2,9 @@
 
 ## 1. Tests first, on Spring Boot 3.4
 
-- [ ] 1.1 Add `ApiContractIntegrationTest` pinning field names, date format, amounts, empty values and error shapes (400, 401, 404, 429) for every endpoint the UI uses, plus each accepted input date format; verify it passes on 3.4.3
-- [ ] 1.2 Extend `OperationsIntegrationTest` to assert every security header sent today (CSP, HSTS, frame, content type, cache control) and 401 without a token; verify it passes on 3.4.3
-- [ ] 1.3 Add an integration test for the cash flow search (title and remarks, case-insensitive, paged); verify it passes on 3.4.3
+- [x] 1.1 Add `ApiContractIntegrationTest` pinning field names, date format, amounts, empty values and error shapes (400, 401, 404, 429) for every endpoint the UI uses, plus each accepted input date format; verify it passes on 3.4.3
+- [x] 1.2 Extend `OperationsIntegrationTest` to assert every security header sent today (CSP, HSTS, frame, content type, cache control) and 401 without a token; verify it passes on 3.4.3
+- [x] 1.3 Add an integration test for the cash flow search (title and remarks, case-insensitive, paged); verify it passes on 3.4.3
 
 ## 2. Upgrade
 
