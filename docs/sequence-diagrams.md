@@ -71,7 +71,6 @@ sequenceDiagram
     participant Encrypt as BCryptPasswordEncoder
     participant JwtProvider as JwtTokenProvider
     participant ProvSvc as TenantProvisioningService
-    participant Storage as Browser sessionStorage
 
     User->>UI: Enters username & password, clicks "Sign In"
     UI->>AuthSvcUI: login({ userId, password })
@@ -92,10 +91,9 @@ sequenceDiagram
     DB-->>ProvSvc: UserProfileVO
     ProvSvc-->>Svc: UserProfileVO
     Svc-->>API: AuthResponseVO(token, userId, userProfileVO)
-    API-->>AuthSvcUI: HTTP 200 OK (AuthResponseVO JSON)
+    API-->>AuthSvcUI: HTTP 200 OK { userId, userProfile }<br/>Set-Cookie: mio_session=<JWT> (HttpOnly)
 
-    AuthSvcUI->>Storage: sessionStorage.setItem('mio_wealth_auth_token', token)
-    AuthSvcUI->>Storage: sessionStorage.setItem('mio_wealth_user_profile', profile)
+    AuthSvcUI->>AuthSvcUI: currentUser.set(profile) (in memory only)
     AuthSvcUI-->>UI: Login Observable succeeds
     UI->>User: Navigates to /overview dashboard
 ```
@@ -111,8 +109,6 @@ sequenceDiagram
     autonumber
     actor User as User Browser
     participant Component as InvestmentComponent
-    participant Interceptor as authInterceptor
-    participant Storage as sessionStorage
     participant Filter as JwtAuthenticationFilter
     participant JwtProvider as JwtTokenProvider
     participant TenantCtx as TenantContext
@@ -121,10 +117,7 @@ sequenceDiagram
     participant ConnProvider as SchemaMultiTenantConnectionProvider
     participant DB as PostgreSQL (investmanDB)
 
-    Component->>Interceptor: Dispatches GET /api/v1/investments
-    Interceptor->>Storage: getItem('mio_wealth_auth_token')
-    Storage-->>Interceptor: Bearer Token String
-    Interceptor->>Filter: HTTP GET /api/v1/investments<br/>Header: Authorization: Bearer <token>
+    Component->>Filter: HTTP GET /api/v1/investments<br/>Cookie: mio_session=<JWT> (sent by the browser)
 
     Filter->>JwtProvider: validateToken(token)
     JwtProvider-->>Filter: true (Valid)
@@ -219,25 +212,23 @@ sequenceDiagram
     autonumber
     actor User as User Browser
     participant UI as Angular Dashboard
-    participant Outbound as authInterceptor
     participant Filter as JwtAuthenticationFilter
     participant JwtProvider as JwtTokenProvider
     participant Inbound as errorInterceptor
     participant AuthSvc as AuthService
     participant Toast as ToastService
 
-    User->>UI: Clicks tab or refreshes page after 24+ hours
-    UI->>Outbound: Dispatches GET /api/v1/investments
-    Outbound->>Filter: Authorization: Bearer <expired_token>
+    User->>UI: Opens a page after 24+ hours
+    UI->>Filter: GET /api/v1/investments<br/>Cookie: mio_session=<expired JWT>
     Filter->>JwtProvider: validateToken(expiredToken)
     JwtProvider-->>Filter: Catches ExpiredJwtException, returns false
     Filter->>Filter: SecurityContext remains unauthenticated
     Filter-->>Inbound: HTTP 401 Unauthorized
 
     Inbound->>Inbound: Detects status === 401 on protected endpoint
-    Inbound->>Toast: showToast("Your session has expired. Please sign in again.", "danger")
-    Inbound->>AuthSvc: logout()
-    AuthSvc->>AuthSvc: sessionStorage.clear()
+    Inbound->>AuthSvc: logout("Your session has ended. Please sign in again.")
+    AuthSvc->>Filter: POST /api/v1/auth/logout (clears the cookie)
+    AuthSvc->>Toast: showToast(message, "danger")
     AuthSvc->>UI: router.navigate(['/login'])
     Toast-->>User: Renders red alert banner on login screen
 ```

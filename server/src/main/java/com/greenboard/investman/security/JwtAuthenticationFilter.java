@@ -6,6 +6,7 @@ import com.greenboard.investman.multitenancy.TenantContext;
 import com.greenboard.investman.repository.user.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringUtils;
@@ -19,6 +20,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.WebUtils;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -28,6 +30,10 @@ import java.util.Optional;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    /** The HttpOnly cookie that carries the signed-in session; page scripts cannot read it. */
+    public static final String SESSION_COOKIE = "mio_session";
+    private static final String AUTH_PATH = "/api/v1/auth/";
 
     private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
@@ -44,10 +50,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         try {
-            String bearerToken = request.getHeader("Authorization");
+            // Sign-in, sign-out and recovery ignore the cookie, so a stale one never blocks them.
+            Cookie cookie = StringUtils.startsWith(request.getRequestURI(), AUTH_PATH) ? null : WebUtils.getCookie(request, SESSION_COOKIE);
 
-            if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
-                String jwt = bearerToken.substring(7).trim();
+            if (cookie != null) {
+                String jwt = cookie.getValue();
 
                 // 1. Verify cryptographic validity & expiration
                 if (StringUtils.isBlank(jwt) || !tokenProvider.validateToken(jwt)) {

@@ -50,6 +50,10 @@ When the app starts, it SHALL ask the server whether the browser has a valid ses
 - **WHEN** a signed-in user reloads `/investments`
 - **THEN** the investments page shows with their name in the top menu
 
+#### Scenario: Signed-out visit
+- **WHEN** someone who is not signed in opens `/login`
+- **THEN** the login page shows and the browser console shows no failed request
+
 #### Scenario: Expired session
 - **WHEN** the session cookie has expired and the user opens `/investments`
 - **THEN** the login page shows

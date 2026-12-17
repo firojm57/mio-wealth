@@ -23,7 +23,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         if (req.url.includes('/auth/login')) {
           errorMessage = errorMessage || 'Wrong user ID or password.';
           toastService.showToast(errorMessage, 'danger');
-        } else {
+        } else if (authService.isAuthenticated()) {
+          // Signed out already (e.g. the start-up session check): nothing ended, so say nothing.
           errorMessage = errorMessage || 'Your session has ended. Please sign in again.';
           authService.logout(errorMessage, 'danger');
         }

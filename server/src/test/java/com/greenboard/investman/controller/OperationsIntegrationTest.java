@@ -1,5 +1,7 @@
 package com.greenboard.investman.controller;
 
+import jakarta.servlet.http.Cookie;
+import com.greenboard.investman.security.JwtAuthenticationFilter;
 import com.greenboard.investman.support.ApiIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,7 +39,7 @@ class OperationsIntegrationTest extends ApiIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("X-Request-Id", matchesPattern("[0-9a-f-]{36}")))
                 .andExpect(jsonPath("$.requestId").value(matchesPattern("[0-9a-f-]{36}")));
-        mockMvc.perform(get("/api/v1/categories").header("Authorization", "Bearer bad.token.here").header("X-Request-Id", "abc12345"))
+        mockMvc.perform(get("/api/v1/categories").cookie(new Cookie(JwtAuthenticationFilter.SESSION_COOKIE, "bad.token.here")).header("X-Request-Id", "abc12345"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.requestId").value("abc12345"));
     }
@@ -51,8 +53,8 @@ class OperationsIntegrationTest extends ApiIntegrationTest {
 
     @Test
     void apiResponsesCarryEverySecurityHeader() throws Exception {
-        String token = signUpAndLogin();
-        mockMvc.perform(get("/api/v1/investments").header("Authorization", token))
+        Cookie token = signUpAndLogin();
+        mockMvc.perform(get("/api/v1/investments").cookie(token))
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("X-Frame-Options", "DENY"))

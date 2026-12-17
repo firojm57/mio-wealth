@@ -1,5 +1,6 @@
 package com.greenboard.investman.controller.investment;
 
+import jakarta.servlet.http.Cookie;
 import com.greenboard.investman.support.ApiIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -16,37 +17,37 @@ class DecimalAmountsIntegrationTest extends ApiIntegrationTest {
 
     @Test
     void paiseAddUpExactly() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         investment(token, "0.10", "1");
         investment(token, "0.20", "1");
 
-        mockMvc.perform(get("/api/v1/investments/summary").header("Authorization", token))
+        mockMvc.perform(get("/api/v1/investments/summary").cookie(token))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("\"totalInvested\":0.30")));
     }
 
     @Test
     void fractionalQuantityRoundTrips() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         investment(token, "1234.50", "12.345");
 
-        mockMvc.perform(get("/api/v1/investments").header("Authorization", token))
+        mockMvc.perform(get("/api/v1/investments").cookie(token))
                 .andExpect(jsonPath("$[0].quantity").value(12.345))
                 .andExpect(jsonPath("$[0].unitPrice").value(100.0));
     }
 
     @Test
     void largeTotalsDoNotOverflow() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         investment(token, "9999999999999.99", "1");
         investment(token, "9999999999999.99", "1");
 
-        mockMvc.perform(get("/api/v1/balance/summary").header("Authorization", token))
+        mockMvc.perform(get("/api/v1/balance/summary").cookie(token))
                 .andExpect(content().string(containsString("\"totalAssets\":19999999999999.98")));
     }
 
-    private void investment(String token, String price, String quantity) throws Exception {
-        mockMvc.perform(post("/api/v1/investments").header("Authorization", token)
+    private void investment(Cookie token, String price, String quantity) throws Exception {
+        mockMvc.perform(post("/api/v1/investments").cookie(token)
                         .contentType(MediaType.APPLICATION_JSON).content("""
                         {"assetName":"a","categoryCode":"MUTUAL_FUNDS","buyingPrice":%s,"quantity":%s}
                         """.formatted(price, quantity)))

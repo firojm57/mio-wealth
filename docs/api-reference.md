@@ -6,6 +6,16 @@ This document provides the authoritative API specification for all REST endpoint
 
 ## 1. Authentication Endpoints
 
+Signing in sets the HttpOnly `mio_session` cookie; every other `/api` call needs it, and every `POST`, `PUT`, `PATCH` or `DELETE` also needs `X-XSRF-TOKEN` equal to the `XSRF-TOKEN` cookie (403 otherwise). Browsers do both by themselves. With curl, keep a cookie jar:
+
+```bash
+curl -s -c jar -b jar localhost:8080/api/v1/users/profile -o /dev/null   # 204 signed out; sets the XSRF-TOKEN cookie
+X=$(awk '$6=="XSRF-TOKEN"{print $7}' jar)
+curl -s -c jar -b jar -H "X-XSRF-TOKEN: $X" -H 'Content-Type: application/json' \
+     -d '{"userId":"alex_smith","password":"SecurePassword123!"}' localhost:8080/api/v1/auth/login
+curl -s -b jar localhost:8080/api/v1/investments
+```
+
 ### 1.1 User Self-Registration
 Creates the user's own tenant schema (Flyway), seeds the profile, then saves the login. If any step fails the schema is dropped, so no half-made account remains.
 
@@ -52,8 +62,8 @@ Creates the user's own tenant schema (Flyway), seeds the profile, then saves the
 
 ---
 
-### 1.2 User Sign In / Token Generation
-Validates user credentials against `public.user_login` and returns a signed 24-hour JWT Bearer token containing the user identity and assigned `tenant` schema claim.
+### 1.2 User Sign In
+Validates user credentials against `public.user_login` and sets a signed 24-hour JWT, holding the user identity and `tenant` schema claim, in the `mio_session` cookie (`HttpOnly; Secure; SameSite=Strict; Path=/api`). The token is never in the body.
 
 * **Method**: `POST`
 * **Path**: `/api/v1/auth/login`
@@ -70,11 +80,9 @@ Validates user credentials against `public.user_login` and returns a signed 24-h
 ```
 
 #### Responses:
-* **HTTP 200 OK**:
+* **HTTP 200 OK**, with `Set-Cookie: mio_session=<JWT>; Path=/api; Max-Age=86400; HttpOnly; Secure; SameSite=Strict`:
   ```json
   {
-    "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGV4X3NtaXRoIiwidGVuYW50IjoidGVuYW50X2ExYjJjM2Q0Li4uIn0...",
-    "tokenType": "Bearer",
     "userId": "alex_smith",
     "userProfile": {
       "firstName": "Alex",
@@ -97,19 +105,23 @@ Validates user credentials against `public.user_login` and returns a signed 24-h
 ### 1.4 Reset the Password
 * **Endpoint**: `POST /api/v1/auth/reset-password` (public)
 * **Body**: `{"token": "<from the link>", "password": "N3w!Password"}`; the password follows the sign-up rules (8 to 72 characters, not the user ID).
-* **HTTP 204 No Content**: password changed; every token issued before now answers 401 `"Your password was changed. Please sign in again."`.
+* **HTTP 204 No Content**: password changed; every session started before now answers 401 `"Your password was changed. Please sign in again."`.
 * **HTTP 400**: `"This link is invalid or has expired."` for a wrong, used or expired token, or a field message for a bad password.
+
+### 1.5 Sign Out
+* **Endpoint**: `POST /api/v1/auth/logout` (public)
+* **HTTP 204 No Content**, with `Set-Cookie: mio_session=; Path=/api; Max-Age=0`, with or without a valid session.
 
 ---
 
 ## 2. Category Catalog Endpoints
 
 ### 2.1 Get Categories by Domain
-Retrieves canonical master categories from `public.financial_category`, optionally filtered by domain (`INVESTMENT`, `SAVING`, `EXPENSE`, `LIABILITY`).
+Retrieves the user's categories from their own `category` table (built-in ones seeded at sign-up), optionally filtered by domain (`INVESTMENT`, `SAVING`, `EXPENSE`, `LIABILITY`).
 
 * **Method**: `GET`
 * **Path**: `/api/v1/categories?domain={INVESTMENT|SAVING|EXPENSE|LIABILITY}`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
+* **Authentication**: Session cookie (`Authenticated`)
 * **Produces**: `application/json`
 
 #### Responses:
@@ -140,7 +152,7 @@ Returns top-level balance sheet metrics from the tenant's schema without loading
 
 * **Method**: `GET`
 * **Path**: `/api/v1/balance/summary`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
+* **Authentication**: Session cookie (`Authenticated`)
 * **Produces**: `application/json`
 
 #### Responses:
@@ -165,7 +177,7 @@ Retrieves all asset holdings aggregated from the tenant's investments and liquid
 
 * **Method**: `GET`
 * **Path**: `/api/v1/balance/assets`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
+* **Authentication**: Session cookie (`Authenticated`)
 * **Produces**: `application/json`
 
 #### Responses:
@@ -188,7 +200,7 @@ Retrieves all asset holdings aggregated from the tenant's investments and liquid
 ---
 
 ### 3.3 List Debts
-`GET /api/v1/balance/liabilities`, newest first. Needs `Bearer <JWT_TOKEN>`.
+`GET /api/v1/balance/liabilities`, newest first. Needs the session cookie.
 
 * **HTTP 200 OK**: a list of [`LiabilityItemVO`](../server/src/main/java/com/greenboard/investman/vo/balance/LiabilityItemVO.java):
   ```json
@@ -236,7 +248,7 @@ Deprecated: returns every asset and liability only to draw totals. Use `GET /bal
 
 * **Method**: `GET`
 * **Path**: `/api/v1/balance`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
+* **Authentication**: Session cookie (`Authenticated`)
 * **Produces**: `application/json`
 
 ---
@@ -246,7 +258,7 @@ Totals for a month (`year` and `month`), a year (`year` only) or all time (no pa
 
 * **Method**: `GET`
 * **Path**: `/api/v1/cash-flow/summary?year=2026&month=12`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
+* **Authentication**: Session cookie (`Authenticated`)
 * **Produces**: `application/json`
 
 #### Responses:
@@ -269,7 +281,7 @@ Totals for a month (`year` and `month`), a year (`year` only) or all time (no pa
 
 ## 4. Investment Endpoints
 
-All `/api/v1/investments` endpoints need `Bearer <JWT_TOKEN>` and return [`HoldingVO`](../server/src/main/java/com/greenboard/investman/vo/investment/HoldingVO.java) (a list for 4.1). Amounts are plain JSON numbers in rupees.
+All `/api/v1/investments` endpoints need the session cookie and return [`HoldingVO`](../server/src/main/java/com/greenboard/investman/vo/investment/HoldingVO.java) (a list for 4.1). Amounts are plain JSON numbers in rupees.
 
 ### 4.1 List Holdings
 `GET /api/v1/investments`, newest first.
@@ -353,7 +365,7 @@ All `/api/v1/investments` endpoints need `Bearer <JWT_TOKEN>` and return [`Holdi
 
 ## 5. Savings Endpoints
 
-All `/api/v1/savings` endpoints need `Bearer <JWT_TOKEN>` and return [`SavingVO`](../server/src/main/java/com/greenboard/investman/vo/saving/SavingVO.java) (a list for 5.1). Dates are `yyyy-MM-dd`; amounts are plain JSON numbers in rupees. Savings count toward total assets in 3.1 and 3.2.
+All `/api/v1/savings` endpoints need the session cookie and return [`SavingVO`](../server/src/main/java/com/greenboard/investman/vo/saving/SavingVO.java) (a list for 5.1). Dates are `yyyy-MM-dd`; amounts are plain JSON numbers in rupees. Savings count toward total assets in 3.1 and 3.2.
 
 ### 5.1 List Savings
 `GET /api/v1/savings`, newest `savingDate` first.
@@ -408,7 +420,7 @@ Retrieves the profile information for the active tenant from `tenant_<uuid>.user
 
 * **Method**: `GET`
 * **Path**: `/api/v1/users/profile`
-* **Authentication**: `Bearer <JWT_TOKEN>` (`Authenticated`)
+* **Authentication**: Session cookie; open to all, so the app can ask on start who is signed in
 * **Produces**: `application/json`
 
 #### Responses:
@@ -423,6 +435,7 @@ Retrieves the profile information for the active tenant from `tenant_<uuid>.user
     "addressVOS": []
   }
   ```
+* **HTTP 204 No Content**: nobody is signed in.
 
 ---
 

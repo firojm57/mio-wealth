@@ -56,7 +56,6 @@ graph TB
     subgraph DataTier["Database Container: mio-wealth-postgres (:5432)"]
         subgraph SharedMaster["Master Schema: public"]
             UserLoginTbl[("public.user_login<br/>(Auth & Tenant Mapping)")]
-            CatTbl[("public.financial_category<br/>(Global Canonical Catalog)")]
         end
 
         subgraph TenantA["Tenant Schema: tenant_uuid_a"]
@@ -110,10 +109,9 @@ The Spring Boot line is upgraded before its open-source support ends, so the fra
 1. **Shared Master Schema (`public`)**:
    - Contains global system entities that span across all tenants:
      - `public.user_login`: Master identity table containing credentials (BCrypt password hash), user status, role, and the assigned `tenant_schema` identifier.
-     - `public.financial_category`: Canonical master catalog of investment, saving, liability, and expense categories accessible across all tenants.
 2. **Isolated Per-Tenant Schemas (`tenant_<uuid>`)**:
    - Each registered user owns a private PostgreSQL schema named using a cryptographically random UUID v4 string (sanitized with alphanumeric underscores, e.g., `tenant_a1b2c3d4e5f64a1b8c2d3e4f5a6b7c8d`).
-   - Tenant tables include: `user_profile`, `user_address`, `investment`, `saving`, `liability`, `expense`.
+   - Tenant tables include: `user_profile`, `user_address`, `category`, `investment`, `saving`, `liability`, `cash_transaction`, `transfer_detail`, `tax_profile`.
    - **Zero User ID Foreign Keys**: Because all records reside in a strictly dedicated schema, tables do not store `user_id` foreign keys. This eliminates cross-tenant data leakage vulnerabilities at the database engine level.
 3. **Dynamic Connection Routing via PostgreSQL `search_path`**:
    - The application maintains a single, high-performance HikariCP connection pool.
@@ -122,7 +120,6 @@ The Spring Boot line is upgraded before its open-source support ends, so the fra
      SET search_path TO "tenant_1234567890", public;
      ```
    - On connection release, `search_path` is safely reverted to `public;`.
-   - Resolving against `"tenant_...", public` allows queries in tenant tables to seamlessly reference `public.financial_category` without cross-schema qualification overhead.
 4. **Automated Tenant Lifecycle & Provisioning**:
    - **User Registration**: [`TenantProvisioningService`](../server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) executes `CREATE SCHEMA IF NOT EXISTS "<schema>"` and programmatically runs Flyway migrations from `classpath:db/migration/tenants` on the new schema.
    - **Start-up order**: Spring runs the shared migrations while it creates its beans. Then `TenantMigrationStartupRunner` (a `SmartInitializingSingleton`) migrates every registered tenant schema, before the web server opens its port, so no request ever reaches a half-migrated schema. If any schema fails, it tries the rest, then stops start-up with one error naming every failed schema (`Tenant migration failed for N schema(s): ...`); the process exits non-zero and the failed schema stays at its previous version. One broken schema stops the whole app on purpose: serving wrong numbers is worse than a short outage.

@@ -30,7 +30,7 @@ class WebRoutingIntegrationTest extends ApiIntegrationTest {
 
     @Test
     void unknownApiPathWithTokenIs404Json() throws Exception {
-        mockMvc.perform(get("/api/v1/does-not-exist").header("Authorization", signUpAndLogin()))
+        mockMvc.perform(get("/api/v1/does-not-exist").cookie(signUpAndLogin()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }

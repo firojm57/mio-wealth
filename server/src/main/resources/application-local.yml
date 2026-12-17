@@ -7,6 +7,9 @@ spring:
 
 app:
   base-url: http://localhost:4200
+  # Local development runs on plain HTTP, where browsers refuse Secure cookies (except on localhost).
+  session-cookie:
+    secure: false
   mail:
     log-reset-links: true
   jwt:
@@ -17,5 +20,7 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+    csrf:
+      enabled: true # "Try it out" sends the XSRF-TOKEN cookie back as X-XSRF-TOKEN
 
 LOG_LEVEL: DEBUG

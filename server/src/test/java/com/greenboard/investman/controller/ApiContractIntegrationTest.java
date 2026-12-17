@@ -1,5 +1,6 @@
 package com.greenboard.investman.controller;
 
+import jakarta.servlet.http.Cookie;
 import com.greenboard.investman.support.ApiIntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,7 @@ class ApiContractIntegrationTest extends ApiIntegrationTest {
 
     @Test
     void investmentAndPortfolioResponses() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         String body = send(token, "/api/v1/investments", """
                 {"assetName":"  Infosys ","categoryCode":"STOCKS","buyingPrice":15000.5,"quantity":10,"unitPrice":1500.05,
                  "investmentDate":"2026-01-15","unknownField":"ignored"}""")
@@ -73,7 +74,7 @@ class ApiContractIntegrationTest extends ApiIntegrationTest {
 
     @Test
     void savingDebtAndCashFlowResponses() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         String saving = send(token, "/api/v1/savings", """
                 {"name":"PPF","categoryCode":"PPF","amount":50000,"interestRate":7.1,"savingDate":"2025-04-01"}""")
                 .andExpect(status().isCreated())
@@ -130,7 +131,7 @@ class ApiContractIntegrationTest extends ApiIntegrationTest {
     @CsvSource({"2026-01-15, 2026-01-15T00:00:00", "2026-01-15T14:30:00, 2026-01-15T14:30:00",
             "2026-01-15T14:30:00.5, 2026-01-15T14:30:00.5", "2026-01-15T14:30:00+05:30, 2026-01-15T14:30:00"})
     void everyAcceptedInputDateFormatIsStoredTheSame(String sent, String stored) throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         send(token, "/api/v1/investments", """
                 {"assetName":"Gold","categoryCode":"GOLD","buyingPrice":1000,"investmentDate":"%s"}""".formatted(sent))
                 .andExpect(status().isCreated())
@@ -139,7 +140,7 @@ class ApiContractIntegrationTest extends ApiIntegrationTest {
 
     @Test
     void errorResponsesKeepTheirShape() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         String invalid = send(token, "/api/v1/investments", "{}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
@@ -170,7 +171,7 @@ class ApiContractIntegrationTest extends ApiIntegrationTest {
         String login = "{\"userId\":\"%s\",\"password\":\"%s\"}";
         String ok = mockMvc.perform(auth("/api/v1/auth/login", login.formatted(id, PASSWORD)))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(keys(ok, "$")).containsExactlyInAnyOrder("token", "tokenType", "userId", "userProfile");
+        assertThat(keys(ok, "$")).containsExactlyInAnyOrder("userId", "userProfile"); // the token travels only in the session cookie
 
         String wrong = login.formatted(id, "wrong-password");
         for (int i = 0; i < 5; i++) {
@@ -182,13 +183,13 @@ class ApiContractIntegrationTest extends ApiIntegrationTest {
                 "requestId");
     }
 
-    private ResultActions send(String token, String path, String json) throws Exception {
-        return mockMvc.perform(post(path).header("Authorization", token)
+    private ResultActions send(Cookie token, String path, String json) throws Exception {
+        return mockMvc.perform(post(path).cookie(token)
                 .contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
-    private ResultActions getWith(String token, String path) throws Exception {
-        return mockMvc.perform(get(path).header("Authorization", token));
+    private ResultActions getWith(Cookie token, String path) throws Exception {
+        return mockMvc.perform(get(path).cookie(token));
     }
 
     private static java.util.Set<String> keys(String json, String path) {

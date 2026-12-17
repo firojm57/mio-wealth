@@ -1,6 +1,8 @@
 package com.greenboard.investman.controller.auth;
 
+import com.greenboard.investman.security.JwtAuthenticationFilter;
 import com.greenboard.investman.support.ApiIntegrationTest;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.mail.SimpleMailMessage;
@@ -31,7 +33,7 @@ class AccountRecoveryIntegrationTest extends ApiIntegrationTest {
         mockMvc.perform(auth("/api/v1/auth/register", """
                 {"userId":"%s","password":"%s","firstName":"Test","lastName":"User","email":"%s@Example.com"}
                 """.formatted(id, PASSWORD, id))).andExpect(status().isCreated());
-        String oldSession = "Bearer " + objectMapper.readTree(login(id, PASSWORD)).get("token").asString();
+        Cookie oldSession = login(id, PASSWORD, null);
         Thread.sleep(1100); // tokens carry whole seconds; the reset must land in a later second
 
         mockMvc.perform(auth("/api/v1/auth/forgot-password", "{\"email\":\"%s@EXAMPLE.com\"}".formatted(id)))
@@ -51,13 +53,13 @@ class AccountRecoveryIntegrationTest extends ApiIntegrationTest {
         mockMvc.perform(auth("/api/v1/auth/reset-password", "{\"token\":\"%s\",\"password\":\"An0ther!Pass\"}".formatted(token)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("This link is invalid or has expired."));
-        mockMvc.perform(get("/api/v1/categories").header("Authorization", oldSession))
+        mockMvc.perform(get("/api/v1/categories").cookie(oldSession))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Your password was changed. Please sign in again."));
         mockMvc.perform(auth("/api/v1/auth/login", "{\"userId\":\"%s\",\"password\":\"%s\"}".formatted(id, PASSWORD)))
                 .andExpect(status().isUnauthorized());
-        String newSession = "Bearer " + objectMapper.readTree(login(id, "N3w!Password")).get("token").asString();
-        mockMvc.perform(get("/api/v1/categories").header("Authorization", newSession)).andExpect(status().isOk());
+        Cookie newSession = login(id, "N3w!Password", oldSession); // the stale cookie does not block signing in again
+        mockMvc.perform(get("/api/v1/categories").cookie(newSession)).andExpect(status().isOk());
     }
 
     @Test
@@ -78,8 +80,9 @@ class AccountRecoveryIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("That e-mail is already used by another account."));
     }
 
-    private String login(String id, String password) throws Exception {
-        return mockMvc.perform(auth("/api/v1/auth/login", "{\"userId\":\"%s\",\"password\":\"%s\"}".formatted(id, password)))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    private Cookie login(String id, String password, Cookie previous) throws Exception {
+        var request = auth("/api/v1/auth/login", "{\"userId\":\"%s\",\"password\":\"%s\"}".formatted(id, password));
+        if (previous != null) request.cookie(previous);
+        return mockMvc.perform(request).andExpect(status().isOk()).andReturn().getResponse().getCookie(JwtAuthenticationFilter.SESSION_COOKIE);
     }
 }

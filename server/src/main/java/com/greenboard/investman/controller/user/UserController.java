@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,12 +32,12 @@ public class UserController {
     @Operation(summary = "Get Current User Profile", description = "Retrieves personal profile details for the authenticated user from their isolated tenant schema.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "User profile retrieved successfully"),
-            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "204", description = "Nobody is signed in (the app asks this on start)"),
             @ApiResponse(responseCode = "404", description = "Profile not found")
     })
     public ResponseEntity<UserProfileVO> getCurrentUserProfile(Principal principal) {
         if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            return ResponseEntity.noContent().build();
         }
         log.info("Fetching profile for user '{}'", principal.getName());
         UserProfileVO profile = userProfileService.getUserProfileByUserId(principal.getName());

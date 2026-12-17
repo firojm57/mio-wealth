@@ -44,8 +44,7 @@ describe('App', () => {
   });
 
   it('should render app layout when authenticated', async () => {
-    // Authenticate session
-    (authService as any)['tokenSignal'].set('mock-test-token');
+    authService.currentUser.set({ firstName: 'Asha', lastName: 'Rao', email: 'asha@example.com' });
     const fixture = TestBed.createComponent(App);
 
     fixture.detectChanges();

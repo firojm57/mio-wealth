@@ -30,11 +30,8 @@ export interface LoginRequest {
 }
 
 export interface AuthResponse {
-  token: string;
-  tokenType?: string;
   userId: string;
-  userProfile?: UserProfile;
-  expiresIn?: number;
+  userProfile: UserProfile;
 }
 
 export interface UserRegisterRequest {

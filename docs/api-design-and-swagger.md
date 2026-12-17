@@ -17,7 +17,7 @@ graph TD
     Router -->|Path: /investments, /overview, /login| SPA["SpaController forward:/index.html<br/>Content-Type: text/html<br/>(Client UI Bootstrapper)"]
 
     SPA --> Angular["Angular Router boots in browser<br/>Renders InvestmentComponent View"]
-    Angular -->|Async fetch with Bearer token| API
+    Angular -->|Async fetch with the session cookie| API
 ```
 
 ### The 4 Core Architectural Reasons:
@@ -52,7 +52,7 @@ Having all data endpoints prefixed with `/api` makes routing rules trivial and l
 
 ### 4. Independent Security & Caching Policies
 * UI static assets (`.js`, `.css`, `index.html`) have aggressive HTTP caching (`Cache-Control: public, max-age=31536000`).
-* Financial API endpoints (`/api/v1/**`) enforce strict zero-cache security policies (`Cache-Control: no-store, no-cache`) and require JWT Bearer authorization.
+* Financial API endpoints (`/api/v1/**`) enforce strict zero-cache security policies (`Cache-Control: no-store, no-cache`) and require the HttpOnly session cookie (changes also need `X-XSRF-TOKEN`).
 
 ---
 
@@ -62,17 +62,17 @@ Having all data endpoints prefixed with `/api` makes routing rules trivial and l
 | :--- | :--- | :--- | :--- | :--- |
 | **User Sign In** | `/login` | `POST /api/v1/auth/login` | `application/json` | Public |
 | **User Sign Up** | `/signup` | `POST /api/v1/auth/register` | `application/json` | Public |
-| **Category Catalog** | Background / Dropdowns | `GET /api/v1/categories?domain=...` | `application/json` | `Bearer <JWT>` |
-| **Portfolio Overview** | `/overview` | `GET /api/v1/balance/summary`, `/cash-flow/summary`, `/cash-flow/trends` | `application/json` | `Bearer <JWT>` |
-| **Holdings List** | `/investments` | `GET /api/v1/investments` | `application/json` | `Bearer <JWT>` |
-| **Get Holding by ID** | `/investments` | `GET /api/v1/investments/{id}` | `application/json` | `Bearer <JWT>` |
-| **Add Holding** | `/investments` (modal) | `POST /api/v1/investments` | `application/json` | `Bearer <JWT>` |
-| **Edit Holding** | `/investments` (modal) | `PUT /api/v1/investments/{id}` | `application/json` | `Bearer <JWT>` |
-| **Delete Holding** | `/investments` (modal) | `DELETE /api/v1/investments/{id}` | `application/json` | `Bearer <JWT>` |
-| **Assets Breakdown** | `/balance` | `GET /api/v1/balance/assets` | `application/json` | `Bearer <JWT>` |
-| **Liabilities Breakdown** | `/balance` | `GET /api/v1/balance/liabilities` | `application/json` | `Bearer <JWT>` |
-| **Add Liability** | `/balance` (modal) | `POST /api/v1/balance/liabilities` | `application/json` | `Bearer <JWT>` |
-| **Delete Liability** | `/balance` | `DELETE /api/v1/balance/liabilities/{id}` | `application/json` | `Bearer <JWT>` |
+| **Category Catalog** | Background / Dropdowns | `GET /api/v1/categories?domain=...` | `application/json` | Session cookie |
+| **Portfolio Overview** | `/overview` | `GET /api/v1/balance/summary`, `/cash-flow/summary`, `/cash-flow/trends` | `application/json` | Session cookie |
+| **Holdings List** | `/investments` | `GET /api/v1/investments` | `application/json` | Session cookie |
+| **Get Holding by ID** | `/investments` | `GET /api/v1/investments/{id}` | `application/json` | Session cookie |
+| **Add Holding** | `/investments` (modal) | `POST /api/v1/investments` | `application/json` | Session cookie |
+| **Edit Holding** | `/investments` (modal) | `PUT /api/v1/investments/{id}` | `application/json` | Session cookie |
+| **Delete Holding** | `/investments` (modal) | `DELETE /api/v1/investments/{id}` | `application/json` | Session cookie |
+| **Assets Breakdown** | `/balance` | `GET /api/v1/balance/assets` | `application/json` | Session cookie |
+| **Liabilities Breakdown** | `/balance` | `GET /api/v1/balance/liabilities` | `application/json` | Session cookie |
+| **Add Liability** | `/balance` (modal) | `POST /api/v1/balance/liabilities` | `application/json` | Session cookie |
+| **Delete Liability** | `/balance` | `DELETE /api/v1/balance/liabilities/{id}` | `application/json` | Session cookie |
 
 ---
 
@@ -86,7 +86,7 @@ All endpoints adhere to clean RESTful resource design:
 | **Resource Nouns (Not Verbs)** | `/investments`, `/balance`, `/users` | Follows REST standards of modeling entities as resources rather than RPC action verbs. |
 | **Pluralized Collections** | `/investments`, `/users` | Represents entity collections and sub-resources cleanly. |
 | **HTTP Verb Semantics** | `GET` (read), `POST` (create), `PUT` (update), `DELETE` (remove) | Predictable, standard semantics across all operations. |
-| **Stateless Authorization** | `Authorization: Bearer <token>` | Follows RFC 6750 for Bearer Token authorization with embedded tenant context. |
+| **Stateless Authorization** | `Cookie: mio_session=<JWT>` | A signed JWT with the tenant claim, in an HttpOnly, Secure, SameSite=Strict cookie page scripts cannot read. |
 
 ---
 
@@ -137,7 +137,7 @@ public class OpenApiConfiguration {
 
     @Bean
     public OpenAPI customOpenAPI() {
-        final String securitySchemeName = "BearerAuth";
+        final String securitySchemeName = "SessionCookie";
         return new OpenAPI()
                 .info(new Info()
                         .title("Mio Wealth REST API")
@@ -149,10 +149,10 @@ public class OpenApiConfiguration {
                 .components(new Components()
                         .addSecuritySchemes(securitySchemeName,
                                 new SecurityScheme()
-                                        .name(securitySchemeName)
-                                        .type(SecurityScheme.Type.HTTP)
-                                        .scheme("bearer")
-                                        .bearerFormat("JWT")));
+                                        .description("Set by POST /api/v1/auth/login; the browser sends it on its own.")
+                                        .type(SecurityScheme.Type.APIKEY)
+                                        .in(SecurityScheme.In.COOKIE)
+                                        .name(JwtAuthenticationFilter.SESSION_COOKIE)));
     }
 }
 ```

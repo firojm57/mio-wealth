@@ -54,7 +54,7 @@ graph TD
 
     subgraph DataAccess["5. Persistence Layer (repository)"]
         UR["UserRepository (public.user_login)"]
-        CR["FinancialCategoryRepository (public.financial_category)"]
+        CR["FinancialCategoryRepository (tenant.category)"]
         UPR["UserProfileRepository (tenant.user_profile)"]
         IR["InvestmentRepository (tenant.investment)"]
         SR["SavingRepository (tenant.saving)"]
@@ -186,10 +186,10 @@ public class InvestmentServiceImpl implements InvestmentService {
 
 | Controller | Base Path | Key Responsibilities |
 | :--- | :--- | :--- |
-| [`AuthController`](../server/src/main/java/com/greenboard/investman/controller/auth/AuthController.java) | `/api/v1/auth` | User registration (`/register`), credential authentication, tenant lookup, & JWT issuance (`/login`). |
+| [`AuthController`](../server/src/main/java/com/greenboard/investman/controller/auth/AuthController.java) | `/api/v1/auth` | Registration (`/register`), sign-in (`/login`, sets the HttpOnly `mio_session` cookie), sign-out (`/logout`, clears it) and password reset. |
 | [`BalanceController`](../server/src/main/java/com/greenboard/investman/controller/balance/BalanceController.java) | `/api/v1/balance` | Balance resources: `GET /summary` (totals, net worth, equity ratio, assets by category), `GET /assets`, and `GET/POST/PUT/DELETE /liabilities`. |
 | [`InvestmentController`](../server/src/main/java/com/greenboard/investman/controller/investment/InvestmentController.java) | `/api/v1/investments` | Full CRUD operations (`GET`, `POST`, `PUT`, `DELETE`) for tenant investment assets. |
-| [`CategoryController`](../server/src/main/java/com/greenboard/investman/controller/category/CategoryController.java) | `/api/v1/categories` | Retrieves global canonical category catalogs partitioned by domain. |
+| [`CategoryController`](../server/src/main/java/com/greenboard/investman/controller/category/CategoryController.java) | `/api/v1/categories` | Retrieves the user's categories (built-in and their own) by domain. |
 | [`UserController`](../server/src/main/java/com/greenboard/investman/controller/user/UserController.java) | `/api/v1/users` | Retrieves the authenticated user's profile from their isolated tenant schema. |
 | [`SpaController`](../server/src/main/java/com/greenboard/investman/controller/spa/SpaController.java) | Direct routes | Intercepts SPA route entries (`/overview`, `/investments`, `/login`, etc.) and forwards to `/index.html`. |
 
@@ -209,13 +209,18 @@ public class InvestmentServiceImpl implements InvestmentService {
 | Repository | Entity | Key Query Methods |
 | :--- | :--- | :--- |
 | [`UserRepository`](../server/src/main/java/com/greenboard/investman/repository/user/UserRepository.java) | `User` (Shared) | `findByUsername(String username)`, `existsByUsername(String username)` |
-| [`FinancialCategoryRepository`](../server/src/main/java/com/greenboard/investman/repository/category/FinancialCategoryRepository.java) | `FinancialCategory` (Shared) | `findByDomain(FinancialDomain domain)` |
+| [`FinancialCategoryRepository`](../server/src/main/java/com/greenboard/investman/repository/category/FinancialCategoryRepository.java) | `FinancialCategory` (Tenant) | `findByDomain(FinancialDomain domain)` |
 | [`UserProfileRepository`](../server/src/main/java/com/greenboard/investman/repository/user/UserProfileRepository.java) | `UserProfile` (Tenant) | `findTopByOrderByIdAsc()` |
 | [`InvestmentRepository`](../server/src/main/java/com/greenboard/investman/repository/investment/InvestmentRepository.java) | `Investment` (Tenant) | `findAll()`, `findById(String id)`, `save(Investment inv)`, `deleteById(String id)` |
 | [`SavingRepository`](../server/src/main/java/com/greenboard/investman/repository/saving/SavingRepository.java) | `Saving` (Tenant) | `findAll()`, `findById(String id)` |
 | [`LiabilityRepository`](../server/src/main/java/com/greenboard/investman/repository/liability/LiabilityRepository.java) | `Liability` (Tenant) | `findAll()`, `save(Liability l)`, `deleteById(String id)` |
 
-### 4.4 UI Routes & Static Files
+### 4.4 Sign-in Session
+
+- **Server**: the JWT travels only in the `mio_session` cookie (`HttpOnly`, `Secure` outside the `local` profile, `SameSite=Strict`, `Path=/api`). [`JwtAuthenticationFilter`](../server/src/main/java/com/greenboard/investman/security/JwtAuthenticationFilter.java) reads only that cookie, and not on `/api/v1/auth/**`. CSRF is on (`csrf.spa()`): changes need `X-XSRF-TOKEN` equal to the `XSRF-TOKEN` cookie, which every response sets.
+- **UI**: [`AuthService`](../imui/src/app/services/auth.service.ts) keeps `currentUser` in memory; `restoreSession()` (an app initializer) asks `GET /api/v1/users/profile` who is signed in (204 when nobody is), and `logout()` calls `POST /api/v1/auth/logout`. Angular's `HttpClient` sends the XSRF header by itself. Calling the API with curl needs a cookie jar; see the [API reference](api-reference.md#1-authentication-endpoints).
+
+### 4.5 UI Routes & Static Files
 
 - **Lazy pages**: every route in [`app.routes.ts`](../imui/src/app/app.routes.ts) uses `loadComponent`, so the first download holds the app shell and the page being opened; other pages download when first opened.
 - **Stale page files**: `reloadOnStalePage` in [`app.config.ts`](../imui/src/app/app.config.ts) handles a tab left open across a release. When opening a page fails because its file is gone, it loads that URL afresh once (a `sessionStorage` flag, cleared after the next successful navigation, stops a reload loop); other navigation errors are left alone.

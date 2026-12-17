@@ -6,8 +6,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
-import { authInterceptor } from './interceptors/auth.interceptor';
 import { errorInterceptor } from './interceptors/error.interceptor';
+import { AuthService } from './services/auth.service';
 
 registerLocaleData(localeEnIn);
 
@@ -30,7 +30,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       inject(Router).events.subscribe(e => e instanceof NavigationEnd && sessionStorage.removeItem(RELOADED_FOR));
     }),
-    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    provideAppInitializer(() => inject(AuthService).restoreSession()),
+    provideHttpClient(withInterceptors([errorInterceptor])),
     provideTranslateService({ fallbackLang: 'en', lang: 'en' }),
     provideTranslateHttpLoader({
       prefix: './assets/i18n/',

@@ -1,5 +1,6 @@
 package com.greenboard.investman.controller.cashflow;
 
+import jakarta.servlet.http.Cookie;
 import com.greenboard.investman.support.ApiIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -21,7 +22,7 @@ class CashTransactionIntegrationTest extends ApiIntegrationTest {
 
     @Test
     void editingAnEntryChangesTheSummaryAndDeletingRemovesIt() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         save(token, post(TRANSACTIONS), "INCOME", "SALARY", "80000", "2026-12-01", "").andExpect(status().isCreated());
         String id = idOf(save(token, post(TRANSACTIONS), "EXPENSE", "FOOD_DINING", "4000", "2026-12-05", "")
                 .andExpect(status().isCreated()));
@@ -31,27 +32,27 @@ class CashTransactionIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$.tags").doesNotExist())
                 .andExpect(jsonPath("$.amount").value(20000))
                 .andExpect(jsonPath("$.transactionDate").value("2026-12-06"));
-        mockMvc.perform(get(TRANSACTIONS + "/" + id).header("Authorization", token))
+        mockMvc.perform(get(TRANSACTIONS + "/" + id).cookie(token))
                 .andExpect(jsonPath("$.categoryCode").value("SHOPPING"));
-        mockMvc.perform(get(DECEMBER).header("Authorization", token))
+        mockMvc.perform(get(DECEMBER).cookie(token))
                 .andExpect(jsonPath("$.totalExpense").value(20000))
                 .andExpect(jsonPath("$.savingsRate").value(75.0))
                 .andExpect(jsonPath("$.expenseByCategory.length()").value(1))
                 .andExpect(jsonPath("$.expenseByCategory[0].code").value("SHOPPING"));
 
-        mockMvc.perform(delete(TRANSACTIONS + "/" + id).header("Authorization", token)).andExpect(status().isNoContent());
-        mockMvc.perform(get(TRANSACTIONS + "/" + id).header("Authorization", token)).andExpect(status().isNotFound());
-        mockMvc.perform(get(DECEMBER).header("Authorization", token))
+        mockMvc.perform(delete(TRANSACTIONS + "/" + id).cookie(token)).andExpect(status().isNoContent());
+        mockMvc.perform(get(TRANSACTIONS + "/" + id).cookie(token)).andExpect(status().isNotFound());
+        mockMvc.perform(get(DECEMBER).cookie(token))
                 .andExpect(jsonPath("$.totalExpense").value(0))
                 .andExpect(jsonPath("$.savingsRate").value(100.0))
                 .andExpect(jsonPath("$.expenseByCategory.length()").value(0));
-        mockMvc.perform(get(TRANSACTIONS).header("Authorization", token))
+        mockMvc.perform(get(TRANSACTIONS).cookie(token))
                 .andExpect(jsonPath("$.content.length()").value(1));
     }
 
     @Test
     void transferDetailsAreEditedDroppedAndDeletedWithTheEntry() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         String details = """
                 ,"transferDetail":{"source":"HDFC","destination":"Mom","transferKind":"FAMILY"},
                 "taxProfile":{"taxHead":"EXEMPT","isTaxable":false}""";
@@ -63,20 +64,20 @@ class CashTransactionIntegrationTest extends ApiIntegrationTest {
         save(token, put(TRANSACTIONS + "/" + id), "TRANSFER", "FAMILY_TRANSFER", "15000", "2026-12-02",
                 ",\"transferDetail\":{\"source\":\"SBI\",\"destination\":\"Mom\",\"transferKind\":\"FAMILY\"}")
                 .andExpect(status().isOk());
-        mockMvc.perform(get(TRANSACTIONS + "/" + id).header("Authorization", token))
+        mockMvc.perform(get(TRANSACTIONS + "/" + id).cookie(token))
                 .andExpect(jsonPath("$.transferDetail.source").value("SBI"))
                 .andExpect(jsonPath("$.taxProfile").doesNotExist());
-        mockMvc.perform(get(DECEMBER).header("Authorization", token))
+        mockMvc.perform(get(DECEMBER).cookie(token))
                 .andExpect(jsonPath("$.totalTransfer").value(15000));
 
-        mockMvc.perform(delete(TRANSACTIONS + "/" + id).header("Authorization", token)).andExpect(status().isNoContent());
-        mockMvc.perform(get(DECEMBER).header("Authorization", token))
+        mockMvc.perform(delete(TRANSACTIONS + "/" + id).cookie(token)).andExpect(status().isNoContent());
+        mockMvc.perform(get(DECEMBER).cookie(token))
                 .andExpect(jsonPath("$.totalTransfer").value(0));
     }
 
     @Test
     void badEditsAndOtherPeoplesEntriesAreRefused() throws Exception {
-        String owner = signUpAndLogin();
+        Cookie owner = signUpAndLogin();
         String id = idOf(save(owner, post(TRANSACTIONS), "EXPENSE", "FOOD_DINING", "4000", "2026-12-05", "")
                 .andExpect(status().isCreated()));
 
@@ -86,38 +87,38 @@ class CashTransactionIntegrationTest extends ApiIntegrationTest {
                 .andExpect(status().isBadRequest());
         save(owner, put(TRANSACTIONS + "/nope"), "EXPENSE", "FOOD_DINING", "4000", "2026-12-05", "")
                 .andExpect(status().isNotFound());
-        mockMvc.perform(delete(TRANSACTIONS + "/nope").header("Authorization", owner)).andExpect(status().isNotFound());
+        mockMvc.perform(delete(TRANSACTIONS + "/nope").cookie(owner)).andExpect(status().isNotFound());
 
-        String stranger = signUpAndLogin();
+        Cookie stranger = signUpAndLogin();
         save(stranger, put(TRANSACTIONS + "/" + id), "EXPENSE", "FOOD_DINING", "1", "2026-12-05", "")
                 .andExpect(status().isNotFound());
-        mockMvc.perform(delete(TRANSACTIONS + "/" + id).header("Authorization", stranger)).andExpect(status().isNotFound());
+        mockMvc.perform(delete(TRANSACTIONS + "/" + id).cookie(stranger)).andExpect(status().isNotFound());
         mockMvc.perform(delete(TRANSACTIONS + "/" + id)).andExpect(status().isUnauthorized());
 
-        mockMvc.perform(get(TRANSACTIONS + "/" + id).header("Authorization", owner))
+        mockMvc.perform(get(TRANSACTIONS + "/" + id).cookie(owner))
                 .andExpect(jsonPath("$.amount").value(4000))
                 .andExpect(jsonPath("$.categoryCode").value("FOOD_DINING"));
     }
 
     @Test
     void searchMatchesTitleOrRemarksIgnoringCaseFiltersAndPages() throws Exception {
-        String token = signUpAndLogin();
+        Cookie token = signUpAndLogin();
         String[][] entries = {{"EXPENSE", "FOOD_DINING", "Groceries", "weekly"}, {"EXPENSE", "SHOPPING", "Diwali lights", "festival"},
                 {"INCOME", "SALARY", "Salary", "Diwali bonus included"}, {"EXPENSE", "TRAVEL", "Train", "Goa"}};
         for (int i = 0; i < entries.length; i++) {
-            mockMvc.perform(post(TRANSACTIONS).header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content("""
+            mockMvc.perform(post(TRANSACTIONS).cookie(token).contentType(MediaType.APPLICATION_JSON).content("""
                     {"transactionType":"%s","categoryCode":"%s","title":"%s","remarks":"%s","amount":100,"transactionDate":"2026-12-0%d"}
                     """.formatted(entries[i][0], entries[i][1], entries[i][2], entries[i][3], i + 1))).andExpect(status().isCreated());
         }
-        mockMvc.perform(get(TRANSACTIONS + "?search=DIWALI").header("Authorization", token))
+        mockMvc.perform(get(TRANSACTIONS + "?search=DIWALI").cookie(token))
                 .andExpect(jsonPath("$.totalElements").value(2))
                 .andExpect(jsonPath("$.content[0].title").value("Salary"))
                 .andExpect(jsonPath("$.content[1].title").value("Diwali lights"));
-        mockMvc.perform(get(TRANSACTIONS + "?search=diwali&type=EXPENSE").header("Authorization", token))
+        mockMvc.perform(get(TRANSACTIONS + "?search=diwali&type=EXPENSE").cookie(token))
                 .andExpect(jsonPath("$.totalElements").value(1));
-        mockMvc.perform(get(TRANSACTIONS + "?search=  goa ").header("Authorization", token))
+        mockMvc.perform(get(TRANSACTIONS + "?search=  goa ").cookie(token))
                 .andExpect(jsonPath("$.content[0].title").value("Train"));
-        mockMvc.perform(get(TRANSACTIONS + "?page=1&size=3").header("Authorization", token))
+        mockMvc.perform(get(TRANSACTIONS + "?page=1&size=3").cookie(token))
                 .andExpect(jsonPath("$.totalElements").value(4))
                 .andExpect(jsonPath("$.totalPages").value(2))
                 .andExpect(jsonPath("$.content.length()").value(1))
@@ -125,9 +126,9 @@ class CashTransactionIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$.last").value(true));
     }
 
-    private ResultActions save(String token, MockHttpServletRequestBuilder request, String type, String category,
+    private ResultActions save(Cookie token, MockHttpServletRequestBuilder request, String type, String category,
                                String amount, String date, String details) throws Exception {
-        return mockMvc.perform(request.header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content("""
+        return mockMvc.perform(request.cookie(token).contentType(MediaType.APPLICATION_JSON).content("""
                 {"transactionType":"%s","title":"t","amount":%s,"transactionDate":"%s","categoryCode":"%s"%s}
                 """.formatted(type, amount, date, category, details)));
     }
