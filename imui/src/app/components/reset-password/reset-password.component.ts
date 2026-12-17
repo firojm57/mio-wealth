@@ -18,21 +18,21 @@ import { ToastService } from '../../services/toast.service';
         } @else {
           <form (ngSubmit)="onSubmit()" class="space-y-4">
             <div>
-              <label class="block text-xs font-semibold text-text-secondary mb-1.5 uppercase tracking-wider">New password</label>
-              <input type="password" name="password" [(ngModel)]="password" maxlength="72" placeholder="••••••••"
+              <label for="reset-password-password" class="block text-xs font-semibold text-text-secondary mb-1.5 uppercase tracking-wider">New password</label>
+              <input aria-describedby="reset-password-password-error" id="reset-password-password" autocomplete="new-password" type="password" name="password" [(ngModel)]="password" maxlength="72" placeholder="••••••••"
                 class="w-full px-4 py-3 bg-background border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none transition-all text-sm font-medium"
                 [ngClass]="formSubmitted() && passwordProblem() ? 'border-feedback-danger' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'" />
               @if (formSubmitted() && passwordProblem()) {
-                <p class="text-[11px] font-medium text-feedback-danger mt-1">{{ passwordProblem() }}</p>
+                <p id="reset-password-password-error" class="text-[11px] font-medium text-feedback-danger mt-1">{{ passwordProblem() }}</p>
               }
             </div>
             <div>
-              <label class="block text-xs font-semibold text-text-secondary mb-1.5 uppercase tracking-wider">Confirm new password</label>
-              <input type="password" name="confirmPassword" [(ngModel)]="confirmPassword" maxlength="72" placeholder="••••••••"
+              <label for="reset-password-confirm-password" class="block text-xs font-semibold text-text-secondary mb-1.5 uppercase tracking-wider">Confirm new password</label>
+              <input aria-describedby="reset-password-confirm-password-error" id="reset-password-confirm-password" autocomplete="new-password" type="password" name="confirmPassword" [(ngModel)]="confirmPassword" maxlength="72" placeholder="••••••••"
                 class="w-full px-4 py-3 bg-background border rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:outline-none transition-all text-sm font-medium"
                 [ngClass]="formSubmitted() && confirmPassword !== password ? 'border-feedback-danger' : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'" />
               @if (formSubmitted() && confirmPassword !== password) {
-                <p class="text-[11px] font-medium text-feedback-danger mt-1">Passwords don't match</p>
+                <p id="reset-password-confirm-password-error" class="text-[11px] font-medium text-feedback-danger mt-1">Passwords don't match</p>
               }
             </div>
             <button type="submit" [disabled]="isLoading()"

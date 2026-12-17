@@ -36,7 +36,7 @@ class WebRoutingIntegrationTest extends ApiIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/robots.txt", "/assets/missing.js", "/swagger-ui/index.html"})
+    @ValueSource(strings = {"/robots.txt", "/manifest.webmanifest", "/assets/missing.js", "/swagger-ui/index.html"})
     void filesWithExtensionAreNotForwardedAndNeedNoToken(String path) throws Exception {
         mockMvc.perform(get(path)).andExpect(status().is(not(401))).andExpect(forwardedUrl(null));
     }

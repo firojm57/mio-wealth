@@ -128,7 +128,7 @@
           (click)="openAddCategoryModal()"
           class="bg-card border border-border text-text-primary px-3.5 py-1.5 rounded-full font-semibold text-xs transition-all duration-200 hover:bg-background flex items-center space-x-1.5 shadow-xs cursor-pointer whitespace-nowrap shrink-0"
         >
-          <svg class="w-3.5 h-3.5 text-text-secondary"><use href="assets/icons.svg#icon-plus"></use></svg>
+          <svg aria-hidden="true" class="w-3.5 h-3.5 text-text-secondary"><use href="assets/icons.svg#icon-plus"></use></svg>
           <span>New Category</span>
         </button>
 
@@ -137,7 +137,7 @@
           (click)="openCreateModal()"
           class="bg-accent-primary text-card px-3.5 py-1.5 rounded-full font-semibold text-xs transition-all duration-200 hover:bg-accent-primary/90 flex items-center space-x-1.5 shadow-sm shadow-accent-primary/20 cursor-pointer whitespace-nowrap shrink-0"
         >
-          <svg class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
+          <svg aria-hidden="true" class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
           <span>Add Investment</span>
         </button>
       </div>
@@ -165,7 +165,7 @@
 <ng-template #nameCell let-row="row">
   <div class="flex items-center space-x-3">
     <div class="w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center text-text-secondary shrink-0">
-      <svg class="w-3.5 h-3.5"><use [attr.href]="'assets/icons.svg#' + getDomainIcon('INVESTMENT')"></use></svg>
+      <svg aria-hidden="true" class="w-3.5 h-3.5"><use [attr.href]="'assets/icons.svg#' + getDomainIcon('INVESTMENT')"></use></svg>
     </div>
     <div>
       <div class="font-bold text-xs text-text-primary whitespace-nowrap">{{ row.name }}</div>
@@ -219,29 +219,29 @@
   [subtitle]="editingId() ? 'Update asset details' : 'Select category tab, record cost, and track your asset'"
   maxWidth="2xl"
   (close)="closeFormModal()"
-  (closeModal)="closeFormModal()"
 >
   <div modal-body class="space-y-4">
     <!-- Category Tabs (Only selectable in Create Mode, or switchable) -->
     <div>
       <div class="flex items-center justify-between mb-2">
-        <label class="text-xs font-bold uppercase tracking-wider text-text-secondary">Asset Category</label>
+        <span id="investment-category-label" class="text-xs font-bold uppercase tracking-wider text-text-secondary">Asset Category</span>
         <button
           type="button"
           (click)="openAddCategoryModal()"
           class="text-xs font-semibold text-accent-secondary hover:underline cursor-pointer flex items-center space-x-1"
         >
-          <svg class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
+          <svg aria-hidden="true" class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
           <span>New Category</span>
         </button>
       </div>
 
       <!-- Tab Buttons -->
-      <div class="flex items-center flex-wrap gap-2 pb-1">
+      <div role="group" aria-labelledby="investment-category-label" class="flex items-center flex-wrap gap-2 pb-1">
         @for (cat of categories; track cat.code) {
           <button
             type="button"
             (click)="selectCategoryTab(cat.code)"
+            [attr.aria-pressed]="selectedCategoryTab() === cat.code"
             class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer shrink-0"
             [ngClass]="selectedCategoryTab() === cat.code
               ? 'bg-accent-primary text-card shadow-sm'
@@ -255,8 +255,8 @@
 
     <!-- Asset Name Input with Inline Validation -->
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Asset / Holding Name *</label>
-      <input
+      <label for="investment-asset-name" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Asset / Holding Name *</label>
+      <input aria-describedby="investment-asset-name-error" id="investment-asset-name"
         type="text"
         [(ngModel)]="formData.assetName"
         maxlength="150"
@@ -267,7 +267,7 @@
           : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
       />
       @if (formSubmitted() && !formData.assetName.trim()) {
-        <p class="text-[11px] font-medium text-feedback-danger mt-1">Asset name is required.</p>
+        <p id="investment-asset-name-error" class="text-[11px] font-medium text-feedback-danger mt-1">Asset name is required.</p>
       }
     </div>
 
@@ -275,9 +275,9 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <!-- Quantity -->
       <div>
-        <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Quantity (Units)</label>
-        <input
-          type="number"
+        <label for="investment-quantity" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Quantity (Units)</label>
+        <input id="investment-quantity"
+          type="number" inputmode="decimal"
           [(ngModel)]="formData.quantity"
           min="0.00000001"
           max="999999999999"
@@ -288,11 +288,11 @@
 
       <!-- Unit Price -->
       <div>
-        <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+        <label for="investment-unit-price" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
           Unit Price (₹)
         </label>
-        <input
-          type="number"
+        <input id="investment-unit-price"
+          type="number" inputmode="decimal"
           [(ngModel)]="formData.unitPrice"
           min="0.0001"
           [max]="maxAmount"
@@ -303,11 +303,11 @@
 
       <!-- Total Buying Price with Inline Validation -->
       <div>
-        <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+        <label for="investment-buying-price" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
           Total Cost * (₹)
         </label>
-        <input
-          type="number"
+        <input aria-describedby="investment-buying-price-error" id="investment-buying-price"
+          type="number" inputmode="decimal"
           [(ngModel)]="formData.buyingPrice"
           min="0.01"
           [max]="maxAmount"
@@ -318,7 +318,7 @@
             : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
         />
         @if (formSubmitted() && !isValidAmount(formData.buyingPrice)) {
-          <p class="text-[11px] font-medium text-feedback-danger mt-1">Enter a total cost more than 0 and under ₹10 lakh crore.</p>
+          <p id="investment-buying-price-error" class="text-[11px] font-medium text-feedback-danger mt-1">Enter a total cost more than 0 and under ₹10 lakh crore.</p>
         }
       </div>
     </div>
@@ -326,14 +326,14 @@
     <!-- Current % Change (Unrealized Valuation Input) -->
     <div class="p-3.5 rounded-2xl bg-background/50 border border-border space-y-2">
       <div class="flex items-center justify-between">
-        <label class="text-xs font-bold uppercase tracking-wider text-text-secondary">
+        <label for="investment-percent-change" class="text-xs font-bold uppercase tracking-wider text-text-secondary">
           Current % Change
         </label>
         <span class="text-[11px] text-text-secondary">E.g. +12.5% or -4.0%</span>
       </div>
       <div class="relative">
-        <input
-          type="number"
+        <input id="investment-percent-change"
+          type="number" inputmode="decimal"
           [(ngModel)]="formData.percentChange"
           min="-100"
           max="100000"
@@ -346,8 +346,8 @@
     </div>
 
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Purchase Date *</label>
-      <input
+      <label for="investment-investment-date" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Purchase Date *</label>
+      <input id="investment-investment-date"
         type="date"
         [(ngModel)]="formData.investmentDate"
         class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
@@ -355,8 +355,8 @@
     </div>
 
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Remarks / Details (Optional)</label>
-      <input
+      <label for="investment-remarks" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Remarks / Details (Optional)</label>
+      <input id="investment-remarks"
         type="text"
         [(ngModel)]="formData.remarks"
         maxlength="255"
@@ -382,7 +382,7 @@
       class="px-6 py-2 rounded-full font-semibold text-xs bg-accent-primary hover:bg-accent-primary/90 text-card shadow-md shadow-accent-primary/10 cursor-pointer transition-colors duration-300 flex items-center space-x-1.5 disabled:opacity-50"
     >
       @if (isSubmitting()) {
-        <svg class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
@@ -401,7 +401,6 @@
   subtitle="Record asset sale proceeds and realize profit or loss"
   maxWidth="lg"
   (close)="closeQuickSoldModal()"
-  (closeModal)="closeQuickSoldModal()"
 >
   <div modal-body class="space-y-4">
     <!-- Asset Summary Card -->
@@ -419,11 +418,11 @@
 
     <!-- Selling Price Input with Inline Validation -->
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+      <label for="investment-selling-price" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
         Selling Price * (₹)
       </label>
-      <input
-        type="number"
+      <input aria-describedby="investment-selling-price-error" id="investment-selling-price"
+        type="number" inputmode="decimal"
         [(ngModel)]="quickSoldData.sellingPrice"
         min="0.01"
         [max]="maxAmount"
@@ -435,14 +434,14 @@
           : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
       />
       @if (quickSoldSubmitted() && !isValidAmount(quickSoldData.sellingPrice)) {
-        <p class="text-[11px] font-medium text-feedback-danger mt-1">Enter a selling price more than 0 and under ₹10 lakh crore.</p>
+        <p id="investment-selling-price-error" class="text-[11px] font-medium text-feedback-danger mt-1">Enter a selling price more than 0 and under ₹10 lakh crore.</p>
       }
     </div>
 
     <!-- Sale Date Input -->
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Sale Date *</label>
-      <input
+      <label for="investment-sold-date" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Sale Date *</label>
+      <input id="investment-sold-date"
         type="date"
         [(ngModel)]="quickSoldData.soldDate"
         class="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors"
@@ -466,7 +465,7 @@
       class="px-6 py-2 rounded-full font-semibold text-xs bg-feedback-success hover:bg-feedback-success/90 text-white shadow-md shadow-feedback-success/10 cursor-pointer transition-colors duration-300 flex items-center space-x-1.5 disabled:opacity-50"
     >
       @if (isSubmitting()) {
-        <svg class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
@@ -485,7 +484,6 @@
   subtitle="Update performance percentage to dynamically recalculate current portfolio valuation"
   maxWidth="lg"
   (close)="closeUpdatePercentageModal()"
-  (closeModal)="closeUpdatePercentageModal()"
 >
   <div modal-body class="space-y-4">
     <!-- Holding Summary -->
@@ -503,12 +501,12 @@
 
     <!-- % Change Input -->
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+      <label for="investment-percentage" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
         Current % Change
       </label>
       <div class="relative">
-        <input
-          type="number"
+        <input id="investment-percentage"
+          type="number" inputmode="decimal"
           [(ngModel)]="percentageData.percentage"
           min="-100"
           max="100000"
@@ -537,7 +535,7 @@
       class="px-6 py-2 rounded-full font-semibold text-xs bg-accent-primary hover:bg-accent-primary/90 text-card shadow-md shadow-accent-primary/10 cursor-pointer transition-colors duration-300 flex items-center space-x-1.5 disabled:opacity-50"
     >
       @if (isSubmitting()) {
-        <svg class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
@@ -571,13 +569,12 @@
   subtitle="Create a new custom category to catalog your portfolio assets"
   maxWidth="lg"
   (close)="closeAddCategoryModal()"
-  (closeModal)="closeAddCategoryModal()"
 >
   <div modal-body class="space-y-4">
     <!-- Category Name with Inline Validation -->
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Category Name *</label>
-      <input
+      <label for="investment-name" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Category Name *</label>
+      <input aria-describedby="investment-name-error" id="investment-name"
         type="text"
         [(ngModel)]="newCategoryData.name"
         maxlength="100"
@@ -589,14 +586,14 @@
           : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
       />
       @if (categorySubmitted() && !newCategoryData.name.trim()) {
-        <p class="text-[11px] font-medium text-feedback-danger mt-1">Category name is required.</p>
+        <p id="investment-name-error" class="text-[11px] font-medium text-feedback-danger mt-1">Category name is required.</p>
       }
     </div>
 
     <!-- Category Code with Inline Validation -->
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Category Code *</label>
-      <input
+      <label for="investment-code" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Category Code *</label>
+      <input aria-describedby="investment-code-error" id="investment-code"
         type="text"
         [(ngModel)]="newCategoryData.code"
         maxlength="50"
@@ -607,15 +604,15 @@
           : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
       />
       @if (categorySubmitted() && !newCategoryData.code.trim()) {
-        <p class="text-[11px] font-medium text-feedback-danger mt-1">Category code is required.</p>
+        <p id="investment-code-error" class="text-[11px] font-medium text-feedback-danger mt-1">Category code is required.</p>
       } @else {
         <p class="text-[11px] font-medium text-text-secondary mt-1">Unique uppercase identifier used internally</p>
       }
     </div>
 
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Description (Optional)</label>
-      <input
+      <label for="investment-description" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Description (Optional)</label>
+      <input id="investment-description"
         type="text"
         [(ngModel)]="newCategoryData.description"
         maxlength="255"
@@ -641,7 +638,7 @@
       class="px-6 py-2 rounded-full font-semibold text-xs bg-accent-primary hover:bg-accent-primary/90 text-card shadow-md shadow-accent-primary/10 cursor-pointer transition-colors duration-300 flex items-center space-x-1.5 disabled:opacity-50"
     >
       @if (isSubmitting()) {
-        <svg class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>

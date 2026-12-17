@@ -66,7 +66,7 @@
             [class.text-text-secondary]="activeTab !== tab.key"
             class="group inline-flex items-center pb-3 px-1 border-b-2 font-medium text-sm transition-all duration-200 cursor-pointer space-x-2 hover:text-text-primary"
           >
-            <svg
+            <svg aria-hidden="true"
               class="w-4 h-4 transition-colors"
               [class.text-accent-primary]="activeTab === tab.key"
               [class.text-text-secondary]="activeTab !== tab.key"
@@ -88,9 +88,10 @@
             [ngModel]="cashFlowService.searchQuery()"
             (ngModelChange)="onSearchChange($event)"
             placeholder="Search by title or remarks..."
+            aria-label="Search transactions"
             class="bg-card border border-border text-text-primary text-xs rounded-full pl-8 pr-3 py-1.5 w-44 sm:w-56 focus:outline-none focus:border-accent-primary"
           />
-          <svg class="w-3.5 h-3.5 text-text-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+          <svg aria-hidden="true" class="w-3.5 h-3.5 text-text-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
             <use href="assets/icons.svg#icon-search"></use>
           </svg>
         </div>
@@ -99,6 +100,7 @@
         <select
           [ngModel]="cashFlowService.selectedCategory()"
           (ngModelChange)="onCategoryFilterChange($event)"
+          aria-label="Filter by category"
           class="bg-card border border-border text-text-primary text-xs rounded-full px-3 py-1.5 focus:outline-none focus:border-accent-primary cursor-pointer"
         >
           <option value="ALL">All Categories</option>
@@ -113,7 +115,7 @@
           (click)="openCreateModal()"
           class="bg-accent-primary text-card px-3.5 py-1.5 rounded-full font-semibold text-xs transition-all duration-200 hover:bg-accent-primary/90 flex items-center space-x-1.5 shadow-sm shadow-accent-primary/20 cursor-pointer whitespace-nowrap shrink-0"
         >
-          <svg class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
+          <svg aria-hidden="true" class="w-3.5 h-3.5"><use href="assets/icons.svg#icon-plus"></use></svg>
           <span>Add {{ activeTab === 'INCOME' ? 'Income' : (activeTab === 'EXPENSE' ? 'Expense' : 'Transfer') }}</span>
         </button>
       </div>
@@ -125,6 +127,7 @@
       [data]="transactionsPage?.content ?? []"
       [loading]="cashFlowService.loading()"
       [actions]="tableActions"
+      rowLabelKey="title"
       [pagination]="tablePagination()"
       [customTemplates]="{
         title: titleCell,
@@ -186,13 +189,12 @@
   [subtitle]="activeTab === 'INCOME' ? 'Record earnings, salary, dividends, or other cash inflows' : (activeTab === 'EXPENSE' ? 'Record expenditures, bills, or cash outflows' : 'Transfer funds between accounts or entities')"
   maxWidth="2xl"
   (close)="closeFormModal()"
-  (closeModal)="closeFormModal()"
 >
   <div modal-body class="space-y-4">
     <!-- Title -->
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Title / Description *</label>
-      <input
+      <label for="cash-flow-title" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Title / Description *</label>
+      <input aria-describedby="cash-flow-title-error" id="cash-flow-title"
         type="text"
         [(ngModel)]="formData.title"
         name="title"
@@ -205,18 +207,18 @@
           : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
       />
       @if (formSubmitted() && !formData.title.trim()) {
-        <p class="text-[11px] font-medium text-feedback-danger mt-1">Title is required.</p>
+        <p id="cash-flow-title-error" class="text-[11px] font-medium text-feedback-danger mt-1">Title is required.</p>
       }
     </div>
 
     <!-- Amount & Transaction Date Row -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
-        <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+        <label for="cash-flow-amount" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
           Amount (₹) *
         </label>
-        <input
-          type="number"
+        <input aria-describedby="cash-flow-amount-error" id="cash-flow-amount"
+          type="number" inputmode="decimal"
           [(ngModel)]="formData.amount"
           name="amount"
           required
@@ -230,13 +232,13 @@
             : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
         />
         @if (formSubmitted() && !isValidAmount(formData.amount)) {
-          <p class="text-[11px] font-medium text-feedback-danger mt-1">Enter an amount more than 0 and under ₹10 lakh crore.</p>
+          <p id="cash-flow-amount-error" class="text-[11px] font-medium text-feedback-danger mt-1">Enter an amount more than 0 and under ₹10 lakh crore.</p>
         }
       </div>
 
       <div>
-        <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Date *</label>
-        <input
+        <label for="cash-flow-transaction-date" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Date *</label>
+        <input id="cash-flow-transaction-date"
           type="date"
           [(ngModel)]="formData.transactionDate"
           name="transactionDate"
@@ -247,8 +249,8 @@
     </div>
 
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Category *</label>
-      <select
+      <label for="cash-flow-category-code" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Category *</label>
+      <select aria-describedby="cash-flow-category-code-error" id="cash-flow-category-code"
         [(ngModel)]="formData.categoryCode"
         name="categoryCode"
         required
@@ -263,7 +265,7 @@
         }
       </select>
       @if (formSubmitted() && !formData.categoryCode) {
-        <p class="text-[11px] font-medium text-feedback-danger mt-1">Please select a category.</p>
+        <p id="cash-flow-category-code-error" class="text-[11px] font-medium text-feedback-danger mt-1">Please select a category.</p>
       }
     </div>
 
@@ -271,8 +273,8 @@
     @if (formData.transactionType === 'INCOME') {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Period Start (Optional)</label>
-          <input
+          <label for="cash-flow-period-start" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Period Start (Optional)</label>
+          <input id="cash-flow-period-start"
             type="date"
             [(ngModel)]="formData.periodStart"
             name="periodStart"
@@ -280,8 +282,8 @@
           />
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Period End (Optional)</label>
-          <input
+          <label for="cash-flow-period-end" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Period End (Optional)</label>
+          <input id="cash-flow-period-end"
             type="date"
             [(ngModel)]="formData.periodEnd"
             name="periodEnd"
@@ -296,8 +298,8 @@
       <div class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Source (From) *</label>
-            <input
+            <label for="cash-flow-source" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Source (From) *</label>
+            <input id="cash-flow-source"
               type="text"
               [(ngModel)]="formData.transferDetail!.source"
               name="source"
@@ -307,8 +309,8 @@
             />
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Destination (To) *</label>
-            <input
+            <label for="cash-flow-destination" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Destination (To) *</label>
+            <input id="cash-flow-destination"
               type="text"
               [(ngModel)]="formData.transferDetail!.destination"
               name="destination"
@@ -319,8 +321,8 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Transfer Kind</label>
-          <select
+          <label for="cash-flow-transfer-kind" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Transfer Kind</label>
+          <select id="cash-flow-transfer-kind"
             [(ngModel)]="formData.transferDetail!.transferKind"
             name="transferKind"
             class="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors cursor-pointer"
@@ -335,8 +337,8 @@
 
     <!-- Remarks -->
     <div>
-      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Remarks / Details (Optional)</label>
-      <input
+      <label for="cash-flow-remarks" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Remarks / Details (Optional)</label>
+      <input id="cash-flow-remarks"
         type="text"
         [(ngModel)]="formData.remarks"
         name="remarks"
@@ -357,7 +359,7 @@
           <span class="text-xs font-bold uppercase tracking-wider text-text-secondary">Tax &amp; Fiscal Profile</span>
           <span class="text-[11px] text-text-secondary/70 font-normal">(Optional, for tax filings)</span>
         </div>
-        <svg class="w-4 h-4 text-text-secondary transition-transform duration-200" [class.rotate-180]="isTaxProfileExpanded()">
+        <svg aria-hidden="true" class="w-4 h-4 text-text-secondary transition-transform duration-200" [class.rotate-180]="isTaxProfileExpanded()">
           <use href="assets/icons.svg#icon-chevron-down"></use>
         </svg>
       </button>
@@ -366,8 +368,8 @@
         <div class="p-4 pt-2 border-t border-border/60 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Financial Year</label>
-              <input
+              <label for="cash-flow-financial-year" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Financial Year</label>
+              <input id="cash-flow-financial-year"
                 type="text"
                 [(ngModel)]="formData.taxProfile.financialYear"
                 name="financialYear"
@@ -377,8 +379,8 @@
               />
             </div>
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Tax Head</label>
-              <select
+              <label for="cash-flow-tax-head" class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Tax Head</label>
+              <select id="cash-flow-tax-head"
                 [(ngModel)]="formData.taxProfile.taxHead"
                 name="taxHead"
                 class="w-full px-3.5 py-2 rounded-xl border border-border bg-card text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary transition-colors cursor-pointer"
@@ -423,7 +425,7 @@
       class="px-6 py-2 rounded-full font-semibold text-xs bg-accent-primary hover:bg-accent-primary/90 text-card shadow-md shadow-accent-primary/10 cursor-pointer transition-colors duration-300 flex items-center space-x-1.5 disabled:opacity-50"
     >
       @if (isSubmitting()) {
-        <svg class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>

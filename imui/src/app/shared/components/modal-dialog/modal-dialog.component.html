@@ -4,6 +4,7 @@
     (click)="onBackdropClick($event)"
     role="dialog"
     aria-modal="true"
+    [attr.aria-labelledby]="title() ? titleId : null"
   >
     <div
       class="bg-card border border-border rounded-3xl p-6 sm:p-7 shadow-2xl w-full flex flex-col overflow-hidden max-h-[90vh] transition-colors duration-300"
@@ -14,7 +15,7 @@
         <div class="flex items-center justify-between border-b border-border/40 pb-4 mb-5">
           <div>
             @if (title()) {
-              <h2 class="text-lg font-bold text-text-primary tracking-tight">{{ title() }}</h2>
+              <h2 [id]="titleId" class="text-lg font-bold text-text-primary tracking-tight">{{ title() }}</h2>
             }
             @if (subtitle()) {
               <p class="text-xs font-medium text-text-secondary mt-0.5">{{ subtitle() }}</p>
@@ -31,7 +32,7 @@
                 class="p-1 rounded-full hover:bg-background text-text-secondary hover:text-text-primary cursor-pointer transition-colors"
                 aria-label="Close"
               >
-                <svg class="w-5 h-5"><use href="assets/icons.svg#icon-close"></use></svg>
+                <svg aria-hidden="true" class="w-5 h-5"><use href="assets/icons.svg#icon-close"></use></svg>
               </button>
             }
           </div>

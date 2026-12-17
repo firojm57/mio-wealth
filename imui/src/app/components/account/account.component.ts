@@ -24,19 +24,19 @@ const INPUT = 'w-full px-3.5 py-2.5 bg-background border border-border rounded-x
           @for (field of nameFields; track field.name) {
             <label class="block text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
               {{ field.label }}
-              <input type="text" [name]="field.name" [attr.name]="field.name" [(ngModel)]="details[field.name]" maxlength="100" [class]="inputClass + ' mt-1 normal-case'" />
+              <input type="text" [name]="field.name" [attr.name]="field.name" [attr.autocomplete]="field.autocomplete" [(ngModel)]="details[field.name]" maxlength="100" [class]="inputClass + ' mt-1 normal-case'" />
             </label>
           }
           <label class="block sm:col-span-2 text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
             E-mail *
-            <input type="email" name="email" [(ngModel)]="details.email" maxlength="150" [class]="inputClass + ' mt-1 normal-case'" />
+            <input type="email" name="email" autocomplete="email" [(ngModel)]="details.email" maxlength="150" [class]="inputClass + ' mt-1 normal-case'" />
           </label>
           <label class="block text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
             Mobile
-            <input type="tel" name="mobile" [(ngModel)]="details.mobile" maxlength="30" [class]="inputClass + ' mt-1 normal-case'" />
+            <input type="tel" name="mobile" autocomplete="tel" [(ngModel)]="details.mobile" maxlength="30" [class]="inputClass + ' mt-1 normal-case'" />
           </label>
           @if (submitted() && problem()) {
-            <p class="sm:col-span-3 text-[11px] font-medium text-feedback-danger">{{ problem() }}</p>
+            <p class="sm:col-span-3 text-[11px] font-medium text-feedback-danger" role="alert">{{ problem() }}</p>
           }
           <div class="sm:col-span-3">
             <button type="submit" [disabled]="saving()"
@@ -77,9 +77,9 @@ const INPUT = 'w-full px-3.5 py-2.5 bg-background border border-border rounded-x
       (cancel)="deleteOpen.set(false)">
       <label confirm-extra class="block pt-2 text-[11px] font-semibold text-text-secondary">
         Type your password to confirm
-        <input type="password" name="deletePassword" [(ngModel)]="deletePassword" autocomplete="current-password" [class]="inputClass + ' mt-1'" />
+        <input type="password" name="deletePassword" aria-describedby="delete-password-error" [(ngModel)]="deletePassword" autocomplete="current-password" [class]="inputClass + ' mt-1'" />
         @if (deleteError()) {
-          <span class="block mt-1 font-medium text-feedback-danger">{{ deleteError() }}</span>
+          <span id="delete-password-error" class="block mt-1 font-medium text-feedback-danger">{{ deleteError() }}</span>
         }
       </label>
     </app-confirm-dialog>
@@ -93,9 +93,9 @@ export class AccountComponent {
   protected readonly inputClass = INPUT;
   protected readonly exportUrl = `${environment.apiPrefix}/users/me/export`;
   protected readonly nameFields = [
-    { name: 'firstName', label: 'First name *' },
-    { name: 'middleName', label: 'Middle name' },
-    { name: 'lastName', label: 'Last name *' }
+    { name: 'firstName', label: 'First name *', autocomplete: 'given-name' },
+    { name: 'middleName', label: 'Middle name', autocomplete: 'additional-name' },
+    { name: 'lastName', label: 'Last name *', autocomplete: 'family-name' }
   ] as const;
 
   readonly details: Record<'firstName' | 'middleName' | 'lastName' | 'email' | 'mobile', string> = {

@@ -1,0 +1,14 @@
+{
+  "name": "Mio Wealth",
+  "short_name": "Mio Wealth",
+  "description": "A simple personal wealth tracker for India.",
+  "start_url": "/overview",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFB33F",
+  "theme_color": "#FFB33F",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

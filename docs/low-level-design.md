@@ -227,6 +227,16 @@ public class InvestmentServiceImpl implements InvestmentService {
 - **Stale page files**: `reloadOnStalePage` in [`app.config.ts`](../imui/src/app/app.config.ts) handles a tab left open across a release. When opening a page fails because its file is gone, it loads that URL afresh once (a `sessionStorage` flag, cleared after the next successful navigation, stops a reload loop); other navigation errors are left alone.
 - **Caching**: [`StaticResourceConfiguration`](../server/src/main/java/com/greenboard/investman/config/StaticResourceConfiguration.java) serves `/*.js`, `/*.css` and `/media/**` with `Cache-Control: max-age=31536000, public, immutable`. Their names carry a content hash (`"outputHashing": "all"`), so only hashed files may be put under `/media/`. `index.html` and `/api/**` keep `no-store`.
 
+### 4.6 Accessibility Checklist for New Screens
+
+Every new page, form or dialog meets these before it merges:
+
+- **Title**: the route has `title: '<Page> · Mio Wealth'` in [`app.routes.ts`](../imui/src/app/app.routes.ts), distinct from every other page.
+- **Labels**: each field has a `<label for>` matching its `id`, the right `type`, `autocomplete` where one applies (`username`, `current-password`, `new-password`, `email`, `given-name`, `family-name`, `tel`), and `inputmode="decimal"` on amounts. Its error text has an id that the field names in `aria-describedby`.
+- **Names**: a button or link that shows only an icon has an `aria-label` saying what it does; a row action in `app-data-table` gets the row's name from `rowLabelKey` (default `name`). Icon SVGs carry `aria-hidden="true"`. Links say where they go.
+- **Dialogs**: use [`app-modal-dialog`](../imui/src/app/shared/components/modal-dialog/modal-dialog.component.ts) (or `app-confirm-dialog`, which wraps it) with a `title`. It names itself from that title, focuses the first field, keeps Tab inside, closes on Escape and gives focus back to the opener.
+- **Messages**: show results with `ToastService`. The toast region is announced politely, and `danger` toasts as alerts, without moving focus.
+
 ---
 
 ## 5. Global Exception Handling & Error Envelope

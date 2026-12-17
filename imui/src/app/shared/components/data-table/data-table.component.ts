@@ -22,6 +22,7 @@ export class DataTableComponent {
   @Input() customTemplates?: { [key: string]: TemplateRef<any> };
   @Input() actionsTemplate: TemplateRef<any> | null = null;
   @Input() rowKey = 'id';
+  @Input() rowLabelKey = 'name';
 
   @Output() actionClick = new EventEmitter<{ actionId: string; row: any }>();
   @Output() pageChange = new EventEmitter<number>();
@@ -33,6 +34,12 @@ export class DataTableComponent {
 
   get hasActions(): boolean {
     return Boolean(this.actionsTemplate || (this.actions && this.actions.length > 0));
+  }
+
+  actionName(action: TableAction, row: any): string {
+    const name = action.title || action.label || '';
+    const rowLabel = row?.[this.rowLabelKey];
+    return rowLabel ? `${name}: ${rowLabel}` : name;
   }
 
   isActionVisible(action: TableAction, row: any): boolean {
