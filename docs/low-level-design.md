@@ -102,7 +102,7 @@ graph TD
 
 The multi-tenancy subsystem manages schema isolation transparently at the database connection layer without contaminating business logic with user IDs.
 
-### 2.1 [`TenantContext.java`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantContext.java)
+### 2.1 [`TenantContext.java`](../server/src/main/java/com/greenboard/investman/multitenancy/TenantContext.java)
 ThreadLocal storage holding the active tenant schema for the duration of the HTTP request thread.
 ```java
 public final class TenantContext {
@@ -118,17 +118,17 @@ public final class TenantContext {
 }
 ```
 
-### 2.2 [`TenantIdentifierResolver.java`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantIdentifierResolver.java)
+### 2.2 [`TenantIdentifierResolver.java`](../server/src/main/java/com/greenboard/investman/multitenancy/TenantIdentifierResolver.java)
 Implements `CurrentTenantIdentifierResolver<String>` and `HibernatePropertiesCustomizer`. Feeds the current tenant schema name directly to Hibernate 6's multi-tenancy contract.
 
-### 2.3 [`SchemaMultiTenantConnectionProvider.java`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/SchemaMultiTenantConnectionProvider.java)
+### 2.3 [`SchemaMultiTenantConnectionProvider.java`](../server/src/main/java/com/greenboard/investman/multitenancy/SchemaMultiTenantConnectionProvider.java)
 Extends `AbstractDataSourceBasedMultiTenantConnectionProviderImpl<String>`. On connection checkout, sets the PostgreSQL search path:
 ```sql
 SET search_path TO "<tenant_schema>", public;
 ```
 On release, safely restores the connection back to `public;`.
 
-### 2.4 [`TenantProvisioningService.java`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java)
+### 2.4 [`TenantProvisioningService.java`](../server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java)
 Handles dynamic tenant schema lifecycle and profile persistence:
 * **`provisionTenant(String schemaName)`**: Executes `CREATE SCHEMA IF NOT EXISTS "<schema>"` and programmatic Flyway migrations from `classpath:db/migration/tenants` to establish isolated tenant tables.
 * **`initTenantProfile(schemaName, firstName, ...)`**: Seeds the default user profile directly inside the newly provisioned tenant schema via dedicated JDBC connection, avoiding Hibernate cross-tenant session binding issues during registration.
@@ -147,7 +147,7 @@ To strictly adhere to SOLID and Clean Code principles:
    - All entity identifiers are pure UUID strings.
    - Formatting (currency signs, percentages, icons, colors) is exclusively executed by the client UI.
 
-### Example: [`InvestmentServiceImpl.java`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/service/investment/impl/InvestmentServiceImpl.java)
+### Example: [`InvestmentServiceImpl.java`](../server/src/main/java/com/greenboard/investman/service/investment/impl/InvestmentServiceImpl.java)
 ```java
 @Service
 public class InvestmentServiceImpl implements InvestmentService {
@@ -186,34 +186,34 @@ public class InvestmentServiceImpl implements InvestmentService {
 
 | Controller | Base Path | Key Responsibilities |
 | :--- | :--- | :--- |
-| [`AuthController`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/controller/auth/AuthController.java) | `/api/v1/auth` | User registration (`/register`), credential authentication, tenant lookup, & JWT issuance (`/login`). |
-| [`BalanceController`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/controller/balance/BalanceController.java) | `/api/v1/balance` | Aggregates portfolio assets against liabilities for net worth & equity metrics without manual user ID passing. |
-| [`InvestmentController`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/controller/investment/InvestmentController.java) | `/api/v1/investments` | Full CRUD operations (`GET`, `POST`, `PUT`, `DELETE`) for tenant investment assets. |
-| [`CategoryController`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/controller/category/CategoryController.java) | `/api/v1/categories` | Retrieves global canonical category catalogs partitioned by domain. |
-| [`UserController`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/controller/user/UserController.java) | `/api/v1/users` | Retrieves the authenticated user's profile from their isolated tenant schema. |
-| [`SpaController`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/controller/spa/SpaController.java) | Direct routes | Intercepts SPA route entries (`/overview`, `/investments`, `/login`, etc.) and forwards to `/index.html`. |
+| [`AuthController`](../server/src/main/java/com/greenboard/investman/controller/auth/AuthController.java) | `/api/v1/auth` | User registration (`/register`), credential authentication, tenant lookup, & JWT issuance (`/login`). |
+| [`BalanceController`](../server/src/main/java/com/greenboard/investman/controller/balance/BalanceController.java) | `/api/v1/balance` | Balance resources: `GET /summary` (totals, net worth, equity ratio, assets by category), `GET /assets`, and `GET/POST/PUT/DELETE /liabilities`. |
+| [`InvestmentController`](../server/src/main/java/com/greenboard/investman/controller/investment/InvestmentController.java) | `/api/v1/investments` | Full CRUD operations (`GET`, `POST`, `PUT`, `DELETE`) for tenant investment assets. |
+| [`CategoryController`](../server/src/main/java/com/greenboard/investman/controller/category/CategoryController.java) | `/api/v1/categories` | Retrieves global canonical category catalogs partitioned by domain. |
+| [`UserController`](../server/src/main/java/com/greenboard/investman/controller/user/UserController.java) | `/api/v1/users` | Retrieves the authenticated user's profile from their isolated tenant schema. |
+| [`SpaController`](../server/src/main/java/com/greenboard/investman/controller/spa/SpaController.java) | Direct routes | Intercepts SPA route entries (`/overview`, `/investments`, `/login`, etc.) and forwards to `/index.html`. |
 
 ### 4.2 Services & Implementations
 
 | Interface | Implementation | Operations & Business Rules |
 | :--- | :--- | :--- |
-| [`AuthService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/service/auth/AuthService.java) | `AuthServiceImpl` | Registers master login, provisions private tenant schema, runs Flyway migrations, and mints JWTs with tenant claims. |
-| [`PortfolioService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/service/balance/PortfolioService.java) | `PortfolioServiceImpl` | Computes aggregate net worth = $\sum \text{Assets} - \sum \text{Liabilities}$, and calculates equity ratio percentage. |
-| [`AssetService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/service/balance/AssetService.java) | `AssetServiceImpl` | Aggregates investment and saving assets from the tenant schema. |
-| [`LiabilityService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/service/balance/LiabilityService.java) | `LiabilityServiceImpl` | Manages tenant debt obligations and loan records. |
-| [`InvestmentService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/service/investment/InvestmentService.java) | `InvestmentServiceImpl` | Full CRUD operations for portfolio holdings in the tenant schema. |
-| [`UserProfileService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/service/user/UserProfileService.java) | `UserProfileServiceImpl` | Retrieves personal profile information from the active tenant schema. |
+| [`AuthService`](../server/src/main/java/com/greenboard/investman/service/auth/AuthService.java) | `AuthServiceImpl` | Registers master login, provisions private tenant schema, runs Flyway migrations, and mints JWTs with tenant claims. |
+| [`PortfolioService`](../server/src/main/java/com/greenboard/investman/service/balance/PortfolioService.java) | `PortfolioServiceImpl` | Computes aggregate net worth = $\sum \text{Assets} - \sum \text{Liabilities}$, and calculates equity ratio percentage. |
+| [`AssetService`](../server/src/main/java/com/greenboard/investman/service/balance/AssetService.java) | `AssetServiceImpl` | Aggregates investment and saving assets from the tenant schema. |
+| [`LiabilityService`](../server/src/main/java/com/greenboard/investman/service/balance/LiabilityService.java) | `LiabilityServiceImpl` | Manages tenant debt obligations and loan records. |
+| [`InvestmentService`](../server/src/main/java/com/greenboard/investman/service/investment/InvestmentService.java) | `InvestmentServiceImpl` | Full CRUD operations for portfolio holdings in the tenant schema. |
+| [`UserProfileService`](../server/src/main/java/com/greenboard/investman/service/user/UserProfileService.java) | `UserProfileServiceImpl` | Retrieves personal profile information from the active tenant schema. |
 
 ### 4.3 Spring Data JPA Repositories
 
 | Repository | Entity | Key Query Methods |
 | :--- | :--- | :--- |
-| [`UserRepository`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/repository/user/UserRepository.java) | `User` (Shared) | `findByUsername(String username)`, `existsByUsername(String username)` |
-| [`FinancialCategoryRepository`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/repository/category/FinancialCategoryRepository.java) | `FinancialCategory` (Shared) | `findByDomain(FinancialDomain domain)` |
-| [`UserProfileRepository`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/repository/user/UserProfileRepository.java) | `UserProfile` (Tenant) | `findTopByOrderByIdAsc()` |
-| [`InvestmentRepository`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/repository/investment/InvestmentRepository.java) | `Investment` (Tenant) | `findAll()`, `findById(String id)`, `save(Investment inv)`, `deleteById(String id)` |
-| [`SavingRepository`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/repository/saving/SavingRepository.java) | `Saving` (Tenant) | `findAll()`, `findById(String id)` |
-| [`LiabilityRepository`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/repository/liability/LiabilityRepository.java) | `Liability` (Tenant) | `findAll()`, `save(Liability l)`, `deleteById(String id)` |
+| [`UserRepository`](../server/src/main/java/com/greenboard/investman/repository/user/UserRepository.java) | `User` (Shared) | `findByUsername(String username)`, `existsByUsername(String username)` |
+| [`FinancialCategoryRepository`](../server/src/main/java/com/greenboard/investman/repository/category/FinancialCategoryRepository.java) | `FinancialCategory` (Shared) | `findByDomain(FinancialDomain domain)` |
+| [`UserProfileRepository`](../server/src/main/java/com/greenboard/investman/repository/user/UserProfileRepository.java) | `UserProfile` (Tenant) | `findTopByOrderByIdAsc()` |
+| [`InvestmentRepository`](../server/src/main/java/com/greenboard/investman/repository/investment/InvestmentRepository.java) | `Investment` (Tenant) | `findAll()`, `findById(String id)`, `save(Investment inv)`, `deleteById(String id)` |
+| [`SavingRepository`](../server/src/main/java/com/greenboard/investman/repository/saving/SavingRepository.java) | `Saving` (Tenant) | `findAll()`, `findById(String id)` |
+| [`LiabilityRepository`](../server/src/main/java/com/greenboard/investman/repository/liability/LiabilityRepository.java) | `Liability` (Tenant) | `findAll()`, `save(Liability l)`, `deleteById(String id)` |
 
 ---
 

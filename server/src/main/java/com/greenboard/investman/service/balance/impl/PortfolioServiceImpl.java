@@ -5,8 +5,6 @@ import com.greenboard.investman.service.balance.LiabilityService;
 import com.greenboard.investman.service.balance.PortfolioService;
 import com.greenboard.investman.vo.balance.AssetItemVO;
 import com.greenboard.investman.vo.balance.BalanceMetricsVO;
-import com.greenboard.investman.vo.balance.BalanceSummaryVO;
-import com.greenboard.investman.vo.balance.LiabilityItemVO;
 import com.greenboard.investman.vo.cashflow.CategoryAmountVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,27 +71,5 @@ public class PortfolioServiceImpl implements PortfolioService {
                         sum(items.stream().map(AssetItemVO::getAmount))))
                 .sorted(Comparator.comparing(CategoryAmountVO::amount).reversed())
                 .toList();
-    }
-
-    @Override
-    @Deprecated
-    @Transactional(readOnly = true)
-    public BalanceSummaryVO getFullBalanceSummary() {
-        List<AssetItemVO> assets = assetService.getAssets();
-        List<LiabilityItemVO> liabilities = liabilityService.getLiabilities();
-
-        BigDecimal totalAssets = sum(assets.stream().map(AssetItemVO::getAmount));
-        BigDecimal totalLiabilities = sum(liabilities.stream().map(LiabilityItemVO::getAmount));
-        BigDecimal netWorth = totalAssets.subtract(totalLiabilities);
-        BigDecimal equityRatio = equityRatio(netWorth, totalAssets);
-
-        return BalanceSummaryVO.builder()
-                .totalAssets(totalAssets)
-                .totalLiabilities(totalLiabilities)
-                .netWorth(netWorth)
-                .equityRatio(equityRatio)
-                .assets(assets)
-                .liabilities(liabilities)
-                .build();
     }
 }

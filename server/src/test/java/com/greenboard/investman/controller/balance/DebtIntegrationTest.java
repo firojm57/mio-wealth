@@ -18,6 +18,13 @@ class DebtIntegrationTest extends ApiIntegrationTest {
     private static final String DEBTS = "/api/v1/balance/liabilities";
 
     @Test
+    void theOldCombinedBalanceEndpointIsGone() throws Exception {
+        String token = signUpAndLogin();
+        mockMvc.perform(get("/api/v1/balance").header("Authorization", token)).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/balance/assets").header("Authorization", token)).andExpect(status().isOk());
+    }
+
+    @Test
     void addEditAndDeleteADebt() throws Exception {
         String token = signUpAndLogin();
         String body = debt(token, post(DEBTS), "HDFC Home Loan", "HOME_LOAN", "3500000", "8.5")

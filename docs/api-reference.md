@@ -15,7 +15,7 @@ Creates the user's own tenant schema (Flyway), seeds the profile, then saves the
 * **Consumes**: `application/json`
 * **Produces**: `application/json`
 
-#### Request Body ([`UserRegisterVO`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/vo/auth/UserRegisterVO.java)):
+#### Request Body ([`UserRegisterVO`](../server/src/main/java/com/greenboard/investman/vo/auth/UserRegisterVO.java)):
 ```json
 {
   "userId": "alex_smith",
@@ -61,7 +61,7 @@ Validates user credentials against `public.user_login` and returns a signed 24-h
 * **Consumes**: `application/json`
 * **Produces**: `application/json`
 
-#### Request Body ([`AuthRequestVO`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/vo/auth/AuthRequestVO.java)):
+#### Request Body ([`AuthRequestVO`](../server/src/main/java/com/greenboard/investman/vo/auth/AuthRequestVO.java)):
 ```json
 {
   "userId": "alex_smith",

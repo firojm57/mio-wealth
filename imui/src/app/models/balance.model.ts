@@ -41,12 +41,3 @@ export interface LiabilityRequest {
   remarks?: string;
 }
 
-/** @deprecated response of the deprecated GET /balance; use BalanceMetrics. */
-export interface BalanceSummary {
-  totalAssets: number;
-  totalLiabilities: number;
-  netWorth: number;
-  equityRatio: number;
-  assets: AssetItem[];
-  liabilities: LiabilityItem[];
-}

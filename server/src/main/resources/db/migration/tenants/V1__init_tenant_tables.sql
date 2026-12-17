@@ -134,19 +134,7 @@ CREATE TABLE IF NOT EXISTS liability (
     CONSTRAINT fk_liability_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 7. Tenant Expenses
-CREATE TABLE IF NOT EXISTS expense (
-    id VARCHAR(36) NOT NULL PRIMARY KEY,
-    title VARCHAR(150) NOT NULL,
-    amount DOUBLE PRECISION NOT NULL DEFAULT 0.0,
-    expense_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    payment_method VARCHAR(50) NOT NULL DEFAULT 'UPI',
-    remarks VARCHAR(255),
-    category_code VARCHAR(50) NOT NULL,
-    CONSTRAINT fk_expense_category FOREIGN KEY (category_code) REFERENCES category (code)
-);
-
--- 8. Tenant Cash Flow Ledger (Core)
+-- 7. Tenant Cash Flow Ledger (Core)
 CREATE TABLE IF NOT EXISTS cash_transaction (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     transaction_type VARCHAR(20) NOT NULL, -- 'INCOME', 'EXPENSE', 'TRANSFER'
@@ -162,7 +150,7 @@ CREATE TABLE IF NOT EXISTS cash_transaction (
     CONSTRAINT fk_cash_txn_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 9. Transfer Detail Extension (TRANSFER transactions only)
+-- 8. Transfer Detail Extension (TRANSFER transactions only)
 CREATE TABLE IF NOT EXISTS transfer_detail (
     transaction_id VARCHAR(36) NOT NULL PRIMARY KEY,
     source VARCHAR(100),
@@ -171,7 +159,7 @@ CREATE TABLE IF NOT EXISTS transfer_detail (
     CONSTRAINT fk_transfer_cash_txn FOREIGN KEY (transaction_id) REFERENCES cash_transaction (id) ON DELETE CASCADE
 );
 
--- 10. Tax Profile Extension (Fiscal reporting and future tax calculations)
+-- 9. Tax Profile Extension (Fiscal reporting and future tax calculations)
 CREATE TABLE IF NOT EXISTS tax_profile (
     transaction_id VARCHAR(36) NOT NULL PRIMARY KEY,
     financial_year VARCHAR(10) NOT NULL,
@@ -186,7 +174,6 @@ CREATE INDEX IF NOT EXISTS idx_investment_category ON investment(category_code);
 CREATE INDEX IF NOT EXISTS idx_investment_is_sold ON investment(is_sold);
 CREATE INDEX IF NOT EXISTS idx_saving_category ON saving(category_code);
 CREATE INDEX IF NOT EXISTS idx_liability_category ON liability(category_code);
-CREATE INDEX IF NOT EXISTS idx_expense_category ON expense(category_code);
 CREATE INDEX IF NOT EXISTS idx_cash_txn_date ON cash_transaction(transaction_date);
 CREATE INDEX IF NOT EXISTS idx_cash_txn_type ON cash_transaction(transaction_type);
 CREATE INDEX IF NOT EXISTS idx_cash_txn_cat ON cash_transaction(category_code);

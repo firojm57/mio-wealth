@@ -6,7 +6,7 @@ This document provides the authoritative, field-by-field specification of the re
 
 ## 1. Schema-per-Tenant Database Topology
 
-Mio Wealth uses an enterprise **Schema-per-Tenant** architecture in PostgreSQL. Global authentication and the master catalog are stored in the shared `public` schema, while each user's financial domain data is completely isolated within a dedicated tenant schema.
+Mio Wealth uses an enterprise **Schema-per-Tenant** architecture in PostgreSQL. Global authentication is stored in the shared `public` schema, while each user's financial domain data is completely isolated within a dedicated tenant schema.
 
 ```mermaid
 erDiagram
@@ -23,19 +23,20 @@ erDiagram
         timestamp created_at "Account Creation Timestamp"
     }
 
-    public_financial_category {
-        varchar(50) code PK "Natural Primary Key (e.g. STOCKS, PF, HOME_LOAN)"
-        varchar(20) domain "Domain Enum (INVESTMENT, SAVING, EXPENSE, LIABILITY)"
-        varchar(100) name "Human-readable Display Name"
-        varchar(255) description "Catalog Description"
-    }
-
     %% Tenant Schema Entities
     tenant_user_profile ||--o{ tenant_user_address : "has addresses (1:N)"
-    public_financial_category ||--o{ tenant_investment : "classifies"
-    public_financial_category ||--o{ tenant_saving : "classifies"
-    public_financial_category ||--o{ tenant_liability : "classifies"
-    public_financial_category ||--o{ tenant_expense : "classifies"
+    tenant_category ||--o{ tenant_investment : "classifies"
+    tenant_category ||--o{ tenant_saving : "classifies"
+    tenant_category ||--o{ tenant_liability : "classifies"
+    tenant_category ||--o{ tenant_cash_transaction : "classifies"
+
+    tenant_category {
+        varchar(50) code PK "Natural Primary Key (e.g. STOCKS, PF, HOME_LOAN)"
+        varchar(20) domain "INVESTMENT, SAVING, EXPENSE, LIABILITY, INCOME, TRANSFER"
+        varchar(100) name "Display Name"
+        varchar(255) description "Description"
+        boolean is_custom "Added by the user"
+    }
 
     tenant_user_profile {
         varchar(36) user_profile_id PK "UUID v4 Surrogate ID"
@@ -97,43 +98,15 @@ erDiagram
         varchar(50) category_code FK "Category"
     }
 
-    tenant_expense {
-        varchar(36) id PK "UUID v4 Primary Key"
-        varchar(150) title "Expense Description"
-        varchar(50) category_code FK "Foreign Key to public.financial_category"
-        double_precision amount "Expenditure Amount"
-        timestamp expense_date "Transaction Date"
-        varchar(50) payment_method "Payment Channel (UPI, CARD, CASH)"
-    }
 ```
 
 ---
 
 ## 2. Shared Master Schema (`public`)
 
-### 2.1 `public.financial_category`
-Represents the global canonical catalog for all four financial domains (`INVESTMENT`, `SAVING`, `EXPENSE`, `LIABILITY`). Uses a natural primary key.
-* **JPA Entity**: [`com.greenboard.investman.model.category.FinancialCategory`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/model/category/FinancialCategory.java)
-* **Table Declaration**: `@Table(name = "financial_category", schema = "public")`
-
-| Column | SQL Type | Modifiers | Constraints | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `code` | `VARCHAR(50)` | `NOT NULL` | `PRIMARY KEY` | Natural unique code (e.g., `STOCKS`, `PF`, `HOME_LOAN`). |
-| `domain` | `VARCHAR(20)` | `NOT NULL` | — | Domain enum: `INVESTMENT`, `SAVING`, `EXPENSE`, `LIABILITY`. |
-| `name` | `VARCHAR(100)` | `NOT NULL` | — | Human-readable display label. |
-| `description` | `VARCHAR(255)` | `NULL` | — | Detailed classification summary. |
-
-**Pre-Seeded Master Catalog Data**:
-- **INVESTMENT**: `STOCKS`, `MUTUAL_FUNDS`, `REAL_ESTATE`, `FIXED_DEPOSIT`, `CRYPTO`, `GOLD`, `BONDS`
-- **SAVING**: `PF`, `PPF`, `SSY`, `SAVINGS_ACCOUNT`, `RECURRING_DEPOSIT`, `NPS`
-- **EXPENSE**: `GROCERY`, `UTILITIES`, `HOUSING`, `TRANSPORT`, `HEALTHCARE`, `ENTERTAINMENT`, `EDUCATION`, `MISCELLANEOUS`
-- **LIABILITY**: `HOME_LOAN`, `AUTO_LOAN`, `PERSONAL_LOAN`, `EDUCATION_LOAN`, `CREDIT_CARD_DEBT`
-
----
-
-### 2.2 `public.user_login`
+### 2.1 `public.user_login`
 Represents authentication credentials and tenant routing assignments.
-* **JPA Entity**: [`com.greenboard.investman.model.user.User`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/model/user/User.java)
+* **JPA Entity**: [`com.greenboard.investman.model.user.User`](../server/src/main/java/com/greenboard/investman/model/user/User.java)
 * **Table Declaration**: `@Table(name = "user_login", schema = "public")`
 
 | Column | SQL Type | Modifiers | Constraints | Description |
@@ -156,7 +129,7 @@ Each tenant schema houses isolated user records completely devoid of `user_id` f
 
 ### 3.1 `user_profile`
 Stores personal details for the tenant account holder.
-* **JPA Entity**: [`com.greenboard.investman.model.user.UserProfile`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/model/user/UserProfile.java)
+* **JPA Entity**: [`com.greenboard.investman.model.user.UserProfile`](../server/src/main/java/com/greenboard/investman/model/user/UserProfile.java)
 
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -175,7 +148,7 @@ Stores personal details for the tenant account holder.
 
 ### 3.2 `user_address`
 Stores physical residential or billing addresses for the tenant.
-* **JPA Entity**: [`com.greenboard.investman.model.user.Address`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/model/user/Address.java)
+* **JPA Entity**: [`com.greenboard.investman.model.user.Address`](../server/src/main/java/com/greenboard/investman/model/user/Address.java)
 
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -194,7 +167,7 @@ Stores physical residential or billing addresses for the tenant.
 
 ### 3.3 `investment`
 Stores portfolio holdings, equities, funds, real estate, and bonds owned by the tenant.
-* **JPA Entity**: [`com.greenboard.investman.model.investment.Investment`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/model/investment/Investment.java)
+* **JPA Entity**: [`com.greenboard.investman.model.investment.Investment`](../server/src/main/java/com/greenboard/investman/model/investment/Investment.java)
 
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -217,7 +190,7 @@ Stores portfolio holdings, equities, funds, real estate, and bonds owned by the 
 
 ### 3.4 `saving`
 Tracks liquid cash, bank deposits, provident funds, and emergency balances.
-* **JPA Entity**: [`com.greenboard.investman.model.saving.Saving`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/model/saving/Saving.java)
+* **JPA Entity**: [`com.greenboard.investman.model.saving.Saving`](../server/src/main/java/com/greenboard/investman/model/saving/Saving.java)
 
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -236,7 +209,7 @@ Tracks liquid cash, bank deposits, provident funds, and emergency balances.
 
 ### 3.5 `liability`
 Tracks debt obligations, mortgages, vehicle loans, and credit card balances.
-* **JPA Entity**: [`com.greenboard.investman.model.liability.Liability`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/model/liability/Liability.java)
+* **JPA Entity**: [`com.greenboard.investman.model.liability.Liability`](../server/src/main/java/com/greenboard/investman/model/liability/Liability.java)
 
 | Column | SQL Type | Modifiers | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -252,23 +225,6 @@ Tracks debt obligations, mortgages, vehicle loans, and credit card balances.
 
 ---
 
-### 3.6 `expense`
-Tracks recurring and ad-hoc expenditures.
-* **JPA Entity**: [`com.greenboard.investman.model.expense.Expense`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/model/expense/Expense.java)
-
-| Column | SQL Type | Modifiers | Constraints | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `id` | `VARCHAR(36)` | `NOT NULL` | `PRIMARY KEY` | Auto-generated UUID v4 key. |
-| `title` | `VARCHAR(150)` | `NOT NULL` | — | Expense label. |
-| `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (public.financial_category)` | Link to category (e.g. `GROCERY`). |
-| `amount` | `DOUBLE PRECISION`| `NOT NULL` | — | Outflow expenditure. |
-| `expense_date` | `TIMESTAMP` | `NOT NULL` | — | Date of transaction. |
-| `payment_method`| `VARCHAR(50)` | `NULL` | — | Payment channel (`UPI`, `CARD`, `CASH`). |
-
-* **Foreign Key**: `CONSTRAINT fk_expense_category FOREIGN KEY (category_code) REFERENCES public.financial_category(code)`
-
----
-
 ## 4. Multi-Tier Flyway Migration Architecture
 
 Database evolution is structured into shared and tenant-scoped migration paths:
@@ -276,11 +232,11 @@ Database evolution is structured into shared and tenant-scoped migration paths:
 1. **Shared Master Migration**:
    - Path: `server/src/main/resources/db/migration/shared/`
    - File: `V1__init_shared_schema.sql`
-   - Executed automatically on application boot to establish `public.financial_category` and `public.user_login`.
+   - Executed automatically on application boot to establish `public.user_login`.
 2. **Tenant Schema Migration**:
    - Path: `server/src/main/resources/db/migration/tenants/`
    - File: `V1__init_tenant_tables.sql`
-   - Executed programmatically by [`TenantProvisioningService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) when a user signs up, and for every existing tenant schema at start-up, before the web server opens. A failure in any schema stops start-up (see `high-level-architecture.md`, start-up order).
+   - Executed programmatically by [`TenantProvisioningService`](../server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) when a user signs up, and for every existing tenant schema at start-up, before the web server opens. A failure in any schema stops start-up (see `high-level-architecture.md`, start-up order).
 3. **Safety & Integrity**:
    - Hibernate's `hbm2ddl.auto` is forced to `none` in `SchemaMultiTenantConnectionProvider`, so no setting or environment variable lets Hibernate change a schema at runtime. Flyway alone owns the schema.
    - Flyway validates applied migrations on every migrate, for the shared schema and each tenant schema. A changed applied migration stops that schema; nothing repairs it automatically.

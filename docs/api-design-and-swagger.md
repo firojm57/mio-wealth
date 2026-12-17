@@ -144,7 +144,7 @@ public class OpenApiConfiguration {
                         .version("v1.0")
                         .description("Cloud-native financial management, asset tracking, and multi-tenant investment API.")
                         .contact(new Contact().name("Mio Wealth Engineering"))
-                        .license(new License().name("Apache 2.0")))
+                        .license(new License().name("Proprietary")))
                 .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
                 .components(new Components()
                         .addSecuritySchemes(securitySchemeName,

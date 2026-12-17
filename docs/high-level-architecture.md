@@ -115,14 +115,14 @@ Mio Wealth implements **Schema-per-Tenant Multi-Tenancy** in PostgreSQL and Spri
    - **Zero User ID Foreign Keys**: Because all records reside in a strictly dedicated schema, tables do not store `user_id` foreign keys. This eliminates cross-tenant data leakage vulnerabilities at the database engine level.
 3. **Dynamic Connection Routing via PostgreSQL `search_path`**:
    - The application maintains a single, high-performance HikariCP connection pool.
-   - When a connection is checked out for a request, [`SchemaMultiTenantConnectionProvider`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/SchemaMultiTenantConnectionProvider.java) dynamically executes:
+   - When a connection is checked out for a request, [`SchemaMultiTenantConnectionProvider`](../server/src/main/java/com/greenboard/investman/multitenancy/SchemaMultiTenantConnectionProvider.java) dynamically executes:
      ```sql
      SET search_path TO "tenant_1234567890", public;
      ```
    - On connection release, `search_path` is safely reverted to `public;`.
    - Resolving against `"tenant_...", public` allows queries in tenant tables to seamlessly reference `public.financial_category` without cross-schema qualification overhead.
 4. **Automated Tenant Lifecycle & Provisioning**:
-   - **User Registration**: [`TenantProvisioningService`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) executes `CREATE SCHEMA IF NOT EXISTS "<schema>"` and programmatically runs Flyway migrations from `classpath:db/migration/tenants` on the new schema.
+   - **User Registration**: [`TenantProvisioningService`](../server/src/main/java/com/greenboard/investman/multitenancy/TenantProvisioningService.java) executes `CREATE SCHEMA IF NOT EXISTS "<schema>"` and programmatically runs Flyway migrations from `classpath:db/migration/tenants` on the new schema.
    - **Start-up order**: Spring runs the shared migrations while it creates its beans. Then `TenantMigrationStartupRunner` (a `SmartInitializingSingleton`) migrates every registered tenant schema, before the web server opens its port, so no request ever reaches a half-migrated schema. If any schema fails, it tries the rest, then stops start-up with one error naming every failed schema (`Tenant migration failed for N schema(s): ...`); the process exits non-zero and the failed schema stays at its previous version. One broken schema stops the whole app on purpose: serving wrong numbers is worse than a short outage.
    - **Session Expiry & Re-Authentication**: The tenant schema assignment is permanent in `public.user_login`. When a user logs in after token expiration, the server issues a new JWT containing the existing tenant claim, connecting them immediately to their persistent schema.
 

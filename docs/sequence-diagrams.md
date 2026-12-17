@@ -6,7 +6,7 @@ This document illustrates the step-by-step runtime flows across presentation, se
 
 ## 1. User Self-Registration & Tenant Provisioning Workflow
 
-Illustrates the flow when a user creates an account from [`/signup`](file:///d:/F_Drive/github/mio-wealth/imui/src/app/components/signup/signup.component.ts), including dynamic schema provisioning and Flyway migration.
+Illustrates the flow when a user creates an account from [`/signup`](../imui/src/app/components/signup/signup.component.ts), including dynamic schema provisioning and Flyway migration.
 
 ```mermaid
 sequenceDiagram
@@ -104,7 +104,7 @@ sequenceDiagram
 
 ## 3. Authenticated Request with Dynamic Schema Routing
 
-Demonstrates how [`JwtAuthenticationFilter`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/security/JwtAuthenticationFilter.java) populates [`TenantContext`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/TenantContext.java) and [`SchemaMultiTenantConnectionProvider`](file:///d:/F_Drive/github/mio-wealth/server/src/main/java/com/greenboard/investman/multitenancy/SchemaMultiTenantConnectionProvider.java) routes database queries to the tenant schema.
+Demonstrates how [`JwtAuthenticationFilter`](../server/src/main/java/com/greenboard/investman/security/JwtAuthenticationFilter.java) populates [`TenantContext`](../server/src/main/java/com/greenboard/investman/multitenancy/TenantContext.java) and [`SchemaMultiTenantConnectionProvider`](../server/src/main/java/com/greenboard/investman/multitenancy/SchemaMultiTenantConnectionProvider.java) routes database queries to the tenant schema.
 
 ```mermaid
 sequenceDiagram
@@ -142,7 +142,7 @@ sequenceDiagram
     DB-->>Svc: List<Investment> records from tenant schema
     ConnProvider->>DB: SET search_path TO public; (on release)
 
-    Svc-->>Ctrl: List<InvestmentVO>
+    Svc-->>Ctrl: List<HoldingVO>
     Ctrl-->>Component: HTTP 200 OK (JSON array)
     Filter->>TenantCtx: clear() [Executed in finally block]
     Component->>User: Renders Investment holdings table with pure Angular currency formatting
@@ -177,7 +177,7 @@ sequenceDiagram
     API->>Svc: createInvestment(request)
     Svc->>DB: INSERT INTO investment (...) VALUES (...)
     DB-->>Svc: Saved Investment with UUID
-    Svc-->>API: InvestmentVO
+    Svc-->>API: HoldingVO
     API-->>SvcUI: HTTP 201 Created
     SvcUI-->>UI: Observable emits
     UI->>Toast: showToast("Investment added successfully.", "success")
@@ -191,7 +191,7 @@ sequenceDiagram
     SvcUI->>API: PUT /api/v1/investments/{id}
     API->>Svc: updateInvestment(id, request)
     Svc->>DB: UPDATE investment SET ... WHERE id = ?
-    Svc-->>API: Updated InvestmentVO
+    Svc-->>API: Updated HoldingVO
     API-->>SvcUI: HTTP 200 OK
     UI->>Toast: showToast("Investment updated successfully.", "success")
 
