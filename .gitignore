@@ -79,7 +79,6 @@ typings/
 *.zip
 *.tar.gz
 *.rar
-!server/.mvn/wrapper/maven-wrapper.jar
 
 # ------------------------------------------------------------------------------
 # 6. AI related files

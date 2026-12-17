@@ -1,10 +1,10 @@
 package com.greenboard.investman.config;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.ValueDeserializer;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -13,11 +13,11 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
-public class FlexibleLocalDateTimeDeserializer extends JsonDeserializer<LocalDateTime> {
+public class FlexibleLocalDateTimeDeserializer extends ValueDeserializer<LocalDateTime> {
 
     @Override
-    public LocalDateTime deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-        String text = p.getText();
+    public LocalDateTime deserialize(JsonParser p, DeserializationContext ctxt) {
+        String text = p.getString();
         if (text == null || text.trim().isEmpty()) {
             return null;
         }
@@ -53,7 +53,7 @@ public class FlexibleLocalDateTimeDeserializer extends JsonDeserializer<LocalDat
         try {
             return Instant.parse(text).atZone(ZoneId.systemDefault()).toLocalDateTime();
         } catch (DateTimeParseException e) {
-            throw new IOException("Cannot parse date/time string into LocalDateTime: " + text, e);
+            throw DatabindException.from(p, "Cannot parse date/time string into LocalDateTime: " + text, e);
         }
     }
 }

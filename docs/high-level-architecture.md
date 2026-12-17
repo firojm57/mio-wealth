@@ -20,7 +20,7 @@ graph TB
         subgraph WebServer["Embedded Apache Tomcat 10.1"]
             StaticFilter["Static Resource Handler<br/>(/index.html, *.js, *.css, /assets)"]
             SpaController["SpaController<br/>(Client-Side Route Forwarding)"]
-            SecFilter["Spring Security 6 Filter Chain<br/>(JwtAuthenticationFilter & TenantContext)"]
+            SecFilter["Spring Security 7 Filter Chain<br/>(JwtAuthenticationFilter & TenantContext)"]
             Dispatcher["Spring MVC DispatcherServlet"]
         end
 
@@ -102,7 +102,9 @@ graph TB
 
 ## 2. Enterprise Schema-per-Tenant Multi-Tenancy
 
-Mio Wealth implements **Schema-per-Tenant Multi-Tenancy** in PostgreSQL and Spring Boot 3.4 (Hibernate 6.6). This architecture guarantees complete physical logical data isolation between users while maintaining operational simplicity and high hardware utilization.
+Mio Wealth implements **Schema-per-Tenant Multi-Tenancy** in PostgreSQL and Spring Boot 4.2 (Hibernate 7.4) on Java 21. This architecture guarantees complete physical logical data isolation between users while maintaining operational simplicity and high hardware utilization.
+
+The Spring Boot line is upgraded before its open-source support ends, so the framework, Spring Security, Hibernate and Tomcat keep getting security fixes.
 
 ### Multi-Tenancy Architecture Principles:
 1. **Shared Master Schema (`public`)**:
@@ -203,7 +205,7 @@ graph TB
 `docker-compose.prod.yml` sits on top of `docker-compose.yml` (on the server, `COMPOSE_FILE` in `.env` names both):
 * **Caddy** (`deploy/Caddyfile`) is the only service with published ports (80 and 443). It gets and renews the Let's Encrypt certificate for `DOMAIN`, redirects HTTP to HTTPS and replaces any `X-Forwarded-For` a client sends.
 * **App and PostgreSQL publish no ports** (`ports: !reset []`); they are reachable only on `mio-wealth-net`. The development file publishes them on `127.0.0.1` only.
-* **Forwarded headers:** the app runs with `server.forward-headers-strategy: framework`, so it sees HTTPS (and Spring Security sends HSTS) and the real client IP used by the sign-in limits. This is safe only because the app's port is reachable from Caddy alone.
+* **Forwarded headers:** the app runs with `server.request.header.forwarded.strategy: framework`, so it sees HTTPS (and Spring Security sends HSTS) and the real client IP used by the sign-in limits. This is safe only because the app's port is reachable from Caddy alone.
 * **Content-Security-Policy:** `SecurityConfiguration` sends `script-src 'self'` and `frame-ancestors 'none'` on every response; the production Angular build turns off critical-CSS inlining because its inline `onload` handler would be blocked.
 * **Logs:** every container rotates its logs (`json-file`, 10 MB, 5 files).
 * **Backups:** `deploy/backup.sh` (daily from cron and before each release) dumps the whole database, keeps 14 days on the server and copies each dump off the server with `rclone`; `deploy/restore.sh` puts one back. Steps are in the [deployment guide](deployment.md).
@@ -215,40 +217,12 @@ graph TB
 
 ---
 
-## 5. Detachable Multi-Database Architecture
+## 5. Database: PostgreSQL Only
 
-Mio Wealth supports **database detachability**: the ability to swap the backing database engine (PostgreSQL, MySQL, MariaDB, or H2) without modifying source code.
+Mio Wealth runs on **PostgreSQL 16** alone. Schema-per-tenant isolation (section 2) relies on PostgreSQL schemas, so no other engine is supported, and the server ships only the PostgreSQL driver.
 
-```mermaid
-graph TD
-    JPA["Spring Data JPA Repositories & Entities"] --> Hibernate["Hibernate ORM 6.6 Dialect Engine"]
-
-    subgraph EnvConfig["Runtime Environment Injection"]
-        URL["SPRING_DATASOURCE_URL"]
-        DRIVER["SPRING_DATASOURCE_DRIVER"]
-        USER["SPRING_DATASOURCE_USERNAME"]
-        PASS["SPRING_DATASOURCE_PASSWORD"]
-    end
-
-    EnvConfig --> Hibernate
-
-    subgraph SupportedEngines["Detachable Supported Engines"]
-        PG["PostgreSQL (Default & Multi-Tenant)<br/>Driver: org.postgresql.Driver<br/>URL: jdbc:postgresql://..."]
-        MY["MySQL / MariaDB<br/>Driver: com.mysql.cj.jdbc.Driver<br/>URL: jdbc:mysql://..."]
-        H2["In-Memory H2 (Testing)<br/>Driver: org.h2.Driver<br/>URL: jdbc:h2:mem:..."]
-    end
-
-    Hibernate --> PG
-    Hibernate --> MY
-    Hibernate --> H2
-```
-
-### Portability Guarantees in Code:
-1. **Vendor-Agnostic ID Generation**: All JPA entities declare `@GeneratedValue(strategy = GenerationType.UUID)` or natural keys, ensuring compatibility across relational database engines.
-2. **Modular Flyway Migrations**:
-   - `classpath:db/migration/shared`: Master shared catalog and login schemas.
-   - `classpath:db/migration/tenants`: Modular, tenant-scoped schema definitions executed dynamically upon new tenant provisioning.
-3. **Driver-Agnostic External Configuration**: Datasource driver classes, JDBC URLs, and credentials in `application.yml` are 100% externalized via standard Spring environment variables with zero hardcoding.
+- **Migrations**: `classpath:db/migration/shared` holds the shared login and tenant-mapping tables; `classpath:db/migration/tenants` runs for every new tenant schema when an account is created.
+- **Configuration**: the JDBC URL and credentials come from `SPRING_DATASOURCE_*` environment variables; nothing is hard-coded in `application.yml`.
 
 ---
 

@@ -1,7 +1,10 @@
 server:
   port: ${PORT:8080}
   # Behind Caddy: take scheme and client IP from its forwarded headers. Safe only while the app port is reachable from Caddy alone.
-  forward-headers-strategy: framework
+  request:
+    header:
+      forwarded:
+        strategy: framework
 
 spring:
   application:

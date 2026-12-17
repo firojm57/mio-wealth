@@ -1,12 +1,12 @@
 # Security, Authentication & Multi-Tenant Session Architecture
 
-This document provides a comprehensive specification of the security architecture implemented in **Mio Wealth**, covering Spring Security 6, JWT token mechanics with embedded tenant claims, password hashing, stateless sessions, and frontend session recovery.
+This document provides a comprehensive specification of the security architecture implemented in **Mio Wealth**, covering Spring Security 7, JWT token mechanics with embedded tenant claims, password hashing, stateless sessions, and frontend session recovery.
 
 ---
 
-## 1. Spring Security 6 Stateless Filter Chain with Multi-Tenancy
+## 1. Spring Security 7 Stateless Filter Chain with Multi-Tenancy
 
-Mio Wealth uses Spring Security 6 configured with **stateless session creation** (`SessionCreationPolicy.STATELESS`). The server does not maintain server-side HTTP sessions (`HttpSession`) in memory; all authentication state and tenant routing coordinates are carried within signed JSON Web Tokens (JWT).
+Mio Wealth uses Spring Security 7 configured with **stateless session creation** (`SessionCreationPolicy.STATELESS`). The server does not maintain server-side HTTP sessions (`HttpSession`) in memory; all authentication state and tenant routing coordinates are carried within signed JSON Web Tokens (JWT).
 
 ```mermaid
 graph TD
@@ -118,7 +118,7 @@ Passwords stored in `public.user_login.password` are protected using **BCrypt** 
 | One IP address, reset request | 10 per hour | every attempt |
 | One e-mail, reset request | 3 per hour | every attempt; past the limit the request still answers 202 but sends nothing |
 
-Once a key reaches its limit it is blocked for one window from the last attempt; a blocked request answers **429** with `Retry-After` (seconds) and `"Too many attempts. Please try again in N minutes."`, even when the password is right. Counters live in memory, per server instance, and reset on restart; that is enough while one instance runs. Behind Caddy the client IP comes from the forwarded headers (`server.forward-headers-strategy: framework`); Caddy replaces any `X-Forwarded-For` a client sends, and the app port is never published in production, so the IP cannot be faked (see the [deployment guide](deployment.md)).
+Once a key reaches its limit it is blocked for one window from the last attempt; a blocked request answers **429** with `Retry-After` (seconds) and `"Too many attempts. Please try again in N minutes."`, even when the password is right. Counters live in memory, per server instance, and reset on restart; that is enough while one instance runs. Behind Caddy the client IP comes from the forwarded headers (`server.request.header.forwarded.strategy: framework`); Caddy replaces any `X-Forwarded-For` a client sends, and the app port is never published in production, so the IP cannot be faked (see the [deployment guide](deployment.md)).
 
 ### All-or-nothing registration
 `register` creates the tenant schema, runs its migrations and seeds the profile first, and saves the `user_login` row last. If any step fails it drops the new schema (`TenantProvisioningService.dropTenant`) and returns the error, so no half-made account remains and the same user ID can sign up again.

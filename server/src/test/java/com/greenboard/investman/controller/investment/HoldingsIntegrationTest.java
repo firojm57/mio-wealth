@@ -80,7 +80,7 @@ class HoldingsIntegrationTest extends ApiIntegrationTest {
                         """.formatted(price, pct)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        return objectMapper.readTree(body).get("id").asText();
+        return objectMapper.readTree(body).get("id").asString();
     }
 
     private org.springframework.test.web.servlet.ResultActions sell(String token, String id, String price) throws Exception {

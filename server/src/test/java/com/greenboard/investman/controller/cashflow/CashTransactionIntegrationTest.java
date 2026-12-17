@@ -133,6 +133,6 @@ class CashTransactionIntegrationTest extends ApiIntegrationTest {
     }
 
     private String idOf(ResultActions result) throws Exception {
-        return objectMapper.readTree(result.andReturn().getResponse().getContentAsString()).get("id").asText();
+        return objectMapper.readTree(result.andReturn().getResponse().getContentAsString()).get("id").asString();
     }
 }

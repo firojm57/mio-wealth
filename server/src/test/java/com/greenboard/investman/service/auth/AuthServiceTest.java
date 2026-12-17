@@ -20,6 +20,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -89,7 +90,7 @@ class AuthServiceTest {
         User user = new User("Firoj", ENCODER.encode("Str0ng!Passw0rd"), "tenant_x", "firoj@example.com");
         when(userRepository.findByUserIdIgnoreCase(anyString())).thenReturn(Optional.of(user));
         for (int i = 0; i < 5; i++) {
-            assertThatThrownBy(() -> service.login(signIn("firoj", "wrong-password"), "1.1.1." + Math.random()))
+            assertThatThrownBy(() -> service.login(signIn("firoj", "wrong-password"), "1.1.1." + ThreadLocalRandom.current().nextDouble()))
                     .isInstanceOf(BadCredentialsException.class).hasMessage("Invalid user ID or password.");
         }
         assertStatus(() -> service.login(signIn("FIROJ", "Str0ng!Passw0rd"), "2.2.2.2"), HttpStatus.TOO_MANY_REQUESTS);

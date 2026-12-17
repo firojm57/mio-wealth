@@ -31,7 +31,7 @@ class DebtIntegrationTest extends ApiIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.remarks").value("EMI on the 5th"))
                 .andReturn().getResponse().getContentAsString();
-        String id = objectMapper.readTree(body).get("id").asText();
+        String id = objectMapper.readTree(body).get("id").asString();
         debt(token, post(DEBTS), "Card", "CREDIT_CARD", "50000", "36").andExpect(status().isCreated());
 
         debt(token, put(DEBTS + "/" + id), "HDFC Home Loan", "HOME_LOAN", "3420000", "8.5")

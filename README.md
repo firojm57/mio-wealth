@@ -4,7 +4,7 @@
 
 Every pull request and push to `main` runs three checks: server tests against a throwaway Postgres, UI tests plus a production build, and a Docker image build that is never pushed anywhere.
 
-Welcome to **Mio Wealth** (Investman), a cloud-native, enterprise-grade personal finance, wealth portfolio, and investment management platform built with modern **Angular 21** and **Spring Boot 3.4 (Java 21)**.
+Welcome to **Mio Wealth** (Investman), a cloud-native, enterprise-grade personal finance, wealth portfolio, and investment management platform built with modern **Angular 21** and **Spring Boot 4.2 (Java 21)**.
 
 ---
 
@@ -32,7 +32,7 @@ The complete architectural specifications, database schema, security filters, an
 | [**1. High-Level Architecture**](docs/high-level-architecture.md) | High-Level | System topology, enterprise Schema-per-Tenant multi-tenancy, monorepo unified Fat JAR packaging, Docker container orchestration, and SPA routing. |
 | [**2. Low-Level Design**](docs/low-level-design.md) | Low-Level | Class hierarchies, multi-tenancy connection provider & identifier resolver, Spring Data JPA repositories, DTO/VO mapping layers, and global exception handling. |
 | [**3. Database Schema**](docs/database-schema.md) | Low-Level | Schema-per-Tenant ER diagram, master `public` vs isolated `tenant_<uuid>` tables, column types, constraints, and Flyway migration architecture. |
-| [**4. Security & Authentication**](docs/security-architecture.md) | Low & High | Spring Security 6 stateless filter chain, JWT lifecycle with embedded tenant claims, BCrypt hashing, CORS, and session management. |
+| [**4. Security & Authentication**](docs/security-architecture.md) | Low & High | Spring Security 7 stateless filter chain, JWT lifecycle with embedded tenant claims, BCrypt hashing, CORS, and session management. |
 | [**5. REST API Reference**](docs/api-reference.md) | Specification | Complete API catalog for independent endpoints (`/categories`, `/balance/summary`, `/balance/assets`, `/balance/liabilities`, `/investments` full CRUD), payloads, validation rules, and status codes. |
 | [**6. Sequence Diagrams**](docs/sequence-diagrams.md) | Workflows | Step-by-step Mermaid sequence flows for registration & tenant provisioning, login, dynamic schema connection routing, investment CRUD, and session expiration. |
 | [**7. API URL Design & Swagger Guide**](docs/api-design-and-swagger.md) | Standards & Tooling | REST URL conventions, View vs Data routing architecture, and how to generate interactive Swagger UI & OpenAPI 3 specs. |
@@ -52,18 +52,17 @@ graph TD
         UI_E["Vitest 4.1 (Unit Testing Engine)"]
     end
 
-    subgraph Backend["Application Tier (Spring Boot 3.4)"]
+    subgraph Backend["Application Tier (Spring Boot 4.2)"]
         BE_A["Java 21 LTS (Amazon Corretto / Temurin)"]
-        BE_B["Spring Boot 3.4.3 (Cloud-Native Framework)"]
-        BE_C["Spring Security 6 (Stateless JWT Auth)"]
-        BE_D["Spring Data JPA / Hibernate 6.6 (ORM)"]
-        BE_E["HikariCP 5.1 (High-Performance Connection Pooling)"]
-        BE_F["Flyway 10.x (Database Migrations)"]
+        BE_B["Spring Boot 4.2.0 (Cloud-Native Framework)"]
+        BE_C["Spring Security 7 (Stateless JWT Auth)"]
+        BE_D["Spring Data JPA / Hibernate 7.4 (ORM)"]
+        BE_E["HikariCP 7.1 (Connection Pooling)"]
+        BE_F["Flyway 12 (Database Migrations)"]
     end
 
     subgraph Persistence["Data & Infrastructure Tier"]
         DB_A["PostgreSQL 16 Alpine (Primary Database)"]
-        DB_B["Detachable Driver Layer (PostgreSQL / MySQL / H2)"]
         INF_A["Docker Engine & Docker Compose v2"]
         INF_B["Multi-Stage Production Container (Alpine JRE 21)"]
     end
@@ -71,6 +70,8 @@ graph TD
     Frontend -->|HTTP / JSON :8080| Backend
     Backend -->|JDBC / Connection Pool :5432| Persistence
 ```
+
+The server stays on a Spring Boot line that still gets free security fixes: upgrade to the next line before the current one's open-source support ends (see the dates on spring.io/projects/spring-boot#support).
 
 ---
 

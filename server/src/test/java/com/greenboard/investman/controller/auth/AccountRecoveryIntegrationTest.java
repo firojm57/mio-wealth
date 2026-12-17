@@ -12,7 +12,6 @@ import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.after;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
@@ -32,7 +31,7 @@ class AccountRecoveryIntegrationTest extends ApiIntegrationTest {
         mockMvc.perform(auth("/api/v1/auth/register", """
                 {"userId":"%s","password":"%s","firstName":"Test","lastName":"User","email":"%s@Example.com"}
                 """.formatted(id, PASSWORD, id))).andExpect(status().isCreated());
-        String oldSession = "Bearer " + objectMapper.readTree(login(id, PASSWORD)).get("token").asText();
+        String oldSession = "Bearer " + objectMapper.readTree(login(id, PASSWORD)).get("token").asString();
         Thread.sleep(1100); // tokens carry whole seconds; the reset must land in a later second
 
         mockMvc.perform(auth("/api/v1/auth/forgot-password", "{\"email\":\"%s@EXAMPLE.com\"}".formatted(id)))
@@ -57,7 +56,7 @@ class AccountRecoveryIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Your password was changed. Please sign in again."));
         mockMvc.perform(auth("/api/v1/auth/login", "{\"userId\":\"%s\",\"password\":\"%s\"}".formatted(id, PASSWORD)))
                 .andExpect(status().isUnauthorized());
-        String newSession = "Bearer " + objectMapper.readTree(login(id, "N3w!Password")).get("token").asText();
+        String newSession = "Bearer " + objectMapper.readTree(login(id, "N3w!Password")).get("token").asString();
         mockMvc.perform(get("/api/v1/categories").header("Authorization", newSession)).andExpect(status().isOk());
     }
 

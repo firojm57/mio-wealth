@@ -90,7 +90,7 @@ class ApiValidationIntegrationTest extends ApiIntegrationTest {
         rejected(post(INVESTMENTS), investment("Gold", "1000", "2025-01-10").replace("GOLD", "SALARY"), "categoryCode is not a valid investment category");
 
         String id = objectMapper.readTree(send(post(INVESTMENTS), investment("Gold", "1000", "2025-06-01"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asText();
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asString();
         rejected(patch(INVESTMENTS + "/" + id + "/sold"), "{\"sellingPrice\":1200,\"soldDate\":\"2025-01-01T00:00:00\"}",
                 "soldDate must not be before the investment date");
         rejected(patch(INVESTMENTS + "/" + id + "/sold"), "{\"sellingPrice\":-1}", "sellingPrice: must be 0 or more");

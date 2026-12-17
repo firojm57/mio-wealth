@@ -29,7 +29,7 @@ class SavingIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$.accountNumber").doesNotExist())
                 .andExpect(jsonPath("$.tags").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
-        String id = objectMapper.readTree(body).get("id").asText();
+        String id = objectMapper.readTree(body).get("id").asString();
 
         save(token, put("/api/v1/savings/" + id), "SBI PPF", "PPF", "500000", TODAY).andExpect(status().isOk());
         mockMvc.perform(get("/api/v1/savings").header("Authorization", token))

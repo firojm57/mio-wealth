@@ -1,6 +1,6 @@
 # API URL Design, Routing Architecture & Swagger / OpenAPI Guide
 
-This document details the architectural rationale behind REST API URL design, explains why client browser URLs differ from backend API endpoints, and provides a complete guide for generating interactive and static **Swagger / OpenAPI 3** documentation in Spring Boot 3.4.
+This document details the architectural rationale behind REST API URL design, explains why client browser URLs differ from backend API endpoints, and provides a complete guide for generating interactive and static **Swagger / OpenAPI 3** documentation in Spring Boot 4.2.
 
 ---
 
@@ -92,7 +92,7 @@ All endpoints adhere to clean RESTful resource design:
 
 ## 4. How to Generate Swagger / OpenAPI 3 Documentation
 
-In Spring Boot 3.4 (Java 21), the standard framework is **Springdoc-OpenAPI v2**.
+In Spring Boot 4.2 (Java 21), the standard framework is **Springdoc-OpenAPI v3**.
 
 ```mermaid
 graph LR
@@ -105,11 +105,11 @@ graph LR
 ### Step 1: Add Springdoc Dependency to `server/pom.xml`
 
 ```xml
-<!-- OpenAPI 3 & Interactive Swagger UI for Spring Boot 3 -->
+<!-- OpenAPI 3 & Interactive Swagger UI for Spring Boot 4 -->
 <dependency>
     <groupId>org.springdoc</groupId>
     <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-    <version>2.8.5</version>
+    <version>3.3.0</version>
 </dependency>
 ```
 

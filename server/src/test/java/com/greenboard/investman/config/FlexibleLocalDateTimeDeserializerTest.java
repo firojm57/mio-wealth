@@ -1,7 +1,8 @@
 package com.greenboard.investman.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 import com.greenboard.investman.vo.investment.InvestmentRequestVO;
 import com.greenboard.investman.vo.investment.MarkSoldRequestVO;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,10 +18,11 @@ class FlexibleLocalDateTimeDeserializerTest {
 
     @BeforeEach
     void setUp() {
-        objectMapper = new ObjectMapper();
         SimpleModule module = new SimpleModule();
         module.addDeserializer(LocalDateTime.class, new FlexibleLocalDateTimeDeserializer());
-        objectMapper.registerModule(module);
+        objectMapper = JsonMapper.builder()
+                .addModule(module)
+                .build();
     }
 
     @Test

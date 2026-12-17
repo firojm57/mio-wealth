@@ -1,9 +1,9 @@
 package com.greenboard.investman.support;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -40,7 +40,7 @@ public abstract class ApiIntegrationTest {
                         "{\"userId\":\"%s\",\"password\":\"%s\"}".formatted(userId, PASSWORD)))
                 .andReturn().getResponse().getContentAsString();
         JsonNode json = objectMapper.readTree(body);
-        return "Bearer " + json.get("token").asText();
+        return "Bearer " + json.get("token").asString();
     }
 
     /** A sign-up or sign-in from its own random IP, so tests never share the per-IP attempt limits. */
