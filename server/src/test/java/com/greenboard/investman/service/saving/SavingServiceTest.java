@@ -84,6 +84,6 @@ class SavingServiceTest {
 
     private static SavingRequestVO request(String name, String category) {
         return new SavingRequestVO(name, category, new BigDecimal("450000.00"), new BigDecimal("7.10"),
-                LocalDate.now(), null, null, "Tax");
+                LocalDate.now(), null, null);
     }
 }

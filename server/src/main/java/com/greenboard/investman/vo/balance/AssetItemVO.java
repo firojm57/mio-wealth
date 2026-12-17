@@ -24,6 +24,5 @@ public class AssetItemVO {
     private BigDecimal amount;
     private BigDecimal quantity;
     private BigDecimal unitPrice;
-    private String tags;
     private LocalDateTime date;
 }

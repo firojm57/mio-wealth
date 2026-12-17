@@ -10,7 +10,6 @@ import { ToastService } from '../../services/toast.service';
 import { Saving, SavingRequest } from '../../models/saving.model';
 import { ModalDialogComponent } from '../../shared/components/modal-dialog/modal-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
-import { TagInputComponent } from '../../shared/components/tag-input/tag-input.component';
 import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { TableAction, TableColumn } from '../../shared/components/data-table/data-table.model';
 
@@ -23,7 +22,7 @@ function localToday(): string {
 @Component({
   selector: 'app-savings',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, ModalDialogComponent, ConfirmDialogComponent, TagInputComponent, DataTableComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, ModalDialogComponent, ConfirmDialogComponent, DataTableComponent],
   templateUrl: './savings.component.html'
 })
 export class SavingsComponent implements OnInit {
@@ -79,8 +78,7 @@ export class SavingsComponent implements OnInit {
           interestRate: saving.interestRate,
           savingDate: saving.savingDate,
           maturityDate: saving.maturityDate,
-          remarks: saving.remarks ?? '',
-          tags: saving.tags ?? ''
+          remarks: saving.remarks ?? ''
         }
       : this.emptyForm();
     this.isFormOpen.set(true);
@@ -139,8 +137,7 @@ export class SavingsComponent implements OnInit {
       interestRate: null,
       savingDate: localToday(),
       maturityDate: null,
-      remarks: '',
-      tags: ''
+      remarks: ''
     };
   }
 }

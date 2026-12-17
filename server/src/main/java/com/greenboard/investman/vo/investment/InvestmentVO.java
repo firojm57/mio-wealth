@@ -51,7 +51,6 @@ public class InvestmentVO {
     private BigDecimal unrealizedProfitLoss;
     private BigDecimal allocationPercentage;
     private String remarks;
-    private String tags;
 
     public BigDecimal getAmount() {
         return this.buyingPrice;

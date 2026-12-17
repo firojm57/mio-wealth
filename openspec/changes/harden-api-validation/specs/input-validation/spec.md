@@ -47,7 +47,7 @@ Investment, sale, saving balance and cash entry dates SHALL NOT be in the future
 - **THEN** the answer is 400
 
 ### Requirement: Text is trimmed and fits
-Text fields SHALL be trimmed, required text SHALL NOT be blank after trimming, and text SHALL NOT be longer than its stored column (names 150, remarks and tags 255 characters).
+Text fields SHALL be trimmed, required text SHALL NOT be blank after trimming, and text SHALL NOT be longer than its stored column (names 150, remarks 255 characters).
 
 #### Scenario: Blank name
 - **WHEN** a client creates a debt named "   "

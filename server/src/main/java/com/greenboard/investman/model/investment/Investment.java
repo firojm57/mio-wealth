@@ -68,9 +68,6 @@ public class Investment {
     @Column(name = "remarks", length = 255)
     private String remarks;
 
-    @Column(name = "tags", length = 255)
-    private String tags;
-
     @Builder.Default
     @Column(name = "percent_change")
     private BigDecimal percentChange = BigDecimal.ZERO;

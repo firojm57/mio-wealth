@@ -18,7 +18,6 @@ export interface AssetItem {
   amount: number;
   quantity: number;
   unitPrice: number;
-  tags?: string;
   date?: string;
 }
 
@@ -31,7 +30,6 @@ export interface LiabilityItem {
   amount: number;
   interestRate: number;
   remarks?: string;
-  tags?: string;
   createdAt?: string;
 }
 
@@ -41,7 +39,6 @@ export interface LiabilityRequest {
   amount: number;
   interestRate: number;
   remarks?: string;
-  tags?: string;
 }
 
 /** @deprecated response of the deprecated GET /balance; use BalanceMetrics. */

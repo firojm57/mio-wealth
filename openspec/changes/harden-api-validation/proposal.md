@@ -46,7 +46,7 @@ The UI shows these messages to users, and one of its own messages says "Operatin
 
 ## Impact
 
-- Server: `GlobalExceptionHandler`; request VOs in `vo/investment`, `vo/cashflow`, `vo/balance`, `vo/category`, `vo/tag`; services that throw not-found (9 places); `FinancialCategoryRepository` (one derived query); `application.yml` (`spring.data.web.pageable.max-page-size`).
+- Server: `GlobalExceptionHandler`; request VOs in `vo/investment`, `vo/cashflow`, `vo/balance`, `vo/category`; services that throw not-found (9 places); `FinancialCategoryRepository` (one derived query); `application.yml` (`spring.data.web.pageable.max-page-size`).
 - UI: `error.interceptor.ts` messages; forms get the same limits (`max`, `maxlength`) so users see the error before saving.
 - Docs: `docs/low-level-design.md` section 5 (error envelope), `docs/api-reference.md` (limits per field).
 
@@ -55,4 +55,3 @@ The UI shows these messages to users, and one of its own messages says "Operatin
 - Password and user ID rules, login rate limits: `harden-auth`.
 - Sale rules (sell once, gains only): `fix-investment-summary`.
 - Sanitising HTML in stored text: Angular escapes all bound text; this change only adds a check that no template uses `innerHTML`.
-- Returning 200 instead of 201 when a tag that already exists is "created": harmless, left as is.

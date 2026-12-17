@@ -9,7 +9,6 @@ import com.greenboard.investman.repository.category.FinancialCategoryRepository;
 import com.greenboard.investman.repository.investment.InvestmentRepository;
 import com.greenboard.investman.service.cashflow.CashTransactionService;
 import com.greenboard.investman.service.investment.InvestmentService;
-import com.greenboard.investman.service.tag.TagService;
 import com.greenboard.investman.vo.cashflow.CashTransactionRequestVO;
 import com.greenboard.investman.vo.cashflow.TaxProfileVO;
 import com.greenboard.investman.vo.investment.InvestmentRequestVO;
@@ -17,7 +16,6 @@ import com.greenboard.investman.vo.investment.InvestmentSummaryVO;
 import com.greenboard.investman.vo.investment.HoldingVO;
 import com.greenboard.investman.vo.investment.MarkSoldRequestVO;
 import com.greenboard.investman.vo.investment.UpdatePercentageRequestVO;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -38,16 +36,13 @@ public class InvestmentServiceImpl implements InvestmentService {
 
     private final InvestmentRepository investmentRepository;
     private final FinancialCategoryRepository categoryRepository;
-    private final TagService tagService;
     private final CashTransactionService cashTransactionService;
 
     public InvestmentServiceImpl(InvestmentRepository investmentRepository,
                                  FinancialCategoryRepository categoryRepository,
-                                 TagService tagService,
                                  CashTransactionService cashTransactionService) {
         this.investmentRepository = investmentRepository;
         this.categoryRepository = categoryRepository;
-        this.tagService = tagService;
         this.cashTransactionService = cashTransactionService;
     }
 
@@ -82,15 +77,10 @@ public class InvestmentServiceImpl implements InvestmentService {
                 .investmentDate(request.getInvestmentDate() != null ? request.getInvestmentDate() : LocalDateTime.now())
                 .percentChange(request.getPercentChange() != null ? request.getPercentChange() : BigDecimal.ZERO)
                 .remarks(request.getRemarks())
-                .tags(request.getTags())
                 .build();
 
         Investment saved = investmentRepository.save(investment);
         log.info("Saved investment #{}", saved.getId());
-
-        if (StringUtils.isNotBlank(request.getTags())) {
-            tagService.ensureTagsExist(request.getTags(), "INVESTMENT");
-        }
 
         return toHolding(saved);
     }
@@ -118,14 +108,9 @@ public class InvestmentServiceImpl implements InvestmentService {
             investment.setPercentChange(request.getPercentChange());
         }
         investment.setRemarks(request.getRemarks());
-        investment.setTags(request.getTags());
 
         Investment updated = investmentRepository.save(investment);
         log.info("Updated investment #{}", updated.getId());
-
-        if (StringUtils.isNotBlank(request.getTags())) {
-            tagService.ensureTagsExist(request.getTags(), "INVESTMENT");
-        }
 
         return toHolding(updated);
     }
@@ -256,6 +241,6 @@ public class InvestmentServiceImpl implements InvestmentService {
         return new HoldingVO(inv.getId(), inv.getAssetName(), category.getCode(), category.getName(),
                 inv.getQuantity(), inv.getUnitPrice(), inv.getBuyingPrice(), inv.getPercentChange(), inv.getInvestmentDate(),
                 inv.isSold(), inv.getSellingPrice(), inv.getSoldDate(), currentValue, gain, percent(gain, inv.getBuyingPrice()),
-                inv.getRemarks(), inv.getTags());
+                inv.getRemarks());
     }
 }

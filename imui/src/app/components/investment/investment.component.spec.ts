@@ -88,6 +88,15 @@ describe('InvestmentComponent', () => {
     http.expectNone(r => r.method === 'POST');
   });
 
+  it('leaves an empty unit price to the server, which works it out from the total', () => {
+    const http = TestBed.inject(HttpTestingController);
+    Object.assign(component.formData, { assetName: 'Index fund', categoryCode: 'STOCKS', buyingPrice: 100000, quantity: 12.345, unitPrice: 0 });
+    component.saveInvestment();
+    const body = http.expectOne(r => r.method === 'POST').request.body;
+    expect(body.quantity).toBe(12.345);
+    expect(body.unitPrice).toBeUndefined();
+  });
+
   it('should render Unrealized and Realized Profit / Loss cards with positive values', async () => {
     const service = TestBed.inject(InvestmentService);
     service.summary.set({

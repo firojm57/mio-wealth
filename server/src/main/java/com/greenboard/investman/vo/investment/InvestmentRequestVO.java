@@ -47,9 +47,6 @@ public class InvestmentRequestVO {
     @Size(max = 255)
     private String remarks;
 
-    @Size(max = 255)
-    private String tags;
-
     @DecimalMin("-100") @DecimalMax("100000") @Digits(integer = 6, fraction = 2)
     private BigDecimal percentChange;
 }

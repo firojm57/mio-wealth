@@ -27,6 +27,7 @@ class SavingIntegrationTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$.name").value("SBI PPF"))
                 .andExpect(jsonPath("$.savingDate").value(TODAY))
                 .andExpect(jsonPath("$.accountNumber").doesNotExist())
+                .andExpect(jsonPath("$.tags").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
         String id = objectMapper.readTree(body).get("id").asText();
 

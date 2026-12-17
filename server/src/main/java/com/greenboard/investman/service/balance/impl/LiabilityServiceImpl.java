@@ -79,7 +79,6 @@ public class LiabilityServiceImpl implements LiabilityService {
         liability.setAmount(request.getAmount());
         liability.setInterestRate(request.getInterestRate());
         liability.setRemarks(request.getRemarks());
-        liability.setTags(request.getTags());
         return liability;
     }
 
@@ -93,7 +92,6 @@ public class LiabilityServiceImpl implements LiabilityService {
                 .amount(liability.getAmount())
                 .interestRate(liability.getInterestRate())
                 .remarks(liability.getRemarks())
-                .tags(liability.getTags())
                 .createdAt(liability.getCreatedAt())
                 .build();
     }

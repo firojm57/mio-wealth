@@ -16,7 +16,6 @@ export interface InvestmentHolding {
   gain: number;
   gainPercentage: number;
   remarks?: string;
-  tags?: string;
 }
 
 export interface InvestmentDTO {
@@ -28,7 +27,6 @@ export interface InvestmentDTO {
   investmentDate?: string;
   percentChange?: number | null;
   remarks?: string;
-  tags?: string;
 }
 
 export interface MarkSoldDTO {

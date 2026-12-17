@@ -13,7 +13,7 @@
 ## Decisions
 
 - **Extend, don't add.** Add `getLiability(id)` and `updateLiability(id, request)` to `LiabilityService`/`LiabilityServiceImpl` and the two mappings to `BalanceController`. `LiabilityRequestVO` already validates amount (`@Positive`) and interest (`@PositiveOrZero`); add an upper bound of 100 for interest. Create and update share one private `apply(request, liability)` method that resolves the category and rejects a non-LIABILITY domain with 400. Not found uses `ResponseStatusException(NOT_FOUND)`.
-- **UI reuses the pattern from Savings/Investments:** `data-table` for the list, `modal-dialog` form, `confirm-dialog` for delete, `tag-input`, `CategoryService.loadCategories('LIABILITY')`. `BalanceService` gains `updateLiability`; after any change it reloads liabilities and the summary, as `addLiability` already does.
+- **UI reuses the pattern from Savings/Investments:** `data-table` for the list, `modal-dialog` form, `confirm-dialog` for delete, `CategoryService.loadCategories('LIABILITY')`. `BalanceService` gains `updateLiability`; after any change it reloads liabilities and the summary, as `addLiability` already does.
 - **Delete the placeholder markup**; the component's template is the list and the form only.
 
 ## Risks / Trade-offs

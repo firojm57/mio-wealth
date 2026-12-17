@@ -13,6 +13,5 @@ public record SavingVO(
         BigDecimal interestRate,
         LocalDate savingDate,
         LocalDate maturityDate,
-        String remarks,
-        String tags) {
+        String remarks) {
 }

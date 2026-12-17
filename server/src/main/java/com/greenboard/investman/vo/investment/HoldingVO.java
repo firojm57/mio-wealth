@@ -23,6 +23,5 @@ public record HoldingVO(
         BigDecimal currentValue,
         BigDecimal gain,
         BigDecimal gainPercentage,
-        String remarks,
-        String tags) {
+        String remarks) {
 }

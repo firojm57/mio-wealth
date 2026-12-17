@@ -53,7 +53,6 @@ public class CashTransactionServiceImpl implements CashTransactionService {
                 .periodStart(request.getPeriodStart())
                 .periodEnd(request.getPeriodEnd())
                 .remarks(request.getRemarks())
-                .tags(request.getTags())
                 .build();
 
         if (request.getTransferDetail() != null) {
@@ -95,7 +94,6 @@ public class CashTransactionServiceImpl implements CashTransactionService {
         existing.setPeriodStart(request.getPeriodStart());
         existing.setPeriodEnd(request.getPeriodEnd());
         existing.setRemarks(request.getRemarks());
-        existing.setTags(request.getTags());
 
         if (request.getTransferDetail() != null) {
             if (existing.getTransferDetail() == null) {
@@ -182,8 +180,7 @@ public class CashTransactionServiceImpl implements CashTransactionService {
                 String pattern = "%" + search.toLowerCase().trim() + "%";
                 Predicate titleMatch = cb.like(cb.lower(root.get("title")), pattern);
                 Predicate remarksMatch = cb.like(cb.lower(root.get("remarks")), pattern);
-                Predicate tagsMatch = cb.like(cb.lower(root.get("tags")), pattern);
-                predicates.add(cb.or(titleMatch, remarksMatch, tagsMatch));
+                predicates.add(cb.or(titleMatch, remarksMatch));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -223,7 +220,6 @@ public class CashTransactionServiceImpl implements CashTransactionService {
                 .periodStart(entity.getPeriodStart())
                 .periodEnd(entity.getPeriodEnd())
                 .remarks(entity.getRemarks())
-                .tags(entity.getTags())
                 .transferDetail(transferVO)
                 .taxProfile(taxVO)
                 .createdAt(entity.getCreatedAt())

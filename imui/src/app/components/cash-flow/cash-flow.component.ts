@@ -15,7 +15,6 @@ import {
 import { FinancialDomain, getDomainIcon } from '../../models/category.model';
 import { ModalDialogComponent } from '../../shared/components/modal-dialog/modal-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
-import { TagInputComponent } from '../../shared/components/tag-input/tag-input.component';
 import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { TableColumn, TableAction, TablePagination } from '../../shared/components/data-table/data-table.model';
 
@@ -29,7 +28,6 @@ import { MAX_AMOUNT, isValidAmount } from '../../models/limits';
     TranslateModule,
     ModalDialogComponent,
     ConfirmDialogComponent,
-    TagInputComponent,
     DataTableComponent
   ],
   templateUrl: './cash-flow.component.html',
@@ -196,7 +194,6 @@ export class CashFlowComponent implements OnInit {
       periodStart: item.periodStart ?? null,
       periodEnd: item.periodEnd ?? null,
       remarks: item.remarks ?? null,
-      tags: item.tags ?? undefined,
       transferDetail: item.transferDetail
         ? {
             source: item.transferDetail.source,
@@ -314,7 +311,6 @@ export class CashFlowComponent implements OnInit {
       periodStart: type === 'INCOME' ? today.slice(0, 8) + '01' : null,
       periodEnd: type === 'INCOME' ? today : null,
       remarks: '',
-      tags: '',
       transferDetail: type === 'TRANSFER' ? { source: '', destination: '', transferKind: 'FAMILY' } : null,
       taxProfile: null
     };

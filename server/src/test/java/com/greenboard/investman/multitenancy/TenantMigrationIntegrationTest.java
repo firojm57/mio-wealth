@@ -42,6 +42,15 @@ class TenantMigrationIntegrationTest {
     }
 
     @Test
+    void newSchemaClassifiesByCategoryOnlyWithNoTags() {
+        tenants.provisionTenant(schema);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM information_schema.tables WHERE table_schema = ? AND table_name = 'tag'",
+                Integer.class, schema)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM information_schema.columns WHERE table_schema = ? AND column_name = 'tags'",
+                Integer.class, schema)).isZero();
+    }
+
+    @Test
     void failingMigrationLeavesTheSchemaAsItWasAndStopsMigrateAll() {
         tenants.provisionTenant(schema);
         String before = currentVersion();

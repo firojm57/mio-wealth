@@ -65,12 +65,11 @@ public class SavingService {
         saving.setSavingDate(request.savingDate());
         saving.setMaturityDate(request.maturityDate());
         saving.setRemarks(request.remarks());
-        saving.setTags(request.tags());
         return saving;
     }
 
     private static SavingVO toVO(Saving s) {
         return new SavingVO(s.getId(), s.getName(), s.getCategory().getCode(), s.getCategory().getName(), s.getAmount(),
-                s.getInterestRate(), s.getSavingDate(), s.getMaturityDate(), s.getRemarks(), s.getTags());
+                s.getInterestRate(), s.getSavingDate(), s.getMaturityDate(), s.getRemarks());
     }
 }

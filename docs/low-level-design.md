@@ -154,7 +154,6 @@ public class InvestmentServiceImpl implements InvestmentService {
 
     public InvestmentServiceImpl(InvestmentRepository investmentRepository,
                                  FinancialCategoryRepository categoryRepository,
-                                 TagService tagService,
                                  CashTransactionService cashTransactionService) { /* assign fields */ }
 
     @Override

@@ -83,6 +83,6 @@ class LiabilityServiceTest {
     }
 
     private static LiabilityRequestVO request(String name, String category, String amount) {
-        return new LiabilityRequestVO(name, category, new BigDecimal(amount), new BigDecimal("8.5"), "Paid on time", null);
+        return new LiabilityRequestVO(name, category, new BigDecimal(amount), new BigDecimal("8.5"), "Paid on time");
     }
 }

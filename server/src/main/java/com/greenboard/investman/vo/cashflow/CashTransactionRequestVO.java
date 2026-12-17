@@ -46,9 +46,6 @@ public class CashTransactionRequestVO {
     @Size(max = 500)
     private String remarks;
 
-    @Size(max = 255)
-    private String tags;
-
     @Valid
     private TransferDetailVO transferDetail;
 

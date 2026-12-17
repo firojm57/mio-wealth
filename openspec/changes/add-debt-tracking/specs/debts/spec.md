@@ -7,7 +7,7 @@ Defines how a user records their loans and dues (home, vehicle, education and pe
 ## ADDED Requirements
 
 ### Requirement: Record debts
-A signed-in user SHALL be able to add, edit and delete debts on the Debt page, each with a name, a LIABILITY category, an outstanding amount, an interest rate, and optional remarks and tags.
+A signed-in user SHALL be able to add, edit and delete debts on the Debt page, each with a name, a LIABILITY category, an outstanding amount, an interest rate, and optional remarks.
 
 #### Scenario: Add a home loan
 - **WHEN** a user adds "HDFC Home Loan", category Home Loan, ₹35,00,000 at 8.5%

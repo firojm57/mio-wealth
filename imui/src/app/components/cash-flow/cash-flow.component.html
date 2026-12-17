@@ -87,7 +87,7 @@
             type="text"
             [ngModel]="cashFlowService.searchQuery()"
             (ngModelChange)="onSearchChange($event)"
-            placeholder="Search by title, tag..."
+            placeholder="Search by title or remarks..."
             class="bg-card border border-border text-text-primary text-xs rounded-full pl-8 pr-3 py-1.5 w-44 sm:w-56 focus:outline-none focus:border-accent-primary"
           />
           <svg class="w-3.5 h-3.5 text-text-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -246,37 +246,25 @@
       </div>
     </div>
 
-    <!-- Category & Tags Row -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div>
-        <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Category *</label>
-        <select
-          [(ngModel)]="formData.categoryCode"
-          name="categoryCode"
-          required
-          class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm focus:outline-none transition-colors cursor-pointer"
-          [ngClass]="formSubmitted() && !formData.categoryCode
-            ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20'
-            : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
-        >
-          <option value="" disabled>Select category</option>
-          @for (cat of domainCategories(); track cat.code) {
-            <option [value]="cat.code">{{ cat.name }}</option>
-          }
-        </select>
-        @if (formSubmitted() && !formData.categoryCode) {
-          <p class="text-[11px] font-medium text-feedback-danger mt-1">Please select a category.</p>
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Category *</label>
+      <select
+        [(ngModel)]="formData.categoryCode"
+        name="categoryCode"
+        required
+        class="w-full px-4 py-2.5 rounded-xl border bg-background text-text-primary text-sm focus:outline-none transition-colors cursor-pointer"
+        [ngClass]="formSubmitted() && !formData.categoryCode
+          ? 'border-feedback-danger focus:ring-2 focus:ring-feedback-danger/20'
+          : 'border-border focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary'"
+      >
+        <option value="" disabled>Select category</option>
+        @for (cat of domainCategories(); track cat.code) {
+          <option [value]="cat.code">{{ cat.name }}</option>
         }
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">Tags</label>
-        <app-tag-input
-          [(tagsString)]="formData.tags"
-          [domain]="activeTab"
-          placeholder="Select or type tags..."
-        ></app-tag-input>
-      </div>
+      </select>
+      @if (formSubmitted() && !formData.categoryCode) {
+        <p class="text-[11px] font-medium text-feedback-danger mt-1">Please select a category.</p>
+      }
     </div>
 
     <!-- Temporal Coverage (For INCOME Tab) -->

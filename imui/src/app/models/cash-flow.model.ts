@@ -35,7 +35,6 @@ export interface CashTransaction {
   periodStart?: string | null;
   periodEnd?: string | null;
   remarks?: string | null;
-  tags?: string | null;
   transferDetail?: TransferDetail | null;
   taxProfile?: TaxProfile | null;
   createdAt?: string;
@@ -51,7 +50,6 @@ export interface CashTransactionRequest {
   periodStart?: string | null;
   periodEnd?: string | null;
   remarks?: string | null;
-  tags?: string;
   transferDetail?: TransferDetail | null;
   taxProfile?: TaxProfile | null;
 }

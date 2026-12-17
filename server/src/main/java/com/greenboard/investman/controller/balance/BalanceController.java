@@ -104,7 +104,7 @@ public class BalanceController {
     }
 
     @PutMapping("/liabilities/{id}")
-    @Operation(summary = "Update Liability", description = "Updates a debt's name, category, outstanding amount, interest rate, remarks and tags.")
+    @Operation(summary = "Update Liability", description = "Updates a debt's name, category, outstanding amount, interest rate and remarks.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Liability updated"),
             @ApiResponse(responseCode = "400", description = "Validation error or not a debt category"),

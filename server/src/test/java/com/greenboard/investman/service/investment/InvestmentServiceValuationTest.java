@@ -7,7 +7,6 @@ import com.greenboard.investman.repository.category.FinancialCategoryRepository;
 import com.greenboard.investman.repository.investment.InvestmentRepository;
 import com.greenboard.investman.service.cashflow.CashTransactionService;
 import com.greenboard.investman.service.investment.impl.InvestmentServiceImpl;
-import com.greenboard.investman.service.tag.TagService;
 import com.greenboard.investman.vo.cashflow.CashTransactionRequestVO;
 import com.greenboard.investman.vo.investment.HoldingVO;
 import com.greenboard.investman.vo.investment.InvestmentRequestVO;
@@ -47,14 +46,13 @@ class InvestmentServiceValuationTest {
 
     @Mock private InvestmentRepository investmentRepository;
     @Mock(answer = Answers.CALLS_REAL_METHODS) private FinancialCategoryRepository categoryRepository;
-    @Mock private TagService tagService;
     @Mock private CashTransactionService cashTransactionService;
 
     private InvestmentService investmentService;
 
     @BeforeEach
     void setUp() {
-        investmentService = new InvestmentServiceImpl(investmentRepository, categoryRepository, tagService, cashTransactionService);
+        investmentService = new InvestmentServiceImpl(investmentRepository, categoryRepository, cashTransactionService);
     }
 
     @Test
@@ -72,14 +70,13 @@ class InvestmentServiceValuationTest {
 
         HoldingVO result = investmentService.createInvestment(InvestmentRequestVO.builder()
                 .assetName("Nifty Index").categoryCode("STOCKS").buyingPrice(bd("100000")).quantity(bd("10"))
-                .percentChange(bd("15")).tags("Index").build());
+                .percentChange(bd("15")).build());
 
         assertFalse(result.sold());
         assertAmount("10000", result.unitPrice());
         assertAmount("115000", result.currentValue());
         assertAmount("15000", result.gain());
         assertAmount("15", result.gainPercentage());
-        verify(tagService).ensureTagsExist("Index", "INVESTMENT");
     }
 
     @Test

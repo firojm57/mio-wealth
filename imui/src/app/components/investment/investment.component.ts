@@ -9,7 +9,6 @@ import { InvestmentDTO, InvestmentHolding, MarkSoldDTO } from '../../models/inve
 import { CategoryDTO, getDomainIcon } from '../../models/category.model';
 import { ModalDialogComponent } from '../../shared/components/modal-dialog/modal-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
-import { TagInputComponent } from '../../shared/components/tag-input/tag-input.component';
 import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { TableColumn, TableAction } from '../../shared/components/data-table/data-table.model';
 
@@ -23,7 +22,6 @@ import { MAX_AMOUNT, isValidAmount } from '../../models/limits';
     TranslateModule,
     ModalDialogComponent,
     ConfirmDialogComponent,
-    TagInputComponent,
     DataTableComponent
   ],
   templateUrl: './investment.component.html',
@@ -187,8 +185,7 @@ export class InvestmentComponent implements OnInit {
       unitPrice: holding.unitPrice,
       investmentDate: holding.investmentDate ? holding.investmentDate.split('T')[0] : this.getTodayDate(),
       percentChange: holding.percentChange,
-      remarks: holding.remarks || '',
-      tags: holding.tags || ''
+      remarks: holding.remarks || ''
     };
     this.isFormOpen.set(true);
   }
@@ -215,6 +212,8 @@ export class InvestmentComponent implements OnInit {
     const id = this.editingId();
     const payload: InvestmentDTO = {
       ...this.formData,
+      quantity: this.formData.quantity || undefined,
+      unitPrice: this.formData.unitPrice || undefined,
       percentChange: this.formData.percentChange ?? 0,
       investmentDate: this.formData.investmentDate && !this.formData.investmentDate.includes('T')
         ? `${this.formData.investmentDate}T00:00:00`
@@ -409,8 +408,7 @@ export class InvestmentComponent implements OnInit {
       unitPrice: 0,
       investmentDate: this.getTodayDate(),
       percentChange: 0,
-      remarks: '',
-      tags: ''
+      remarks: ''
     };
   }
 

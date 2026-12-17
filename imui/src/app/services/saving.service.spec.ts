@@ -6,7 +6,7 @@ import { Saving, SavingRequest } from '../models/saving.model';
 
 const saving = (id: string, amount: number): Saving => ({
   id, name: id, categoryCode: 'PPF', categoryName: 'PPF', amount, interestRate: null,
-  savingDate: '2026-01-01', maturityDate: null, remarks: null, tags: null
+  savingDate: '2026-01-01', maturityDate: null, remarks: null
 });
 
 describe('SavingService', () => {
@@ -29,7 +29,7 @@ describe('SavingService', () => {
   });
 
   it('reloads the list and the balance summary after a change', () => {
-    const body: SavingRequest = { name: 'FD', categoryCode: 'FD', amount: 1000, interestRate: 7.1, savingDate: '2026-12-01', maturityDate: null, remarks: '', tags: '' };
+    const body: SavingRequest = { name: 'FD', categoryCode: 'FD', amount: 1000, interestRate: 7.1, savingDate: '2026-12-01', maturityDate: null, remarks: '' };
     service.createSaving(body).subscribe();
     const post = http.expectOne(r => r.method === 'POST' && r.url.endsWith('/savings'));
     expect(post.request.body).toEqual(body);

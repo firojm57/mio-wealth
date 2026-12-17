@@ -44,9 +44,6 @@ public class Liability {
     @Column(name = "remarks", length = 255)
     private String remarks;
 
-    @Column(name = "tags", length = 255)
-    private String tags;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_code", nullable = false)
     private FinancialCategory category;

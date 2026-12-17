@@ -180,7 +180,6 @@ Retrieves all asset holdings aggregated from the tenant's investments and liquid
       "domain": "INVESTMENT",
       "value": 452300.0,
       "changeRate": 6.4,
-      "tags": "#retirement #equity",
       "updatedAt": "2026-09-20T10:30:00"
     }
   ]
@@ -203,7 +202,6 @@ Retrieves all asset holdings aggregated from the tenant's investments and liquid
       "amount": 3500000.00,
       "interestRate": 8.50,
       "remarks": "EMI on the 5th",
-      "tags": "Tax-saving",
       "createdAt": "2026-09-20T10:00:00"
     }
   ]
@@ -221,8 +219,7 @@ Retrieves all asset holdings aggregated from the tenant's investments and liquid
   "categoryCode": "HOME_LOAN",
   "amount": 3500000.00,
   "interestRate": 8.5,
-  "remarks": "EMI on the 5th",
-  "tags": "Tax-saving"
+  "remarks": "EMI on the 5th"
 }
 ```
 `name`, `categoryCode`, `amount` (more than 0) and `interestRate` (0 to 100) are required. **HTTP 400** with `ErrorResponseVO` if a rule fails or the category is not a LIABILITY category (`HOME_LOAN`, `AUTO_LOAN`, `PERSONAL_LOAN`, `EDUCATION_LOAN`, `CREDIT_CARD` or a custom one).
@@ -296,8 +293,7 @@ All `/api/v1/investments` endpoints need `Bearer <JWT_TOKEN>` and return [`Holdi
       "currentValue": 120000.00,
       "gain": 20000.00,
       "gainPercentage": 20.00,
-      "remarks": null,
-      "tags": "LONG_TERM"
+      "remarks": null
     }
   ]
   ```
@@ -317,8 +313,7 @@ All `/api/v1/investments` endpoints need `Bearer <JWT_TOKEN>` and return [`Holdi
   "unitPrice": 8100.4050,
   "investmentDate": "2026-09-20T00:00:00",
   "percentChange": 0,
-  "remarks": "SIP",
-  "tags": "LONG_TERM"
+  "remarks": "SIP"
 }
 ```
 `quantity` defaults to 1 and may be fractional; `unitPrice` defaults to `buyingPrice ÷ quantity`. **HTTP 201 Created**.
@@ -375,8 +370,7 @@ All `/api/v1/savings` endpoints need `Bearer <JWT_TOKEN>` and return [`SavingVO`
       "interestRate": 7.10,
       "savingDate": "2026-04-01",
       "maturityDate": "2041-03-31",
-      "remarks": null,
-      "tags": "Tax-saving"
+      "remarks": null
     }
   ]
   ```
@@ -394,11 +388,10 @@ All `/api/v1/savings` endpoints need `Bearer <JWT_TOKEN>` and return [`SavingVO`
   "interestRate": 7.10,
   "savingDate": "2026-04-01",
   "maturityDate": "2041-03-31",
-  "remarks": null,
-  "tags": "Tax-saving"
+  "remarks": null
 }
 ```
-`name` (up to 150 characters), `categoryCode`, `amount` (0 to 9,999,999,999,999.99) and `savingDate` (not in the future, India time) are required; `interestRate` is 0 to 100; `remarks` and `tags` are up to 255 characters. **HTTP 201 Created**; **HTTP 400** with `ErrorResponseVO` if a rule fails or the category is not a SAVING category.
+`name` (up to 150 characters), `categoryCode`, `amount` (0 to 9,999,999,999,999.99) and `savingDate` (not in the future, India time) are required; `interestRate` is 0 to 100; `remarks` is up to 255 characters. **HTTP 201 Created**; **HTTP 400** with `ErrorResponseVO` if a rule fails or the category is not a SAVING category.
 
 ### 5.4 Update Saving
 `PUT /api/v1/savings/{id}` with the same body and rules. **HTTP 200 OK**; **HTTP 404** if it does not exist.
@@ -449,12 +442,11 @@ Every error answer is an `ErrorResponseVO` (`timestamp`, `status`, `error`, `mes
 | Cash entry | `title` | required, up to 150 characters |
 | Cash entry | `transactionDate` | required, not in the future |
 | Cash entry | `categoryCode` | must belong to the entry's type (an INCOME category for income, and so on) |
-| Cash entry | `remarks` / `tags` | up to 500 / 255 characters |
+| Cash entry | `remarks` | up to 500 characters |
 | Cash entry transfer | `source` / `destination` | up to 100 characters; `transferKind` required |
 | Cash entry tax | `financialYear` | up to 10 characters; worked out from the date when left out |
 | Debt | `name` | required, up to 150 characters; `interestRate` 0 to 100 |
 | Saving | `name` | required, up to 150 characters; `interestRate` 0 to 100 |
 | Category | `code` | 2 to 50 capital letters, digits or underscores; an existing code answers **409** |
 | Category | `name` / `description` | up to 100 / 255 characters |
-| Tag | `name` / `domain` | up to 50 / 30 characters |
-| Debt, saving, investment | `remarks`, `tags` | up to 255 characters |
+| Debt, saving, investment | `remarks` | up to 255 characters |

@@ -8,7 +8,6 @@ import { ToastService } from '../../services/toast.service';
 import { LiabilityItem, LiabilityRequest } from '../../models/balance.model';
 import { ModalDialogComponent } from '../../shared/components/modal-dialog/modal-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
-import { TagInputComponent } from '../../shared/components/tag-input/tag-input.component';
 import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { TableAction, TableColumn } from '../../shared/components/data-table/data-table.model';
 
@@ -18,13 +17,12 @@ interface DebtForm {
   amount: number | null;
   interestRate: number | null;
   remarks: string;
-  tags: string;
 }
 
 @Component({
   selector: 'app-debt',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, ModalDialogComponent, ConfirmDialogComponent, TagInputComponent, DataTableComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, ModalDialogComponent, ConfirmDialogComponent, DataTableComponent],
   templateUrl: './debt.component.html'
 })
 export class DebtComponent implements OnInit {
@@ -71,8 +69,7 @@ export class DebtComponent implements OnInit {
           categoryCode: debt.categoryCode,
           amount: debt.amount,
           interestRate: debt.interestRate,
-          remarks: debt.remarks ?? '',
-          tags: debt.tags ?? ''
+          remarks: debt.remarks ?? ''
         }
       : this.emptyForm();
     this.isFormOpen.set(true);
@@ -130,8 +127,7 @@ export class DebtComponent implements OnInit {
       categoryCode: this.categoryService.categories()[0]?.code ?? '',
       amount: null,
       interestRate: null,
-      remarks: '',
-      tags: ''
+      remarks: ''
     };
   }
 }

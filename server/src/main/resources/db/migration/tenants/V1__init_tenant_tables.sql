@@ -92,26 +92,7 @@ INSERT INTO category (code, name, domain, description, is_custom) VALUES
 ('REMITTANCE', 'Remittance', 'TRANSFER', 'Inward or outward remittance', false)
 ON CONFLICT (code) DO NOTHING;
 
--- 4. Tenant Tag Catalog
-CREATE TABLE IF NOT EXISTS tag (
-    id VARCHAR(36) NOT NULL PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE,
-    domain VARCHAR(30) NOT NULL DEFAULT 'INVESTMENT',
-    is_system BOOLEAN NOT NULL DEFAULT false,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
--- Seed standard investment tags
-INSERT INTO tag (id, name, domain, is_system) VALUES
-('tag-long-term', 'Long-term', 'INVESTMENT', true),
-('tag-high-growth', 'High-growth', 'INVESTMENT', true),
-('tag-dividend', 'Dividend', 'INVESTMENT', true),
-('tag-defensive', 'Defensive', 'INVESTMENT', true),
-('tag-tax-saving', 'Tax-saving', 'INVESTMENT', true),
-('tag-speculative', 'Speculative', 'INVESTMENT', true)
-ON CONFLICT (name) DO NOTHING;
-
--- 5. Tenant Investments
+-- 4. Tenant Investments
 CREATE TABLE IF NOT EXISTS investment (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     asset_name VARCHAR(150) NOT NULL,
@@ -125,11 +106,10 @@ CREATE TABLE IF NOT EXISTS investment (
     sold_date TIMESTAMP,
     percent_change NUMERIC(9,2) DEFAULT 0,
     remarks VARCHAR(255),
-    tags VARCHAR(255),
     CONSTRAINT fk_investment_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 6. Tenant Savings & Schemes
+-- 5. Tenant Savings & Schemes
 CREATE TABLE IF NOT EXISTS saving (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -138,12 +118,11 @@ CREATE TABLE IF NOT EXISTS saving (
     saving_date DATE NOT NULL DEFAULT CURRENT_DATE,
     maturity_date DATE,
     remarks VARCHAR(255),
-    tags VARCHAR(255),
     category_code VARCHAR(50) NOT NULL,
     CONSTRAINT fk_saving_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 7. Tenant Liabilities & Debts
+-- 6. Tenant Liabilities & Debts
 CREATE TABLE IF NOT EXISTS liability (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -151,12 +130,11 @@ CREATE TABLE IF NOT EXISTS liability (
     interest_rate NUMERIC(7,2) NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     remarks VARCHAR(255),
-    tags VARCHAR(255),
     category_code VARCHAR(50) NOT NULL,
     CONSTRAINT fk_liability_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 8. Tenant Expenses
+-- 7. Tenant Expenses
 CREATE TABLE IF NOT EXISTS expense (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     title VARCHAR(150) NOT NULL,
@@ -164,12 +142,11 @@ CREATE TABLE IF NOT EXISTS expense (
     expense_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     payment_method VARCHAR(50) NOT NULL DEFAULT 'UPI',
     remarks VARCHAR(255),
-    tags VARCHAR(255),
     category_code VARCHAR(50) NOT NULL,
     CONSTRAINT fk_expense_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 9. Tenant Cash Flow Ledger (Core)
+-- 8. Tenant Cash Flow Ledger (Core)
 CREATE TABLE IF NOT EXISTS cash_transaction (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     transaction_type VARCHAR(20) NOT NULL, -- 'INCOME', 'EXPENSE', 'TRANSFER'
@@ -180,13 +157,12 @@ CREATE TABLE IF NOT EXISTS cash_transaction (
     period_start DATE,
     period_end DATE,
     remarks VARCHAR(500),
-    tags VARCHAR(255),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT fk_cash_txn_category FOREIGN KEY (category_code) REFERENCES category (code)
 );
 
--- 10. Transfer Detail Extension (TRANSFER transactions only)
+-- 9. Transfer Detail Extension (TRANSFER transactions only)
 CREATE TABLE IF NOT EXISTS transfer_detail (
     transaction_id VARCHAR(36) NOT NULL PRIMARY KEY,
     source VARCHAR(100),
@@ -195,7 +171,7 @@ CREATE TABLE IF NOT EXISTS transfer_detail (
     CONSTRAINT fk_transfer_cash_txn FOREIGN KEY (transaction_id) REFERENCES cash_transaction (id) ON DELETE CASCADE
 );
 
--- 11. Tax Profile Extension (Fiscal reporting and future tax calculations)
+-- 10. Tax Profile Extension (Fiscal reporting and future tax calculations)
 CREATE TABLE IF NOT EXISTS tax_profile (
     transaction_id VARCHAR(36) NOT NULL PRIMARY KEY,
     financial_year VARCHAR(10) NOT NULL,
@@ -206,7 +182,6 @@ CREATE TABLE IF NOT EXISTS tax_profile (
 
 -- Indexes for lightning fast queries within tenant schema
 CREATE INDEX IF NOT EXISTS idx_category_domain ON category(domain);
-CREATE INDEX IF NOT EXISTS idx_tag_domain ON tag(domain);
 CREATE INDEX IF NOT EXISTS idx_investment_category ON investment(category_code);
 CREATE INDEX IF NOT EXISTS idx_investment_is_sold ON investment(is_sold);
 CREATE INDEX IF NOT EXISTS idx_saving_category ON saving(category_code);

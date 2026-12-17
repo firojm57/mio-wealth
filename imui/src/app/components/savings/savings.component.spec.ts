@@ -13,7 +13,7 @@ registerLocaleData(localeEnIn);
 
 const saving = (id: string, name: string, amount: number): Saving => ({
   id, name, categoryCode: 'PPF', categoryName: 'PPF', amount, interestRate: 7.1,
-  savingDate: '2026-01-01', maturityDate: null, remarks: null, tags: null
+  savingDate: '2026-01-01', maturityDate: null, remarks: null
 });
 
 describe('SavingsComponent', () => {

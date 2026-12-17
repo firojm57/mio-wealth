@@ -13,7 +13,7 @@ Firoj's product rule: savings are shown from the user's own data, either entered
   - saving category (EPF, PPF, SSY, NPS, FD, RD, Savings account, Cash, or a custom saving category);
   - current balance and the date it was last checked;
   - optional interest rate and maturity date;
-  - remarks and tags.
+  - remarks.
 - The page shows the total of all saving accounts and, from the user's income and spending, how much they saved this month.
 - **API:** `GET/POST /api/v1/savings`, `GET/PUT/DELETE /api/v1/savings/{id}`. The category must be a SAVING category.
 - **BREAKING (schema)**: the `saving` table in the tenant `V1` script gets `name` in place of `institution_name`, new `interest_rate` and `maturity_date` columns, and loses `account_number` and `action` (edited directly before the first release; local databases are recreated). Full account numbers are not needed for tracking and should not be stored; `action` was never used.

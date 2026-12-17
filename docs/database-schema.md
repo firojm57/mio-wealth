@@ -74,7 +74,6 @@ erDiagram
         timestamp sold_date "Sold At"
         numeric(7_2) percent_change "Value Change %"
         varchar(255) remarks "Notes"
-        varchar(255) tags "Tags"
     }
 
     tenant_saving {
@@ -85,7 +84,6 @@ erDiagram
         date saving_date "Since"
         date maturity_date "Matures On"
         varchar(255) remarks "Notes"
-        varchar(255) tags "Tags"
         varchar(50) category_code FK "Category"
     }
 
@@ -96,7 +94,6 @@ erDiagram
         numeric(7_2) interest_rate "Annual Interest Rate %"
         timestamp created_at "Creation Timestamp"
         varchar(255) remarks "Notes"
-        varchar(255) tags "Tags"
         varchar(50) category_code FK "Category"
     }
 
@@ -107,7 +104,6 @@ erDiagram
         double_precision amount "Expenditure Amount"
         timestamp expense_date "Transaction Date"
         varchar(50) payment_method "Payment Channel (UPI, CARD, CASH)"
-        varchar(255) tags "Expense Tags"
     }
 ```
 
@@ -214,7 +210,6 @@ Stores portfolio holdings, equities, funds, real estate, and bonds owned by the 
 | `sold_date` | `TIMESTAMP` | `NULL` | — | When it was sold. |
 | `percent_change` | `NUMERIC(7,2)` | `NULL` | `DEFAULT 0` | Change in value since purchase, in percent. |
 | `remarks` | `VARCHAR(255)` | `NULL` | — | Notes. |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Tags. |
 
 * **Foreign Key**: `CONSTRAINT fk_investment_category FOREIGN KEY (category_code) REFERENCES category(code)`
 
@@ -233,7 +228,6 @@ Tracks liquid cash, bank deposits, provident funds, and emergency balances.
 | `saving_date` | `DATE` | `NOT NULL` | `DEFAULT CURRENT_DATE` | Day the account was opened or first recorded. |
 | `maturity_date` | `DATE` | `NULL` | — | Day it matures, if it does. |
 | `remarks` | `VARCHAR(255)` | `NULL` | — | Notes. |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Comma-separated tags. |
 | `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (category)` | Saving category (e.g. `PPF`). |
 
 * **Foreign Key**: `CONSTRAINT fk_saving_category FOREIGN KEY (category_code) REFERENCES category(code)`
@@ -252,7 +246,6 @@ Tracks debt obligations, mortgages, vehicle loans, and credit card balances.
 | `interest_rate`| `NUMERIC(7,2)` | `NOT NULL` | `DEFAULT 0` | Annual interest rate in percent. |
 | `created_at` | `TIMESTAMP` | `NOT NULL` | `DEFAULT CURRENT_TIMESTAMP` | Creation timestamp. |
 | `remarks` | `VARCHAR(255)` | `NULL` | — | Notes. |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Tags. |
 | `category_code` | `VARCHAR(50)` | `NOT NULL` | `FK (category)` | Liability category (e.g. `HOME_LOAN`). |
 
 * **Foreign Key**: `CONSTRAINT fk_liability_category FOREIGN KEY (category_code) REFERENCES category(code)`
@@ -271,7 +264,6 @@ Tracks recurring and ad-hoc expenditures.
 | `amount` | `DOUBLE PRECISION`| `NOT NULL` | — | Outflow expenditure. |
 | `expense_date` | `TIMESTAMP` | `NOT NULL` | — | Date of transaction. |
 | `payment_method`| `VARCHAR(50)` | `NULL` | — | Payment channel (`UPI`, `CARD`, `CASH`). |
-| `tags` | `VARCHAR(255)` | `NULL` | — | Budget tags. |
 
 * **Foreign Key**: `CONSTRAINT fk_expense_category FOREIGN KEY (category_code) REFERENCES public.financial_category(code)`
 

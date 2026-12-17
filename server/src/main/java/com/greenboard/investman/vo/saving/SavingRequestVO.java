@@ -20,6 +20,5 @@ public record SavingRequestVO(
         @DecimalMin("0") @DecimalMax("100") @Digits(integer = 3, fraction = 2) BigDecimal interestRate,
         @NotNull @PastOrPresent LocalDate savingDate,
         LocalDate maturityDate,
-        @Size(max = 255) String remarks,
-        @Size(max = 255) String tags) {
+        @Size(max = 255) String remarks) {
 }

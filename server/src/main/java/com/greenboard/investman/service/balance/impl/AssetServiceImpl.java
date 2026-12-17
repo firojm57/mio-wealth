@@ -43,7 +43,6 @@ public class AssetServiceImpl implements AssetService {
                     .amount(saving.getAmount())
                     .quantity(BigDecimal.ONE)
                     .unitPrice(saving.getAmount())
-                    .tags(saving.getTags())
                     .date(saving.getSavingDate().atStartOfDay())
                     .build());
         }
@@ -60,7 +59,6 @@ public class AssetServiceImpl implements AssetService {
                         .amount(inv.currentValue())
                         .quantity(inv.getQuantity())
                         .unitPrice(inv.getUnitPrice())
-                        .tags(inv.getTags())
                         .date(inv.getInvestmentDate())
                         .build());
             }

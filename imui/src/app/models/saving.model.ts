@@ -9,7 +9,6 @@ export interface Saving {
   savingDate: string;
   maturityDate: string | null;
   remarks: string | null;
-  tags: string | null;
 }
 
 /** Create or update body (`SavingRequestVO`); dates are `yyyy-MM-dd`. */
@@ -21,5 +20,4 @@ export interface SavingRequest {
   savingDate: string;
   maturityDate: string | null;
   remarks: string;
-  tags: string;
 }

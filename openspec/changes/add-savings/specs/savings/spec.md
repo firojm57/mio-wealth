@@ -7,7 +7,7 @@ Defines how a user records saving accounts (EPF, PPF, SSY, NPS, FD, RD, savings 
 ## ADDED Requirements
 
 ### Requirement: Record saving accounts
-A signed-in user SHALL be able to add, edit and delete saving accounts, each with a name, a SAVING category, a current balance and the date of that balance, and optionally an interest rate, a maturity date, remarks and tags.
+A signed-in user SHALL be able to add, edit and delete saving accounts, each with a name, a SAVING category, a current balance and the date of that balance, and optionally an interest rate, a maturity date and remarks.
 
 #### Scenario: Add a PPF
 - **WHEN** a user adds "SBI PPF", category PPF, balance ₹4,50,000 as of today

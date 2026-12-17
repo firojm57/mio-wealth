@@ -38,7 +38,4 @@ public class LiabilityRequestVO {
 
     @Size(max = 255)
     private String remarks;
-
-    @Size(max = 255)
-    private String tags;
 }

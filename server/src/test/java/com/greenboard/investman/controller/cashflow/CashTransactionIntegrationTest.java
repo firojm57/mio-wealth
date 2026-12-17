@@ -26,8 +26,9 @@ class CashTransactionIntegrationTest extends ApiIntegrationTest {
         String id = idOf(save(token, post(TRANSACTIONS), "EXPENSE", "FOOD_DINING", "4000", "2026-12-05", "")
                 .andExpect(status().isCreated()));
 
-        save(token, put(TRANSACTIONS + "/" + id), "EXPENSE", "SHOPPING", "20000", "2026-12-06", "")
+        save(token, put(TRANSACTIONS + "/" + id), "EXPENSE", "SHOPPING", "20000", "2026-12-06", ",\"tags\":\"Goa trip\"")
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tags").doesNotExist())
                 .andExpect(jsonPath("$.amount").value(20000))
                 .andExpect(jsonPath("$.transactionDate").value("2026-12-06"));
         mockMvc.perform(get(TRANSACTIONS + "/" + id).header("Authorization", token))
