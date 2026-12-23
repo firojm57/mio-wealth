@@ -24,7 +24,7 @@ RUN npm run build
 # ------------------------------------------------------------------------------
 # Stage 2: Build Spring Boot Backend
 # ------------------------------------------------------------------------------
-FROM public.ecr.aws/docker/library/maven:3.9-eclipse-temurin-21-alpine AS backend-builder
+FROM public.ecr.aws/docker/library/maven:3.10.2-eclipse-temurin-27-alpine AS backend-builder
 WORKDIR /app/server
 
 # Cache Maven dependencies
